@@ -1,0 +1,28 @@
+{
+  "name": "table",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Render rows as aligned text tables: box-drawing, ASCII and Markdown borders, per-column alignment, wrapping to a width, colour-aware",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "table",
+  "keywords": [
+    "table",
+    "cli",
+    "terminal",
+    "text",
+    "markdown",
+    "format"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "4752ce67d282f4db1d6e2d49590d4674fdf65d198486eeeed5e489508dd57150",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:19Z",
+      "yanked": false,
+      "tag": "table-v1.0.0"
+    }
+  ]
+}

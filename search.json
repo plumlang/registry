@@ -44,6 +44,21 @@
       "directory": "base58"
     },
     {
+      "name": "bloom-filter",
+      "version": "1.0.0",
+      "description": "Bloom filters: sized from expected items and false-positive rate, SHA-256 double hashing, union and intersection, and a text form to save and load",
+      "keywords": [
+        "bloom-filter",
+        "bloom",
+        "probabilistic",
+        "set",
+        "membership",
+        "data-structures"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "bloom-filter"
+    },
+    {
       "name": "colour",
       "version": "1.0.0",
       "description": "Colours: hex, RGB, HSL and HSV, CSS colour strings and the 148 named colours, lighten, mix and invert, WCAG contrast ratios",

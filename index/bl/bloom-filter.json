@@ -1,0 +1,28 @@
+{
+  "name": "bloom-filter",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Bloom filters: sized from expected items and false-positive rate, SHA-256 double hashing, union and intersection, and a text form to save and load",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "bloom-filter",
+  "keywords": [
+    "bloom-filter",
+    "bloom",
+    "probabilistic",
+    "set",
+    "membership",
+    "data-structures"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "7138e18999d15a5f98e5517767ca9cc8ed4a2ca6589bad9e32a08d4710e5e503",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:38:03Z",
+      "yanked": false,
+      "tag": "bloom-filter-v1.0.0"
+    }
+  ]
+}

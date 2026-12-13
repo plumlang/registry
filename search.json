@@ -237,6 +237,20 @@
       ],
       "repository": "https://github.com/plumlang/packages",
       "directory": "slugify"
+    },
+    {
+      "name": "trie",
+      "version": "1.0.0",
+      "description": "A prefix tree of words: insert, lookup, remove, prefix search, counting and weighted autocomplete",
+      "keywords": [
+        "trie",
+        "prefix-tree",
+        "autocomplete",
+        "search",
+        "algorithms"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "trie"
     }
   ]
 }

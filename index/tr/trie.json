@@ -1,0 +1,27 @@
+{
+  "name": "trie",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "A prefix tree of words: insert, lookup, remove, prefix search, counting and weighted autocomplete",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "trie",
+  "keywords": [
+    "trie",
+    "prefix-tree",
+    "autocomplete",
+    "search",
+    "algorithms"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "f26fcb8bc492777b4191977c2c358334c538a8e038e356745dd667e4a51201c7",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:05:31Z",
+      "yanked": false,
+      "tag": "trie-v1.0.0"
+    }
+  ]
+}

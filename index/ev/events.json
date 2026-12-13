@@ -1,0 +1,27 @@
+{
+  "name": "events",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "An event emitter: on, once, off, on_any and emit with plain-data payloads, listeners called in order, error collection, and safe changes during an emit",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "events",
+  "keywords": [
+    "events",
+    "emitter",
+    "pubsub",
+    "observer",
+    "listeners"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "c6cd05db6bea81f8393950430548b4bb02e16b335fa5a4549e30c72075980631",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:21:56Z",
+      "yanked": false,
+      "tag": "events-v1.0.0"
+    }
+  ]
+}

@@ -40,6 +40,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/plum
         with:
-          source: ${{ vars.PLUM_SOURCE || 'commit' }}
+          source: ${{ vars.PLUM_SOURCE || 'release' }}
           commit: ${{ vars.PLUM_COMMIT || '9dc950a3a3cedee7784224f891d7e12341f28583' }}
       - run: sh tools/round-trip.sh "$(command -v plum)"

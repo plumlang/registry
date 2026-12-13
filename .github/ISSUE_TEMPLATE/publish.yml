@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT WITH Plumlang-trademarks
 # `plum publish` prints a link that fills this form in: ?template=publish.yml
-# &package=...&repository=...&tag=... (the ids below).
+# &package=...&repository=...&tag=...[&directory=...] (the ids below).
 name: Publish a package
 description: Publish a new package, or a new version of one you own, on Orchard.
 title: "Publish PACKAGE VERSION"
@@ -39,10 +39,10 @@ body:
     validations:
       required: true
   - type: input
-    id: folder
+    id: directory
     attributes:
-      label: Folder
-      description: The package's folder in the repository, if it isn't the top (where plum.toml is).
+      label: Directory
+      description: Where the package's plum.toml is in the repository, if it isn't at the top. A path relative to the top, like packages/weather.
       placeholder: packages/weather
     validations:
       required: false

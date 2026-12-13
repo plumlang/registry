@@ -26,12 +26,12 @@ the formats below in full) is documented in
 
 | Path | What |
 |---|---|
-| `index/NA/NAME.json` | One file per package, under the first two letters of its name: its owners, description, repository, keywords, and every version with its sha256, dependencies, the Plumlang versions it supports, when it was published, and whether it is yanked. |
+| `index/NA/NAME.json` | One file per package, under the first two letters of its name: its owners, description, repository (and its directory there, for a package that isn't at the top), keywords, and every version with its sha256, dependencies, the Plumlang versions it supports, when it was published, whether it is yanked, and the tag it was built from. |
 | `packages/NAME/VERSION.plumpkg` | The bundles: each version's files, as `plum package` made them from the release's tag. |
-| `search.json` | Every package's name, newest version, description and keywords, for `plum search` and the website. |
+| `search.json` | Every package's name, newest version, description, keywords, repository and directory, for `plum search` and the website. |
 | `examples/hello-orchard/` | The source of `hello-orchard`, the example package. |
 | `tools/orchard.py` | Checks the index and records publishes and yanks; used by the workflows. |
-| `tools/round-trip.sh` | Publishes the example into a fresh index, then adds and runs it with a real `plum`. |
+| `tools/round-trip.sh` | Publishes the example, and a package in a subdirectory of a repository, into a fresh index, then adds and runs them with a real `plum`. |
 | `.github/workflows/` | `publish.yml`, `yank.yml` and `validate.yml`, and the shared Elixpo workflows. |
 
 `plum` reads the index from `https://raw.githubusercontent.com/plumlang/registry/main`,
@@ -51,17 +51,32 @@ files at another address; nothing in `plum` changes.
 3. Commit, tag the release (for example `v1.2.0`), and push the tag.
 4. Run `plum publish`. It checks the package again and prints a link that
    opens a publish request here, filled in with the package, the repository
-   and the tag (`plum publish --tag TAG` for another tag). If the package
-   isn't at the top of its repository, fill in its folder.
+   and the tag (`plum publish --tag TAG` for another tag), and the
+   package's directory if it isn't at the top of its repository.
 5. Submit the request while signed in to GitHub as yourself.
 
 The publish workflow then checks out the tag, runs `plum package` on it
-with the latest `plum`, checks the name, the version and that you may
+(in the package's directory) with the latest released `plum`, checks the name, the version and that you may
 publish it, commits the bundle and the index, and replies on the issue. If
 something is wrong it says what; fix it and edit the issue to try again.
 
 The bundle Orchard serves is the one it built from your tag, so what people
 install is exactly what is in your repository at that tag.
+
+### Several packages in one repository
+
+A repository can hold many packages, each in its own directory with its
+own `plum.toml` (for example `slugify/plum.toml`). Each package's
+`repository` is the repository's URL, and each is published on its own,
+from a tag of its own: `plum publish`, run in the package's directory,
+fills in the directory and suggests the tag `NAME-vVERSION` (like
+`slugify-v1.0.0`). The workflow checks out the tag and runs `plum package`
+in that directory. The directory is a path from the top of the repository
+of plain parts: no `..`, no leading `/`, no backslashes, no parts starting
+with `.`, and no symbolic links on the way or in the package. The index
+records it, and the website links to it.
+[plumlang/packages](https://github.com/plumlang/packages) is such a
+repository.
 
 ## Rules
 
@@ -122,11 +137,11 @@ What the maintainers set up, in the repository's settings:
   Changes by people still go through pull requests, checked by
   `validate.yml`.
 - **Variables** (Actions → Variables), both optional:
-  - `PLUM_SOURCE`: `release` installs the latest release of `plum` with its
-    `install.sh`; `commit` (the default, until a release has `plum
-    package`) builds it from source.
-  - `PLUM_COMMIT`: the plumlang/plumlang commit to build, a full SHA.
-    Default: the one pinned in the workflows.
+  - `PLUM_SOURCE`: `release` (the default) installs the latest release of
+    `plum` with plumlang/setup-plum; `commit` builds it from source, at
+    `PLUM_COMMIT`.
+  - `PLUM_COMMIT`: the plumlang/plumlang commit to build with `commit`, a
+    full SHA. Default: the one pinned in the workflows.
 
 No secrets are needed: the workflows use the token GitHub gives each run.
 

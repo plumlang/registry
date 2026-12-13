@@ -2,7 +2,8 @@
 #
 # Publish a package: runs on an issue opened (or edited) from the "Publish a
 # package" form, which labels it `publish`. It checks out the requested tag
-# of the author's repository, runs `plum package` on it, checks the name,
+# of the author's repository, runs `plum package` on it (in the requested
+# directory, for a package that isn't at the top), checks the name,
 # the version and ownership (the issue's author is the identity), commits
 # the bundle and the index to main, and replies on the issue.
 #
@@ -52,7 +53,7 @@ jobs:
       - name: Install plum
         uses: ./.github/actions/plum
         with:
-          source: ${{ vars.PLUM_SOURCE || 'commit' }}
+          source: ${{ vars.PLUM_SOURCE || 'release' }}
           commit: ${{ vars.PLUM_COMMIT || '9dc950a3a3cedee7784224f891d7e12341f28583' }}
 
       - name: Check out the tag
@@ -67,11 +68,13 @@ jobs:
 
       - name: Package it
         env:
-          FOLDER: ${{ steps.request.outputs.folder }}
+          DIRECTORY: ${{ steps.request.outputs.directory }}
           PLUM_HOME: ${{ runner.temp }}/plum-home
           NO_COLOR: "1"
         run: |
-          dir="$RUNNER_TEMP/package${FOLDER:+/$FOLDER}"
+          # the package's directory in the checkout: no way out of it, no
+          # symbolic links, and a plum.toml
+          dir=$(python3 tools/orchard.py package-dir "$RUNNER_TEMP/package" ${DIRECTORY:+"$DIRECTORY"}) || exit 1
           mkdir -p "$RUNNER_TEMP/out"
           if ! (cd "$dir" && plum package --out "$RUNNER_TEMP/out") >"$RUNNER_TEMP/package.txt" 2>&1; then
             cat "$RUNNER_TEMP/package.txt"
@@ -86,6 +89,8 @@ jobs:
         env:
           PACKAGE: ${{ steps.request.outputs.package }}
           REPOSITORY: ${{ steps.request.outputs.repository }}
+          DIRECTORY: ${{ steps.request.outputs.directory }}
+          TAG: ${{ steps.request.outputs.tag }}
           AUTHOR: ${{ github.event.issue.user.login }}
           NUMBER: ${{ github.event.issue.number }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -97,7 +102,8 @@ jobs:
           for attempt in 1 2 3 4 5; do
             : >"$ORCHARD_MESSAGE"
             python3 tools/orchard.py add-version "$bundle" \
-              --package "$PACKAGE" --owner "$AUTHOR" --repository "$REPOSITORY" >"$RUNNER_TEMP/record.txt"
+              --package "$PACKAGE" --owner "$AUTHOR" --repository "$REPOSITORY" --tag "$TAG" \
+              ${DIRECTORY:+--directory "$DIRECTORY"} >"$RUNNER_TEMP/record.txt"
             version=$(sed -n 's/^version=//p' "$RUNNER_TEMP/record.txt")
             python3 tools/orchard.py validate >/dev/null
             git add index packages search.json

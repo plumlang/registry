@@ -29,6 +29,21 @@
       "directory": "base58"
     },
     {
+      "name": "colour",
+      "version": "1.0.0",
+      "description": "Colours: hex, RGB, HSL and HSV, CSS colour strings and the 148 named colours, lighten, mix and invert, WCAG contrast ratios",
+      "keywords": [
+        "colour",
+        "color",
+        "css",
+        "hsl",
+        "contrast",
+        "wcag"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "colour"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

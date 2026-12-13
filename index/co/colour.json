@@ -1,0 +1,28 @@
+{
+  "name": "colour",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Colours: hex, RGB, HSL and HSV, CSS colour strings and the 148 named colours, lighten, mix and invert, WCAG contrast ratios",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "colour",
+  "keywords": [
+    "colour",
+    "color",
+    "css",
+    "hsl",
+    "contrast",
+    "wcag"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "55f173b173aa305f521225ddfd3bf5f21387fdf1d8cfbc4c8ccb1740972b511a",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:52:45Z",
+      "yanked": false,
+      "tag": "colour-v1.0.0"
+    }
+  ]
+}

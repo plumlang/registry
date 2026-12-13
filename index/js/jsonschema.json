@@ -1,0 +1,26 @@
+{
+  "name": "jsonschema",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Validate Json values against JSON Schema (drafts 4 to 2020-12: types, properties, items, enum, bounds, combinators, local $ref), with JSON-pointer error paths",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "jsonschema",
+  "keywords": [
+    "json",
+    "schema",
+    "jsonschema",
+    "validation"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "f6494b8a42d92656002de8a7b149cd27892e5b0fb65f60997e91c56be1f0d9ee",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:59:23Z",
+      "yanked": false,
+      "tag": "jsonschema-v1.0.0"
+    }
+  ]
+}

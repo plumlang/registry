@@ -158,6 +158,19 @@
       "directory": "jsonpath"
     },
     {
+      "name": "jsonschema",
+      "version": "1.0.0",
+      "description": "Validate Json values against JSON Schema (drafts 4 to 2020-12: types, properties, items, enum, bounds, combinators, local $ref), with JSON-pointer error paths",
+      "keywords": [
+        "json",
+        "schema",
+        "jsonschema",
+        "validation"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "jsonschema"
+    },
+    {
       "name": "roman",
       "version": "1.0.0",
       "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",

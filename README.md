@@ -138,7 +138,7 @@ What the maintainers set up, in the repository's settings:
   `validate.yml`.
 - **Variables** (Actions → Variables), both optional:
   - `PLUM_SOURCE`: `release` (the default) installs the latest release of
-    `plum` with its `install.sh`; `commit` builds it from source, at
+    `plum` with plumlang/setup-plum; `commit` builds it from source, at
     `PLUM_COMMIT`.
   - `PLUM_COMMIT`: the plumlang/plumlang commit to build with `commit`, a
     full SHA. Default: the one pinned in the workflows.

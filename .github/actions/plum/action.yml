@@ -2,8 +2,8 @@
 #
 # Put `plum` on the PATH, one of two ways:
 #
-#   source: release   the latest release of plumlang/plumlang (the default), installed with
-#                     its tools/install/install.sh (checked against SHA256SUMS)
+#   source: release   the latest release of plumlang/plumlang (the default), installed
+#                     with plumlang/setup-plum (checked against SHA256SUMS)
 #   source: commit    built from source at a pinned commit of plumlang/plumlang,
 #                     to try an unreleased plum
 #
@@ -32,14 +32,17 @@ runs:
           commit) [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "PLUM_COMMIT must be a full commit SHA"; exit 1; } ;;
           *) echo "PLUM_SOURCE must be release or commit"; exit 1 ;;
         esac
+    # setup-plum asks the releases API with the run's token (install.sh asks
+    # without one, and runners share its rate limit), and checks the
+    # download against SHA256SUMS. No cache: the publish job builds from a
+    # fresh download every time.
     - name: Install the latest release
       if: inputs.source == 'release'
-      shell: bash
-      run: |
-        curl -fsSL --proto '=https' --tlsv1.2 \
-          https://github.com/plumlang/plumlang/releases/latest/download/install.sh -o "$RUNNER_TEMP/install.sh"
-        PLUM_INSTALL="$RUNNER_TEMP/plum" sh "$RUNNER_TEMP/install.sh"
-        echo "$RUNNER_TEMP/plum/bin" >>"$GITHUB_PATH"
+      uses: plumlang/setup-plum@b8360b343311ec049b9e730532b66688b33c25d1 # v1
+      with:
+        version: latest
+        token: ${{ github.token }}
+        cache: "false"
     - name: Check out plumlang at the pinned commit
       if: inputs.source == 'commit'
       uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

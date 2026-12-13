@@ -1,0 +1,27 @@
+{
+  "name": "cookies",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "HTTP cookies for net.http: read the Cookie header, write Set-Cookie with every attribute, parse Set-Cookie, and sign values with HMAC-SHA256",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "cookies",
+  "keywords": [
+    "http",
+    "cookies",
+    "web",
+    "set-cookie",
+    "hmac"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "515960351f37d7e416d186fb47157b648c6d11c7189aaa8bb35773124be7c2df",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:12:45Z",
+      "yanked": false,
+      "tag": "cookies-v1.0.0"
+    }
+  ]
+}

@@ -44,6 +44,20 @@
       "directory": "colour"
     },
     {
+      "name": "cookies",
+      "version": "1.0.0",
+      "description": "HTTP cookies for net.http: read the Cookie header, write Set-Cookie with every attribute, parse Set-Cookie, and sign values with HMAC-SHA256",
+      "keywords": [
+        "http",
+        "cookies",
+        "web",
+        "set-cookie",
+        "hmac"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "cookies"
+    },
+    {
       "name": "cors",
       "version": "1.0.0",
       "description": "Cross-origin resource sharing (CORS) middleware for net.http: allowed origins with wildcards, preflight requests, credentials, exposed headers and max age",

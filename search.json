@@ -88,6 +88,20 @@
       "directory": "fuzzy"
     },
     {
+      "name": "graph",
+      "version": "1.0.0",
+      "description": "Directed and undirected graphs: BFS, DFS, shortest and cheapest paths (Dijkstra), topological sort, cycle detection, connected and strongly connected components, DOT output",
+      "keywords": [
+        "graph",
+        "dijkstra",
+        "topological-sort",
+        "bfs",
+        "algorithms"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "graph"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

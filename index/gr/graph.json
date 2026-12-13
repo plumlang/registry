@@ -1,0 +1,27 @@
+{
+  "name": "graph",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Directed and undirected graphs: BFS, DFS, shortest and cheapest paths (Dijkstra), topological sort, cycle detection, connected and strongly connected components, DOT output",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "graph",
+  "keywords": [
+    "graph",
+    "dijkstra",
+    "topological-sort",
+    "bfs",
+    "algorithms"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "4efc309a89df2efb3d119eff41fee19fa9c33b2f77593c41d5bd51148b9e1a93",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:54:11Z",
+      "yanked": false,
+      "tag": "graph-v1.0.0"
+    }
+  ]
+}

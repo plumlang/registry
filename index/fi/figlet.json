@@ -1,0 +1,27 @@
+{
+  "name": "figlet",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "ASCII-art banners: two built-in fonts covering all printable ASCII, and FIGlet .flf fonts with full width, kerning and smushing like the figlet program",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "figlet",
+  "keywords": [
+    "figlet",
+    "ascii-art",
+    "banner",
+    "terminal",
+    "text"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "fa4a89848b4dba66e036a62a021da80ee9456ae7b2f82ac338bcc9769d3d13c4",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:53:03Z",
+      "yanked": false,
+      "tag": "figlet-v1.0.0"
+    }
+  ]
+}

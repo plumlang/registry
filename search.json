@@ -73,6 +73,21 @@
       "directory": "frontmatter"
     },
     {
+      "name": "fuzzy",
+      "version": "1.0.0",
+      "description": "Fuzzy string matching: Levenshtein and Damerau (OSA) distances, Jaro and Jaro-Winkler similarity, and ranked fuzzy search with did-you-mean suggestions",
+      "keywords": [
+        "fuzzy",
+        "levenshtein",
+        "jaro-winkler",
+        "search",
+        "similarity",
+        "text"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "fuzzy"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

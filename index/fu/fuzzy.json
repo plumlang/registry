@@ -1,0 +1,28 @@
+{
+  "name": "fuzzy",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Fuzzy string matching: Levenshtein and Damerau (OSA) distances, Jaro and Jaro-Winkler similarity, and ranked fuzzy search with did-you-mean suggestions",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "fuzzy",
+  "keywords": [
+    "fuzzy",
+    "levenshtein",
+    "jaro-winkler",
+    "search",
+    "similarity",
+    "text"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "9185476aec44fb4ba3322b7fd3f7ebf05cb0d598c08767c12c50b4ce3d150ce5",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:53:48Z",
+      "yanked": false,
+      "tag": "fuzzy-v1.0.0"
+    }
+  ]
+}

@@ -58,6 +58,21 @@
       "directory": "figlet"
     },
     {
+      "name": "frontmatter",
+      "version": "1.0.0",
+      "description": "Split YAML (a documented subset), TOML or JSON front matter from Markdown documents, read it as Json, and write it back",
+      "keywords": [
+        "frontmatter",
+        "markdown",
+        "yaml",
+        "toml",
+        "json",
+        "static-site"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "frontmatter"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

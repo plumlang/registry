@@ -1,0 +1,28 @@
+{
+  "name": "frontmatter",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Split YAML (a documented subset), TOML or JSON front matter from Markdown documents, read it as Json, and write it back",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "frontmatter",
+  "keywords": [
+    "frontmatter",
+    "markdown",
+    "yaml",
+    "toml",
+    "json",
+    "static-site"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "321c92942a313d04bcd6018e6b32b39f3a2d5e9afac42af96743935d24a2d245",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:53:23Z",
+      "yanked": false,
+      "tag": "frontmatter-v1.0.0"
+    }
+  ]
+}

@@ -382,6 +382,19 @@
       "directory": "slugify"
     },
     {
+      "name": "snapshot",
+      "version": "1.0.0",
+      "description": "Snapshot testing for plum test: the first run stores the output, later runs compare and show a line diff; UPDATE_SNAPSHOTS=1 accepts changes",
+      "keywords": [
+        "testing",
+        "snapshot",
+        "golden",
+        "test"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "snapshot"
+    },
+    {
       "name": "static-files",
       "version": "1.0.0",
       "description": "Serve a folder over net.http safely: no path traversal or dotfiles, content types, ETag and 304, Range requests, Cache-Control, index.html and single-page-app fallback",

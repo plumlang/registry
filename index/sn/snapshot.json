@@ -1,0 +1,26 @@
+{
+  "name": "snapshot",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Snapshot testing for plum test: the first run stores the output, later runs compare and show a line diff; UPDATE_SNAPSHOTS=1 accepts changes",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "snapshot",
+  "keywords": [
+    "testing",
+    "snapshot",
+    "golden",
+    "test"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "675bbf849bd0760a77f19209266c7072a2cf96c0972b6ddba7a151e642f8a4f5",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:21:25Z",
+      "yanked": false,
+      "tag": "snapshot-v1.0.0"
+    }
+  ]
+}

@@ -100,6 +100,20 @@
       "directory": "cors"
     },
     {
+      "name": "cron",
+      "version": "1.0.0",
+      "description": "Cron expressions: parse the five fields (ranges, steps, lists, names, macros) and find the next run times, in UTC or a fixed offset",
+      "keywords": [
+        "cron",
+        "crontab",
+        "schedule",
+        "scheduler",
+        "time"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "cron"
+    },
+    {
       "name": "events",
       "version": "1.0.0",
       "description": "An event emitter: on, once, off, on_any and emit with plain-data payloads, listeners called in order, error collection, and safe changes during an emit",

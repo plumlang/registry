@@ -1,0 +1,27 @@
+{
+  "name": "cron",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Cron expressions: parse the five fields (ranges, steps, lists, names, macros) and find the next run times, in UTC or a fixed offset",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "cron",
+  "keywords": [
+    "cron",
+    "crontab",
+    "schedule",
+    "scheduler",
+    "time"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "9c4c9dc0f21d007521f18755f55f3e8ed6a29fba5e73be6e894cde8e0b224a2f",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:27:38Z",
+      "yanked": false,
+      "tag": "cron-v1.0.0"
+    }
+  ]
+}

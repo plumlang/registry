@@ -1,0 +1,29 @@
+{
+  "name": "humanize",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Numbers, sizes and times for people: 1.2 MB, 1,234,567, 5.6M, 1 hour and 2 minutes, 3 minutes ago, 21st, and parsing sizes like 10 KiB back to bytes",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "humanize",
+  "keywords": [
+    "humanize",
+    "bytes",
+    "duration",
+    "relative-time",
+    "format",
+    "numbers",
+    "text"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "1af0daeafb4099cf902462d96c77145d9ed47ac6ab4d69bfd4cf6aabd92d0026",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:56:17Z",
+      "yanked": false,
+      "tag": "humanize-v1.0.0"
+    }
+  ]
+}

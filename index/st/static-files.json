@@ -1,0 +1,27 @@
+{
+  "name": "static-files",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Serve a folder over net.http safely: no path traversal or dotfiles, content types, ETag and 304, Range requests, Cache-Control, index.html and single-page-app fallback",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "static-files",
+  "keywords": [
+    "http",
+    "static",
+    "files",
+    "middleware",
+    "web"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "0fa3b815ae7720378c70eaf5a2be38f444231ac5ed19963b842f8dfa0097b34e",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:12:13Z",
+      "yanked": false,
+      "tag": "static-files-v1.0.0"
+    }
+  ]
+}

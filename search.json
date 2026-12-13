@@ -267,6 +267,20 @@
       "directory": "slugify"
     },
     {
+      "name": "static-files",
+      "version": "1.0.0",
+      "description": "Serve a folder over net.http safely: no path traversal or dotfiles, content types, ETag and 304, Range requests, Cache-Control, index.html and single-page-app fallback",
+      "keywords": [
+        "http",
+        "static",
+        "files",
+        "middleware",
+        "web"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "static-files"
+    },
+    {
       "name": "trie",
       "version": "1.0.0",
       "description": "A prefix tree of words: insert, lookup, remove, prefix search, counting and weighted autocomplete",

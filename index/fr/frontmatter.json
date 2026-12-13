@@ -23,6 +23,15 @@
       "published": "2026-12-13T09:53:23Z",
       "yanked": false,
       "tag": "frontmatter-v1.0.0"
+    },
+    {
+      "version": "1.0.1",
+      "sha256": "177583aa2cea843ebd78cb7c51c7471085edee2be47a54ed34b0bdbf4d5f035b",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T17:52:06Z",
+      "yanked": false,
+      "tag": "frontmatter-v1.0.1"
     }
   ]
 }

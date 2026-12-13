@@ -201,7 +201,7 @@
     },
     {
       "name": "frontmatter",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Split YAML (a documented subset), TOML or JSON front matter from Markdown documents, read it as Json, and write it back",
       "keywords": [
         "frontmatter",

@@ -1,0 +1,26 @@
+{
+  "name": "heap",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Binary heaps and priority queues: min, max or custom order, heapify in O(n), push, pop, peek, push_pop, n smallest and largest, and a stable priority queue",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "heap",
+  "keywords": [
+    "heap",
+    "priority-queue",
+    "data-structures",
+    "sorting"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "36d02e61267686a219cc024dab41df58da8ebbae79906b317590e6127f027a9e",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:23:27Z",
+      "yanked": false,
+      "tag": "heap-v1.0.0"
+    }
+  ]
+}

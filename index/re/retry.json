@@ -1,0 +1,27 @@
+{
+  "name": "retry",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Retry a failing call with exponential backoff and jitter: max attempts, max delay, a time budget, which errors to retry, and a hook for logging",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "retry",
+  "keywords": [
+    "retry",
+    "backoff",
+    "jitter",
+    "resilience",
+    "network"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "7abcfe70d5b9bb0663381ff8ee8372bd8a60dd4d7651e2f346eacdce482de0f9",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:22:58Z",
+      "yanked": false,
+      "tag": "retry-v1.0.0"
+    }
+  ]
+}

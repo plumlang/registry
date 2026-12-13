@@ -383,6 +383,20 @@
       "directory": "rate-limit"
     },
     {
+      "name": "retry",
+      "version": "1.0.0",
+      "description": "Retry a failing call with exponential backoff and jitter: max attempts, max delay, a time budget, which errors to retry, and a hook for logging",
+      "keywords": [
+        "retry",
+        "backoff",
+        "jitter",
+        "resilience",
+        "network"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "retry"
+    },
+    {
       "name": "roman",
       "version": "1.0.0",
       "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",

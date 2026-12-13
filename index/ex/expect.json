@@ -21,6 +21,15 @@
       "published": "2026-12-13T10:17:16Z",
       "yanked": false,
       "tag": "expect-v1.0.0"
+    },
+    {
+      "version": "1.0.1",
+      "sha256": "f476d360c5fee0a77a2fd8b3fa3cc0fc154edfd7dd5ee336817734c856e5de98",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T17:51:59Z",
+      "yanked": false,
+      "tag": "expect-v1.0.1"
     }
   ]
 }

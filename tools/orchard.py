@@ -9,10 +9,18 @@
         Read a publish or yank request (the issue form's body, in the
         ISSUE_BODY environment variable), check every field with strict
         patterns, and write them to $GITHUB_OUTPUT.
+    python3 tools/orchard.py package-dir CHECKOUT [DIRECTORY]
+        Find the package in a checked-out tag: CHECKOUT, or its DIRECTORY
+        (a relative path of plain parts). Refuses a path that leaves the
+        checkout, goes through a symbolic link, has no plum.toml, or a
+        package that holds a symbolic link. Prints the package's path.
     python3 tools/orchard.py add-version BUNDLE --package NAME --owner LOGIN --repository URL
+                                         [--directory DIR] [--tag TAG]
         Record a bundle that `plum package` made: check it, check ownership
         and that the version is new and higher, then write
         packages/NAME/VERSION.plumpkg, index/NA/NAME.json and search.json.
+        DIR is the package's directory in the repository, if it isn't the
+        top; TAG is the tag it was built from.
     python3 tools/orchard.py yank NAME VERSION --owner LOGIN
         Mark a version yanked.
     python3 tools/orchard.py search
@@ -57,7 +65,6 @@ SHA = re.compile(r"[0-9a-f]{64}")
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
 REPOSITORY = re.compile(r"https://github\.com/([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})/([A-Za-z0-9._-]{1,100})")
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}")
-FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(?:/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}){0,15}")
 PART = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 DEVICES = {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {f"lpt{i}" for i in range(1, 10)}
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
@@ -111,6 +118,27 @@ def path_problem(path):
     if len(parts) == 1 and (path in ("plum.toml", "README.md") or path.startswith("LICENSE")):
         return None
     return "a package holds .plum files, and plum.toml, README.md and LICENSE* at its top"
+
+
+def directory_problem(directory):
+    """A package's directory in its repository: a relative path of plain parts."""
+    if not isinstance(directory, str) or not 1 <= len(directory) <= 200:
+        return "a directory has 1 to 200 characters"
+    if "\\" in directory:
+        return "no backslashes: separate the parts with '/'"
+    if directory.startswith("/"):
+        return "a path relative to the top of the repository, not starting with '/'"
+    parts = directory.split("/")
+    if len(parts) > 16:
+        return "a directory is at most 16 levels deep"
+    for part in parts:
+        if part in ("", ".", ".."):
+            return "no '.', '..' or empty parts"
+        if part.startswith("."):
+            return "no hidden parts (starting with '.')"
+        if not PART.fullmatch(part) or len(part) > 100:
+            return "each part is letters, digits, '_', '-' and '.', not starting with '-'"
+    return None
 
 
 def index_path(name):
@@ -211,6 +239,8 @@ def search_data():
             "keywords": index["keywords"],
             "repository": index["repository"],
         }
+        if "directory" in index:
+            entry["directory"] = index["directory"]
         if not live:
             entry["yanked"] = True
         packages.append(entry)
@@ -225,8 +255,10 @@ def write_search():
 def validate_index(prefix, file, index):
     where = f"index/{prefix}/{file}"
     keys = ["name", "owners", "description", "repository", "keywords", "versions"]
-    if not isinstance(index, dict) or list(index) != keys:
-        raise Refused(f"{where}: the keys are {', '.join(keys)}, in that order")
+    with_directory = keys[:4] + ["directory"] + keys[4:]
+    if not isinstance(index, dict) or list(index) not in (keys, with_directory):
+        raise Refused(f"{where}: the keys are {', '.join(keys)}, in that order, "
+                      f"with directory after repository if the package has one")
     name = index["name"]
     problem = name_problem(name)
     if problem:
@@ -240,6 +272,8 @@ def validate_index(prefix, file, index):
         raise Refused(f"{where}: the description is text of at most 300 bytes")
     if not isinstance(index["repository"], str) or not REPOSITORY.fullmatch(index["repository"]):
         raise Refused(f"{where}: repository is https://github.com/OWNER/REPO")
+    if "directory" in index and directory_problem(index["directory"]):
+        raise Refused(f"{where}: directory: {directory_problem(index['directory'])}")
     if not isinstance(index["keywords"], list) or not all(isinstance(k, str) and re.fullmatch(r"[a-z0-9-]{1,30}", k) for k in index["keywords"]):
         raise Refused(f"{where}: keywords are lowercase words")
     versions = index["versions"]
@@ -248,8 +282,11 @@ def validate_index(prefix, file, index):
     seen = []
     vkeys = ["version", "sha256", "dependencies", "plum", "published", "yanked"]
     for v in versions:
-        if not isinstance(v, dict) or list(v) != vkeys:
-            raise Refused(f"{where}: each version has {', '.join(vkeys)}, in that order")
+        if not isinstance(v, dict) or list(v) not in (vkeys, vkeys + ["tag"]):
+            raise Refused(f"{where}: each version has {', '.join(vkeys)}, in that order, "
+                          f"then the tag it was built from, if recorded")
+        if "tag" in v and (not isinstance(v["tag"], str) or tag_problem(v["tag"])):
+            raise Refused(f"{where}: {v.get('version')}: tag isn't a tag name")
         if not isinstance(v["version"], str) or not VERSION.fullmatch(v["version"]):
             raise Refused(f"{where}: {v['version']!r} isn't MAJOR.MINOR.PATCH")
         if seen and version_key(v["version"]) <= version_key(seen[-1]):
@@ -331,6 +368,12 @@ def field(fields, label, pattern, what, optional=False):
     return value
 
 
+def tag_problem(tag):
+    if not TAG.fullmatch(tag) or ".." in tag or tag.endswith(".lock") or tag.endswith("/"):
+        return "not a tag name git allows"
+    return None
+
+
 def cmd_parse_issue(args):
     kind = args[0] if args else ""
     fields = form_fields(os.environ.get("ISSUE_BODY", ""))
@@ -346,11 +389,19 @@ def cmd_parse_issue(args):
         if out["repository"].rsplit("/", 1)[1] in ("", ".", ".."):
             raise Refused("**Repository**: that isn't a repository's name")
         out["tag"] = field(fields, "Tag", TAG, "a tag (letters, digits, '.', '_', '-', '+', '/')")
-        if ".." in out["tag"] or out["tag"].endswith(".lock") or out["tag"].endswith("/"):
+        if tag_problem(out["tag"]):
             raise Refused("**Tag**: that isn't a tag name git allows")
-        out["folder"] = field(fields, "Folder", FOLDER, "a folder like packages/weather", optional=True)
-        if any(p in (".", "..") for p in out["folder"].split("/")):
-            raise Refused("**Folder**: no '.' or '..'")
+        # "Folder" is the field's earlier name, in requests opened before.
+        label = "Directory" if "Directory" in fields else "Folder"
+        directory = fields.get(label, "")
+        if directory.endswith("/"):
+            directory = directory[:-1]
+        if directory:
+            problem = directory_problem(directory)
+            if problem:
+                raise Refused(f"**Directory**: `{directory[:80]}` isn't a directory like "
+                              f"packages/weather: {problem}")
+        out["directory"] = directory
     elif kind == "yank":
         out["version"] = field(fields, "Version", VERSION, "a version, MAJOR.MINOR.PATCH")
     else:
@@ -386,6 +437,12 @@ def cmd_add_version(args):
     package = option(args, "--package")
     owner = option(args, "--owner")
     repository = option(args, "--repository")
+    directory = option(args, "--directory") if "--directory" in args else ""
+    tag = option(args, "--tag") if "--tag" in args else ""
+    if directory and directory_problem(directory):
+        raise Refused(f"directory '{directory}': {directory_problem(directory)}")
+    if tag and tag_problem(tag):
+        raise Refused(f"'{tag}' isn't a tag name")
     if not LOGIN.fullmatch(owner):
         raise Refused(f"'{owner}' isn't a GitHub login")
     with open(bundle, "rb") as f:
@@ -411,17 +468,26 @@ def cmd_add_version(args):
         if version_key(version) <= version_key(newest):
             raise Refused(f"{package} {version} isn't newer than {newest}, the latest published "
                           f"(yanked ones count): raise the version")
-    index["description"] = meta.get("description", "")
-    index["repository"] = repository
-    index["keywords"] = meta.get("keywords", [])
-    index["versions"].append({
+    index = {
+        "name": index["name"],
+        "owners": index["owners"],
+        "description": meta.get("description", ""),
+        "repository": repository,
+        **({"directory": directory} if directory else {}),
+        "keywords": meta.get("keywords", []),
+        "versions": index["versions"],
+    }
+    entry = {
         "version": version,
         "sha256": hashlib.sha256(raw).hexdigest(),
         "dependencies": manifest.get("dependencies", {}),
         "plum": meta.get("plum", "*"),
         "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "yanked": False,
-    })
+    }
+    if tag:
+        entry["tag"] = tag
+    index["versions"].append(entry)
     path = bundle_path(package, version)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
@@ -436,6 +502,39 @@ def cmd_add_version(args):
     if target:
         with open(target, "a", encoding="utf-8") as f:
             f.write(f"version={version}\n")
+
+
+def cmd_package_dir(args):
+    """The package's directory in a checkout, checked; printed."""
+    if not 1 <= len(args) <= 2:
+        raise Refused("package-dir CHECKOUT [DIRECTORY]")
+    checkout = os.path.realpath(args[0])
+    directory = args[1] if len(args) == 2 else ""
+    where = f"`{directory}`" if directory else "the top of the repository"
+    if directory:
+        problem = directory_problem(directory)
+        if problem:
+            raise Refused(f"the directory `{directory}` isn't usable: {problem}")
+    path = checkout
+    for part in directory.split("/") if directory else []:
+        path = os.path.join(path, part)
+        if os.path.islink(path):
+            raise Refused(f"{where} goes through a symbolic link: give the real directory")
+        if not os.path.isdir(path):
+            raise Refused(f"the tag has no directory {where}")
+    if os.path.realpath(path) != path:
+        raise Refused(f"{where} isn't inside the repository")
+    manifest = os.path.join(path, "plum.toml")
+    if os.path.islink(manifest) or not os.path.isfile(manifest):
+        raise Refused(f"{where} has no plum.toml at the tag")
+    for top, dirs, files in os.walk(path):
+        # plum package leaves out what starts with '.', so this does too
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in dirs + [f for f in files if not f.startswith(".")]:
+            if os.path.islink(os.path.join(top, name)):
+                rel = os.path.relpath(os.path.join(top, name), checkout)
+                raise Refused(f"`{rel}` is a symbolic link: a package holds plain files only")
+    print(path)
 
 
 def cmd_yank(args):
@@ -464,6 +563,7 @@ def main(argv):
         "validate": cmd_validate,
         "parse-issue": cmd_parse_issue,
         "add-version": cmd_add_version,
+        "package-dir": cmd_package_dir,
         "yank": cmd_yank,
         "search": lambda _a: write_search(),
     }

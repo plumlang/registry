@@ -2,10 +2,10 @@
 #
 # Put `plum` on the PATH, one of two ways:
 #
-#   source: release   the latest release of plumlang/plumlang, installed with
+#   source: release   the latest release of plumlang/plumlang (the default), installed with
 #                     its tools/install/install.sh (checked against SHA256SUMS)
 #   source: commit    built from source at a pinned commit of plumlang/plumlang,
-#                     for before a release with `plum package` exists
+#                     to try an unreleased plum
 #
 # The workflows pick with the repository variables PLUM_SOURCE and
 # PLUM_COMMIT (see README.md, "Running the registry").

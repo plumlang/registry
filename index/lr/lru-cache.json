@@ -1,0 +1,26 @@
+{
+  "name": "lru-cache",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "A bounded least-recently-used cache from str keys to Json values, with constant-time operations and hit, miss and eviction counts",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "lru-cache",
+  "keywords": [
+    "cache",
+    "lru",
+    "memoize",
+    "algorithms"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "25d31cda1e630f7a28b10238f9bd8607972b2f2768dc8a59cda8e1d8337fb7ea",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:02:47Z",
+      "yanked": false,
+      "tag": "lru-cache-v1.0.0"
+    }
+  ]
+}

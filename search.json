@@ -103,7 +103,7 @@
     },
     {
       "name": "cookies",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "HTTP cookies for net.http: read the Cookie header, write Set-Cookie with every attribute, parse Set-Cookie, and sign values with HMAC-SHA256",
       "keywords": [
         "http",

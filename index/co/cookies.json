@@ -22,6 +22,15 @@
       "published": "2026-12-13T10:12:45Z",
       "yanked": false,
       "tag": "cookies-v1.0.0"
+    },
+    {
+      "version": "1.1.0",
+      "sha256": "e7283787fdd4388d7d907fc03afdbec78c6b1cf7cb80751565127d1f48e0da79",
+      "dependencies": {},
+      "plum": ">=2.4",
+      "published": "2026-12-13T17:51:51Z",
+      "yanked": false,
+      "tag": "cookies-v1.1.0"
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "name": "roman",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "roman",
+  "keywords": [
+    "roman",
+    "numerals",
+    "numbers",
+    "text"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "b102f4d46cbffd47134a6214ed68eb4e93b1405f531f56c791963cc6d5010aa8",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:51:39Z",
+      "yanked": false,
+      "tag": "roman-v1.0.0"
+    }
+  ]
+}

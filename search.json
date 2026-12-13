@@ -11,6 +11,19 @@
       "repository": "https://github.com/plumlang/registry"
     },
     {
+      "name": "roman",
+      "version": "1.0.0",
+      "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",
+      "keywords": [
+        "roman",
+        "numerals",
+        "numbers",
+        "text"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "roman"
+    },
+    {
       "name": "slugify",
       "version": "1.0.0",
       "description": "Text to URL slugs: lowercase ASCII words joined by '-', accents folded",

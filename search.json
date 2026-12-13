@@ -251,6 +251,22 @@
       ],
       "repository": "https://github.com/plumlang/packages",
       "directory": "trie"
+    },
+    {
+      "name": "validate",
+      "version": "1.0.0",
+      "description": "Check emails, URLs, IPv4 and IPv6 addresses, host names, UUIDs and ISO 8601 dates and times, with the reason when one is wrong",
+      "keywords": [
+        "validation",
+        "email",
+        "url",
+        "ip",
+        "uuid",
+        "date",
+        "iso8601"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "validate"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "name": "http-retry",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "An HTTP client on net.http that retries: exponential backoff with jitter, Retry-After, idempotent methods only, timeouts, a base URL and default headers, and JSON in and out",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "http-retry",
+  "keywords": [
+    "http",
+    "client",
+    "retry",
+    "backoff",
+    "json"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "2cdfebea0bce9fbf51c4a81a32bf26de8cd2703c43cacbb65475cbdf2bed69f0",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:00Z",
+      "yanked": false,
+      "tag": "http-retry-v1.0.0"
+    }
+  ]
+}

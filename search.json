@@ -139,6 +139,20 @@
       "repository": "https://github.com/plumlang/registry"
     },
     {
+      "name": "http-retry",
+      "version": "1.0.0",
+      "description": "An HTTP client on net.http that retries: exponential backoff with jitter, Retry-After, idempotent methods only, timeouts, a base URL and default headers, and JSON in and out",
+      "keywords": [
+        "http",
+        "client",
+        "retry",
+        "backoff",
+        "json"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "http-retry"
+    },
+    {
       "name": "humanize",
       "version": "1.0.0",
       "description": "Numbers, sizes and times for people: 1.2 MB, 1,234,567, 5.6M, 1 hour and 2 minutes, 3 minutes ago, 21st, and parsing sizes like 10 KiB back to bytes",

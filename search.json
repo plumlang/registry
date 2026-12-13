@@ -86,6 +86,19 @@
       "directory": "cors"
     },
     {
+      "name": "expect",
+      "version": "1.0.0",
+      "description": "Fluent assertions for plum test: equal, contains, close to, throws, matches a regex, with messages that show where values differ",
+      "keywords": [
+        "testing",
+        "assertions",
+        "expect",
+        "test"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "expect"
+    },
+    {
       "name": "figlet",
       "version": "1.0.0",
       "description": "ASCII-art banners: two built-in fonts covering all printable ASCII, and FIGlet .flf fonts with full width, kerning and smushing like the figlet program",

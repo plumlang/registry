@@ -1,0 +1,27 @@
+{
+  "name": "fsm",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Finite state machines: states, events, guarded transitions, enter, exit and transition hooks, history with undo, invalid-transition errors, and Graphviz output",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "fsm",
+  "keywords": [
+    "fsm",
+    "state-machine",
+    "states",
+    "workflow",
+    "graphviz"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "637fad3e1508dcc481d243c8bd3c4041f5fd48f13f6cf978df67fed667b96641",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:22:24Z",
+      "yanked": false,
+      "tag": "fsm-v1.0.0"
+    }
+  ]
+}

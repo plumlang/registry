@@ -158,6 +158,20 @@
       "directory": "frontmatter"
     },
     {
+      "name": "fsm",
+      "version": "1.0.0",
+      "description": "Finite state machines: states, events, guarded transitions, enter, exit and transition hooks, history with undo, invalid-transition errors, and Graphviz output",
+      "keywords": [
+        "fsm",
+        "state-machine",
+        "states",
+        "workflow",
+        "graphviz"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "fsm"
+    },
+    {
       "name": "fuzzy",
       "version": "1.0.0",
       "description": "Fuzzy string matching: Levenshtein and Damerau (OSA) distances, Jaro and Jaro-Winkler similarity, and ranked fuzzy search with did-you-mean suggestions",

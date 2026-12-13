@@ -21,6 +21,15 @@
       "published": "2026-12-13T09:58:45Z",
       "yanked": false,
       "tag": "jsonpath-v1.0.0"
+    },
+    {
+      "version": "1.0.1",
+      "sha256": "54e58d65de7340050bb0e14f7a116e2b636173a8660367cd3d7f5961e3cd32ac",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T17:52:16Z",
+      "yanked": false,
+      "tag": "jsonpath-v1.0.1"
     }
   ]
 }

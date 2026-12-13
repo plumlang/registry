@@ -1,0 +1,28 @@
+{
+  "name": "prompt",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Ask questions on the terminal: text with defaults and validation, yes/no, a choice from a list, several choices, numbers in a range; asks again on a bad answer",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "prompt",
+  "keywords": [
+    "prompt",
+    "input",
+    "cli",
+    "interactive",
+    "question",
+    "stdin"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "c3f0a1d3061739468138595fdb68fa93448c1b02228fa97fc86afc8d2c0ab2ad",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:45Z",
+      "yanked": false,
+      "tag": "prompt-v1.0.0"
+    }
+  ]
+}

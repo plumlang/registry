@@ -299,6 +299,21 @@
       "directory": "progress"
     },
     {
+      "name": "prompt",
+      "version": "1.0.0",
+      "description": "Ask questions on the terminal: text with defaults and validation, yes/no, a choice from a list, several choices, numbers in a range; asks again on a bad answer",
+      "keywords": [
+        "prompt",
+        "input",
+        "cli",
+        "interactive",
+        "question",
+        "stdin"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "prompt"
+    },
+    {
       "name": "rate-limit",
       "version": "1.0.0",
       "description": "Token-bucket rate limiting per key (client address, API key, user), with net.http middleware that answers 429 with Retry-After and RateLimit headers",

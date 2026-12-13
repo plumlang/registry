@@ -2,9 +2,11 @@
 #
 # Check the index on every pull request and push: each index file against
 # its schema and the name rules, each bundle against its sha256, and
-# search.json against the index (tools/orchard.py validate). Then the whole
-# road a package travels, with a real plum: package the example, publish it
-# into a fresh index, `plum add` it and run it (tools/round-trip.sh).
+# search.json against the index (tools/orchard.py validate), and the rules
+# for a bundle's plum.toml: version ranges and [registries] (tools/rules.sh).
+# Then the whole road a package travels, with a real plum: package the
+# example, publish it into a fresh index, `plum add` it and run it
+# (tools/round-trip.sh).
 name: Validate
 
 on:
@@ -29,6 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/orchard.py validate
+      - run: sh tools/rules.sh
 
   round-trip:
     name: publish, add and run

@@ -1,0 +1,26 @@
+{
+  "name": "slugify",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Text to URL slugs: lowercase ASCII words joined by '-', accents folded",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "slugify",
+  "keywords": [
+    "slug",
+    "url",
+    "text",
+    "string"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "86c97406ee0c230e876012024c671421833e72f945dbe8453d291270ba89c44a",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:27:59Z",
+      "yanked": false,
+      "tag": "slugify-v1.0.0"
+    }
+  ]
+}

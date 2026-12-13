@@ -9,6 +9,19 @@
         "greeting"
       ],
       "repository": "https://github.com/plumlang/registry"
+    },
+    {
+      "name": "slugify",
+      "version": "1.0.0",
+      "description": "Text to URL slugs: lowercase ASCII words joined by '-', accents folded",
+      "keywords": [
+        "slug",
+        "url",
+        "text",
+        "string"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "slugify"
     }
   ]
 }

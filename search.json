@@ -1,6 +1,20 @@
 {
   "packages": [
     {
+      "name": "base32",
+      "version": "1.0.0",
+      "description": "Base32 encoding (RFC 4648): the standard and extended hex alphabets, and Crockford's for bytes and numbers",
+      "keywords": [
+        "base32",
+        "encoding",
+        "rfc4648",
+        "crockford",
+        "codec"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "base32"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

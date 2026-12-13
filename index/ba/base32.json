@@ -1,0 +1,27 @@
+{
+  "name": "base32",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Base32 encoding (RFC 4648): the standard and extended hex alphabets, and Crockford's for bytes and numbers",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "base32",
+  "keywords": [
+    "base32",
+    "encoding",
+    "rfc4648",
+    "crockford",
+    "codec"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "499ad899aa2249a20bd170fda7a51140ec3043f58d38f2785a1bba3f03bf2b96",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:52:07Z",
+      "yanked": false,
+      "tag": "base32-v1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "quickcheck",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Property-based testing for plum test: generators for ints, floats, strings, lists and records, shrinking of failing cases, reproducible seeds",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "quickcheck",
+  "keywords": [
+    "testing",
+    "property-based",
+    "quickcheck",
+    "fuzzing",
+    "test"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "87cb08c49c972b0f79486adb7dbe8b98c016786f3cd34d00925f38d61b3aa660",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:21:45Z",
+      "yanked": false,
+      "tag": "quickcheck-v1.0.0"
+    }
+  ]
+}

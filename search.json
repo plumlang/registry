@@ -327,6 +327,20 @@
       "directory": "prompt"
     },
     {
+      "name": "quickcheck",
+      "version": "1.0.0",
+      "description": "Property-based testing for plum test: generators for ints, floats, strings, lists and records, shrinking of failing cases, reproducible seeds",
+      "keywords": [
+        "testing",
+        "property-based",
+        "quickcheck",
+        "fuzzing",
+        "test"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "quickcheck"
+    },
+    {
       "name": "rate-limit",
       "version": "1.0.0",
       "description": "Token-bucket rate limiting per key (client address, API key, user), with net.http middleware that answers 429 with Retry-After and RateLimit headers",

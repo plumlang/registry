@@ -1,0 +1,28 @@
+{
+  "name": "ulid",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "ULIDs: sortable 128-bit identifiers in Crockford base32, with secure randomness, a monotonic generator, parsing, timestamps and UUID conversion",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "ulid",
+  "keywords": [
+    "ulid",
+    "id",
+    "identifier",
+    "uuid",
+    "sortable",
+    "base32"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "c1a876b03159f0ee294d8855baf4c3b55b4c9886150837179a808fd863784dcb",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:27:49Z",
+      "yanked": false,
+      "tag": "ulid-v1.0.0"
+    }
+  ]
+}

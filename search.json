@@ -549,6 +549,21 @@
       "directory": "trie"
     },
     {
+      "name": "ulid",
+      "version": "1.0.0",
+      "description": "ULIDs: sortable 128-bit identifiers in Crockford base32, with secure randomness, a monotonic generator, parsing, timestamps and UUID conversion",
+      "keywords": [
+        "ulid",
+        "id",
+        "identifier",
+        "uuid",
+        "sortable",
+        "base32"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "ulid"
+    },
+    {
       "name": "validate",
       "version": "1.0.0",
       "description": "Check emails, URLs, IPv4 and IPv6 addresses, host names, UUIDs and ISO 8601 dates and times, with the reason when one is wrong",

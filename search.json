@@ -15,6 +15,20 @@
       "directory": "base32"
     },
     {
+      "name": "base58",
+      "version": "1.0.0",
+      "description": "Base58 and Base58Check encoding in the Bitcoin, Flickr and Ripple alphabets",
+      "keywords": [
+        "base58",
+        "base58check",
+        "bitcoin",
+        "encoding",
+        "codec"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "base58"
+    },
+    {
       "name": "hello-orchard",
       "version": "1.0.0",
       "description": "A friendly greeting: the example package of Orchard",

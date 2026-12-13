@@ -1,0 +1,27 @@
+{
+  "name": "base58",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Base58 and Base58Check encoding in the Bitcoin, Flickr and Ripple alphabets",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "base58",
+  "keywords": [
+    "base58",
+    "base58check",
+    "bitcoin",
+    "encoding",
+    "codec"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "8dffa428fcc2d1fb63544db441fead7fa26dc91976e2f3d35bb11192c976bec9",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:52:27Z",
+      "yanked": false,
+      "tag": "base58-v1.0.0"
+    }
+  ]
+}

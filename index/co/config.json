@@ -1,0 +1,27 @@
+{
+  "name": "config",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Layered configuration: defaults, then a TOML or JSON file, then environment variables with a prefix; typed getters with clear missing-key and wrong-type errors",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "config",
+  "keywords": [
+    "config",
+    "configuration",
+    "settings",
+    "environment",
+    "toml"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "157e4660888064e3595b2101d58659fe78ee6fe91af2eb29903edb8f00d30fb2",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:26:17Z",
+      "yanked": false,
+      "tag": "config-v1.0.0"
+    }
+  ]
+}

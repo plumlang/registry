@@ -59,6 +59,20 @@
       "directory": "colour"
     },
     {
+      "name": "config",
+      "version": "1.0.0",
+      "description": "Layered configuration: defaults, then a TOML or JSON file, then environment variables with a prefix; typed getters with clear missing-key and wrong-type errors",
+      "keywords": [
+        "config",
+        "configuration",
+        "settings",
+        "environment",
+        "toml"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "config"
+    },
+    {
       "name": "cookies",
       "version": "1.0.0",
       "description": "HTTP cookies for net.http: read the Cookie header, write Set-Cookie with every attribute, parse Set-Cookie, and sign values with HMAC-SHA256",

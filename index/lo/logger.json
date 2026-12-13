@@ -1,0 +1,27 @@
+{
+  "name": "logger",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Structured logging: levels, fields, child loggers, text (logfmt) or JSON lines, to standard error, standard output, a file, memory or a sink of your own",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "logger",
+  "keywords": [
+    "logging",
+    "log",
+    "structured-logging",
+    "json",
+    "logfmt"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "8e168291abe020f118fb3a2a446461978f1ce03f2c08d9e8cfabdfbc849ad1e4",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:27:10Z",
+      "yanked": false,
+      "tag": "logger-v1.0.0"
+    }
+  ]
+}

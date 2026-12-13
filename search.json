@@ -311,6 +311,20 @@
       "directory": "jsonschema"
     },
     {
+      "name": "logger",
+      "version": "1.0.0",
+      "description": "Structured logging: levels, fields, child loggers, text (logfmt) or JSON lines, to standard error, standard output, a file, memory or a sink of your own",
+      "keywords": [
+        "logging",
+        "log",
+        "structured-logging",
+        "json",
+        "logfmt"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "logger"
+    },
+    {
       "name": "lorem",
       "version": "1.0.0",
       "description": "Lorem ipsum placeholder text: words, sentences, paragraphs, titles and text of a given length, the same for the same variant on every run and machine",

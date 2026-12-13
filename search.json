@@ -145,6 +145,19 @@
       "directory": "inflect"
     },
     {
+      "name": "jsonpath",
+      "version": "1.0.0",
+      "description": "JSONPath (RFC 9535) queries over Json values: names, indexes, slices, wildcards, descendants, filters with comparisons and length/count/value, and normalized paths",
+      "keywords": [
+        "json",
+        "jsonpath",
+        "query",
+        "rfc9535"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "jsonpath"
+    },
+    {
       "name": "roman",
       "version": "1.0.0",
       "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",

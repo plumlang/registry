@@ -1,0 +1,26 @@
+{
+  "name": "jsonpath",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "JSONPath (RFC 9535) queries over Json values: names, indexes, slices, wildcards, descendants, filters with comparisons and length/count/value, and normalized paths",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "jsonpath",
+  "keywords": [
+    "json",
+    "jsonpath",
+    "query",
+    "rfc9535"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "78066004de4a84b906712791cb86665267716a604075c235e83d3031f86ed477",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:58:45Z",
+      "yanked": false,
+      "tag": "jsonpath-v1.0.0"
+    }
+  ]
+}

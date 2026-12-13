@@ -1,0 +1,27 @@
+{
+  "name": "matrix",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Dense float matrices and vectors: arithmetic, transpose, determinant, inverse, rank, powers and solving linear systems with partial pivoting",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "matrix",
+  "keywords": [
+    "matrix",
+    "linear-algebra",
+    "vector",
+    "math",
+    "algorithms"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "1c14b506e41d573a6dba7e2e1ab2851d6c290a83645fd44effd2530d50afec3d",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:03:18Z",
+      "yanked": false,
+      "tag": "matrix-v1.0.0"
+    }
+  ]
+}

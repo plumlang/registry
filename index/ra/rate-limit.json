@@ -1,0 +1,27 @@
+{
+  "name": "rate-limit",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Token-bucket rate limiting per key (client address, API key, user), with net.http middleware that answers 429 with Retry-After and RateLimit headers",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "rate-limit",
+  "keywords": [
+    "http",
+    "rate-limit",
+    "throttle",
+    "middleware",
+    "token-bucket"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "f81a3c3e0d06f034e25a22e0e00cd8b6bd23c1598cb4999df5c19ab428666e74",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:14:36Z",
+      "yanked": false,
+      "tag": "rate-limit-v1.0.0"
+    }
+  ]
+}

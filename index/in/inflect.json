@@ -1,0 +1,30 @@
+{
+  "name": "inflect",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "English inflection: plurals and singulars of nouns, a/an, ordinals (21st, twenty-first), numbers in words, and camelCase, snake_case, kebab-case and Title Case conversions",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "inflect",
+  "keywords": [
+    "inflection",
+    "plural",
+    "ordinal",
+    "case",
+    "snake-case",
+    "camel-case",
+    "english",
+    "text"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "941a6dc9bd3dc4bcfc17dfabada0f60938a050d6a764e441626e22df65885a15",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T09:57:26Z",
+      "yanked": false,
+      "tag": "inflect-v1.0.0"
+    }
+  ]
+}

@@ -395,6 +395,21 @@
       "directory": "matrix"
     },
     {
+      "name": "money",
+      "version": "1.0.0",
+      "description": "Exact money in minor units with ISO 4217 currencies: add, scale with explicit rounding, allocate and split without losing a cent, and format as each currency is written",
+      "keywords": [
+        "money",
+        "currency",
+        "finance",
+        "allocation",
+        "rounding",
+        "iso4217"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "money"
+    },
+    {
       "name": "mustache",
       "version": "1.0.0",
       "description": "Mustache templates: escaped and raw variables, sections, inverted sections, comments, partials and set delimiters, passing the official spec's cases",

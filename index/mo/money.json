@@ -1,0 +1,28 @@
+{
+  "name": "money",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Exact money in minor units with ISO 4217 currencies: add, scale with explicit rounding, allocate and split without losing a cent, and format as each currency is written",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "money",
+  "keywords": [
+    "money",
+    "currency",
+    "finance",
+    "allocation",
+    "rounding",
+    "iso4217"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "6eef7c9dc32175b7aeeb24ba85e45462b5d09a0edcaf69aa19a64e03ff41bfc3",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:37:55Z",
+      "yanked": false,
+      "tag": "money-v1.0.0"
+    }
+  ]
+}

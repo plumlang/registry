@@ -381,6 +381,20 @@
       "directory": "matrix"
     },
     {
+      "name": "mustache",
+      "version": "1.0.0",
+      "description": "Mustache templates: escaped and raw variables, sections, inverted sections, comments, partials and set delimiters, passing the official spec's cases",
+      "keywords": [
+        "mustache",
+        "templates",
+        "html",
+        "text",
+        "rendering"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "mustache"
+    },
+    {
       "name": "progress",
       "version": "1.0.0",
       "description": "Progress bars and spinners for terminals, with rate and time left; plain milestone lines when the output isn't a terminal",

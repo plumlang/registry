@@ -1,0 +1,27 @@
+{
+  "name": "mustache",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Mustache templates: escaped and raw variables, sections, inverted sections, comments, partials and set delimiters, passing the official spec's cases",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "mustache",
+  "keywords": [
+    "mustache",
+    "templates",
+    "html",
+    "text",
+    "rendering"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "e58e123ca0c02a8e84a17440af11440e32a0a3e7367f2762b18008d72f67d5ba",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:33:37Z",
+      "yanked": false,
+      "tag": "mustache-v1.0.0"
+    }
+  ]
+}

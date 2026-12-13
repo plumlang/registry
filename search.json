@@ -226,6 +226,21 @@
       "directory": "roman"
     },
     {
+      "name": "router",
+      "version": "1.0.0",
+      "description": "Express-style routing for net.http: typed, optional and wildcard parameters, groups with their own middleware, 404 and 405 with Allow, errors as JSON, and JSON API helpers",
+      "keywords": [
+        "http",
+        "router",
+        "routing",
+        "web",
+        "middleware",
+        "rest"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "router"
+    },
+    {
       "name": "slugify",
       "version": "1.0.0",
       "description": "Text to URL slugs: lowercase ASCII words joined by '-', accents folded",

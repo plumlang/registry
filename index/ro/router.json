@@ -1,0 +1,28 @@
+{
+  "name": "router",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Express-style routing for net.http: typed, optional and wildcard parameters, groups with their own middleware, 404 and 405 with Allow, errors as JSON, and JSON API helpers",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "router",
+  "keywords": [
+    "http",
+    "router",
+    "routing",
+    "web",
+    "middleware",
+    "rest"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "38d39f5bb9789e38c80b83a48c9dcda845a810cb09a9e3cfdfd094879550dc52",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:09:16Z",
+      "yanked": false,
+      "tag": "router-v1.0.0"
+    }
+  ]
+}

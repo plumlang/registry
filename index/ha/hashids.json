@@ -1,0 +1,27 @@
+{
+  "name": "hashids",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Hashids: short, non-sequential ids from integers and back, with salt, minimum length and alphabet, matching the reference implementations",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "hashids",
+  "keywords": [
+    "hashids",
+    "ids",
+    "obfuscation",
+    "short-id",
+    "encoding"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "df910ef2c0e2278ef0778ef80b4b8ba287dda306d831c4b1a9c7c55b1f60fe40",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:34:33Z",
+      "yanked": false,
+      "tag": "hashids-v1.0.0"
+    }
+  ]
+}

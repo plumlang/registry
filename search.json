@@ -229,6 +229,20 @@
       "directory": "graph"
     },
     {
+      "name": "hashids",
+      "version": "1.0.0",
+      "description": "Hashids: short, non-sequential ids from integers and back, with salt, minimum length and alphabet, matching the reference implementations",
+      "keywords": [
+        "hashids",
+        "ids",
+        "obfuscation",
+        "short-id",
+        "encoding"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "hashids"
+    },
+    {
       "name": "heap",
       "version": "1.0.0",
       "description": "Binary heaps and priority queues: min, max or custom order, heapify in O(n), push, pop, peek, push_pop, n smallest and largest, and a stable priority queue",

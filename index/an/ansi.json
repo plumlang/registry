@@ -1,0 +1,28 @@
+{
+  "name": "ansi",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Terminal colours and styles with ANSI escape codes: 16, 256 and true colours, bold and friends, NO_COLOR and FORCE_COLOR, strip and visible width",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "ansi",
+  "keywords": [
+    "ansi",
+    "color",
+    "colour",
+    "terminal",
+    "cli",
+    "no-color"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "b9bd79363b03df23a5546f31e3273556d402ad4544412c957456efa51627881d",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:26Z",
+      "yanked": false,
+      "tag": "ansi-v1.0.0"
+    }
+  ]
+}

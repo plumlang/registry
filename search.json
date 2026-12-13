@@ -1,6 +1,21 @@
 {
   "packages": [
     {
+      "name": "ansi",
+      "version": "1.0.0",
+      "description": "Terminal colours and styles with ANSI escape codes: 16, 256 and true colours, bold and friends, NO_COLOR and FORCE_COLOR, strip and visible width",
+      "keywords": [
+        "ansi",
+        "color",
+        "colour",
+        "terminal",
+        "cli",
+        "no-color"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "ansi"
+    },
+    {
       "name": "base32",
       "version": "1.0.0",
       "description": "Base32 encoding (RFC 4648): the standard and extended hex alphabets, and Crockford's for bytes and numbers",

@@ -468,6 +468,20 @@
       "directory": "prompt"
     },
     {
+      "name": "qrcode",
+      "version": "1.0.0",
+      "description": "QR codes in byte mode: all four error-correction levels, versions 1 to 40, standard mask selection, rendered as terminal text or SVG",
+      "keywords": [
+        "qrcode",
+        "qr",
+        "barcode",
+        "svg",
+        "terminal"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "qrcode"
+    },
+    {
       "name": "quickcheck",
       "version": "1.0.0",
       "description": "Property-based testing for plum test: generators for ints, floats, strings, lists and records, shrinking of failing cases, reproducible seeds",

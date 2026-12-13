@@ -1,0 +1,27 @@
+{
+  "name": "qrcode",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "QR codes in byte mode: all four error-correction levels, versions 1 to 40, standard mask selection, rendered as terminal text or SVG",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "qrcode",
+  "keywords": [
+    "qrcode",
+    "qr",
+    "barcode",
+    "svg",
+    "terminal"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "9cbda668222c5b1edbaf64ea9d9d050d16cd872cc4b5af94506d754edf772d6c",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:40:25Z",
+      "yanked": false,
+      "tag": "qrcode-v1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "lorem",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Lorem ipsum placeholder text: words, sentences, paragraphs, titles and text of a given length, the same for the same variant on every run and machine",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "lorem",
+  "keywords": [
+    "lorem",
+    "ipsum",
+    "placeholder",
+    "text",
+    "fixtures",
+    "generator"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "531ba027c2e23116696d602f5b3a21b3eae1df01884e020951f3755ddd00c657",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:00:36Z",
+      "yanked": false,
+      "tag": "lorem-v1.0.0"
+    }
+  ]
+}

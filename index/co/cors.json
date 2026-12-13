@@ -1,0 +1,26 @@
+{
+  "name": "cors",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Cross-origin resource sharing (CORS) middleware for net.http: allowed origins with wildcards, preflight requests, credentials, exposed headers and max age",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "cors",
+  "keywords": [
+    "http",
+    "cors",
+    "middleware",
+    "web"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "392318106516b7dfb11bc70d1f662fe88255543ef72161979f322660e319340d",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:11:02Z",
+      "yanked": false,
+      "tag": "cors-v1.0.0"
+    }
+  ]
+}

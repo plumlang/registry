@@ -44,6 +44,19 @@
       "directory": "colour"
     },
     {
+      "name": "cors",
+      "version": "1.0.0",
+      "description": "Cross-origin resource sharing (CORS) middleware for net.http: allowed origins with wildcards, preflight requests, credentials, exposed headers and max age",
+      "keywords": [
+        "http",
+        "cors",
+        "middleware",
+        "web"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "cors"
+    },
+    {
       "name": "figlet",
       "version": "1.0.0",
       "description": "ASCII-art banners: two built-in fonts covering all printable ASCII, and FIGlet .flf fonts with full width, kerning and smushing like the figlet program",

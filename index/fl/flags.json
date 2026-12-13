@@ -1,0 +1,29 @@
+{
+  "name": "flags",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Declarative command-line parsing: flags, typed options with defaults and env fallbacks, positionals, subcommands, generated --help and --version, and errors that suggest what you meant",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "flags",
+  "keywords": [
+    "cli",
+    "arguments",
+    "argv",
+    "options",
+    "flags",
+    "parser",
+    "subcommands"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "cda5595996e272ee420bd9fa961c578b42bb072de0e5fa46ea7837218c080087",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:08Z",
+      "yanked": false,
+      "tag": "flags-v1.0.0"
+    }
+  ]
+}

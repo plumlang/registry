@@ -85,6 +85,22 @@
       "directory": "figlet"
     },
     {
+      "name": "flags",
+      "version": "1.0.0",
+      "description": "Declarative command-line parsing: flags, typed options with defaults and env fallbacks, positionals, subcommands, generated --help and --version, and errors that suggest what you meant",
+      "keywords": [
+        "cli",
+        "arguments",
+        "argv",
+        "options",
+        "flags",
+        "parser",
+        "subcommands"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "flags"
+    },
+    {
       "name": "frontmatter",
       "version": "1.0.0",
       "description": "Split YAML (a documented subset), TOML or JSON front matter from Markdown documents, read it as Json, and write it back",

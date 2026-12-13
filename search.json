@@ -16,6 +16,20 @@
       "directory": "ansi"
     },
     {
+      "name": "ascii-chart",
+      "version": "1.0.0",
+      "description": "Line charts and sparklines in the terminal from lists of numbers: y-axis labels, several series, gaps for NAN",
+      "keywords": [
+        "chart",
+        "sparkline",
+        "terminal",
+        "plot",
+        "ascii"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "ascii-chart"
+    },
+    {
       "name": "base32",
       "version": "1.0.0",
       "description": "Base32 encoding (RFC 4648): the standard and extended hex alphabets, and Crockford's for bytes and numbers",

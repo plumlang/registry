@@ -1,0 +1,27 @@
+{
+  "name": "ascii-chart",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Line charts and sparklines in the terminal from lists of numbers: y-axis labels, several series, gaps for NAN",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "ascii-chart",
+  "keywords": [
+    "chart",
+    "sparkline",
+    "terminal",
+    "plot",
+    "ascii"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "784f4b423a08780f7972000577c9264946d55b687de995d9015d590b54802050",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:42:12Z",
+      "yanked": false,
+      "tag": "ascii-chart-v1.0.0"
+    }
+  ]
+}

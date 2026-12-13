@@ -285,6 +285,20 @@
       "directory": "matrix"
     },
     {
+      "name": "progress",
+      "version": "1.0.0",
+      "description": "Progress bars and spinners for terminals, with rate and time left; plain milestone lines when the output isn't a terminal",
+      "keywords": [
+        "progress",
+        "progress-bar",
+        "spinner",
+        "cli",
+        "terminal"
+      ],
+      "repository": "https://github.com/plumlang/packages",
+      "directory": "progress"
+    },
+    {
       "name": "rate-limit",
       "version": "1.0.0",
       "description": "Token-bucket rate limiting per key (client address, API key, user), with net.http middleware that answers 429 with Retry-After and RateLimit headers",

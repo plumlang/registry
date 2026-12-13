@@ -1,0 +1,27 @@
+{
+  "name": "progress",
+  "owners": [
+    "Circuit-Overtime"
+  ],
+  "description": "Progress bars and spinners for terminals, with rate and time left; plain milestone lines when the output isn't a terminal",
+  "repository": "https://github.com/plumlang/packages",
+  "directory": "progress",
+  "keywords": [
+    "progress",
+    "progress-bar",
+    "spinner",
+    "cli",
+    "terminal"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "sha256": "4742d80293fa4ce5cb187e5e935a6632fb61f3b4e6824a9938bee0bfd74ee0d2",
+      "dependencies": {},
+      "plum": ">=2.3",
+      "published": "2026-12-13T10:15:35Z",
+      "yanked": false,
+      "tag": "progress-v1.0.0"
+    }
+  ]
+}

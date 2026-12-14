@@ -4,13 +4,15 @@
 # package" form, which labels it `publish`. It checks out the requested tag
 # of the author's repository, runs `plum package` on it (in the requested
 # directory, for a package that isn't at the top), checks the name,
-# the version and ownership (the issue's author is the identity), commits
-# the bundle and the index to main, and replies on the issue.
+# the version and ownership (the issue's author is the identity), makes the
+# package's API docs with `plum doc` from the bundle (docs/NAME/VERSION.json,
+# which plum.elixpo.com/packages shows), commits the bundle, the docs and
+# the index to main, and replies on the issue.
 #
 # The issue's text is untrusted: it reaches the shell only through
 # environment variables, and tools/orchard.py checks every field against a
 # strict pattern before anything uses it. The package's code is never run:
-# `plum package` only parses and checks it.
+# `plum package` only parses and checks it, and `plum doc` only parses it.
 name: Publish
 
 on:
@@ -85,6 +87,25 @@ jobs:
           count=$(find "$RUNNER_TEMP/out" -name '*.plumpkg' | wc -l)
           [ "$count" -eq 1 ] || { echo "Refused: plum package made $count bundles." >>"$ORCHARD_MESSAGE"; exit 1; }
 
+      # The API docs, from exactly the files in the bundle. A plum without
+      # `plum doc` (before 2.5.0), or docs that can't be made, leave the
+      # version without docs: it is published all the same, and
+      # `python3 tools/orchard.py docs PLUM` can make them later.
+      - name: Document it
+        env:
+          PLUM_HOME: ${{ runner.temp }}/plum-home
+          NO_COLOR: "1"
+        run: |
+          bundle=$(find "$RUNNER_TEMP/out" -name '*.plumpkg')
+          python3 tools/orchard.py unpack "$bundle" "$RUNNER_TEMP/doc-source"
+          if plum doc "$RUNNER_TEMP/doc-source" --format json --out - >"$RUNNER_TEMP/doc.json" 2>"$RUNNER_TEMP/doc.txt"; then
+            cat "$RUNNER_TEMP/doc.txt"
+          else
+            cat "$RUNNER_TEMP/doc.txt"
+            echo "No API docs for this version: plum doc failed."
+            rm -f "$RUNNER_TEMP/doc.json"
+          fi
+
       - name: Record it in the index and commit to main
         env:
           PACKAGE: ${{ steps.request.outputs.package }}
@@ -105,8 +126,13 @@ jobs:
               --package "$PACKAGE" --owner "$AUTHOR" --repository "$REPOSITORY" --tag "$TAG" \
               ${DIRECTORY:+--directory "$DIRECTORY"} >"$RUNNER_TEMP/record.txt"
             version=$(sed -n 's/^version=//p' "$RUNNER_TEMP/record.txt")
+            if [ -s "$RUNNER_TEMP/doc.json" ]; then
+              python3 tools/orchard.py add-docs "$PACKAGE" "$version" "$RUNNER_TEMP/doc.json" ||
+                echo "No API docs for this version: they didn't pass the checks."
+            fi
             python3 tools/orchard.py validate >/dev/null
             git add index packages search.json
+            [ -d docs ] && git add docs
             git commit --quiet -m "Publish $PACKAGE $version (#$NUMBER)"
             if git push --quiet "$remote" HEAD:main; then
               exit 0

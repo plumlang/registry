@@ -56,6 +56,23 @@ python3 "$tmp/registry/tools/orchard.py" add-version "$bundle" --package hello-o
     --owner someone-else --repository https://github.com/plumlang/registry >/dev/null &&
     fail "a stranger published a version"
 
+# the API docs, as the workflow makes them: from the unpacked bundle
+python3 "$tmp/registry/tools/orchard.py" unpack "$bundle" "$tmp/doc-source" || fail "unpack"
+cmp -s "$tmp/doc-source/plum.toml" "$root/examples/hello-orchard/plum.toml" || fail "unpack changed plum.toml"
+if "$PLUM" doc "$tmp/doc-source" --format json --out - >"$tmp/doc.json" 2>"$tmp/doc.txt"; then
+    python3 "$tmp/registry/tools/orchard.py" add-docs hello-orchard 1.0.0 "$tmp/doc.json" || fail "add-docs"
+    python3 "$tmp/registry/tools/orchard.py" validate || fail "validate with docs"
+    grep -q '"name": "greet"' "$tmp/registry/docs/hello-orchard/1.0.0.json" || fail "the docs have no greet"
+    # docs of a version that isn't published are refused
+    python3 "$tmp/registry/tools/orchard.py" add-docs hello-orchard 9.9.9 "$tmp/doc.json" >/dev/null &&
+        fail "docs were recorded for a version that isn't published"
+elif grep -q "unknown command 'doc'" "$tmp/doc.txt"; then
+    echo "round trip: this plum has no plum doc (before 2.5.0): the docs aren't checked"
+else
+    cat "$tmp/doc.txt"
+    fail "plum doc"
+fi
+
 # validate notices a bundle changed after it was published
 published="$tmp/registry/packages/hello-orchard/1.0.0.plumpkg"
 cp "$published" "$tmp/kept.plumpkg"

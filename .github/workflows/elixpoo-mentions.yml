@@ -16,6 +16,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   respond:
+    # Skip elixpoo's own comments and edits. They carry this marker, and their
+    # footer mentions @elixpoo; they are posted with a personal token, so they
+    # start this workflow again and it would answer itself in a loop.
+    if: >-
+      ${{ !contains(github.event.comment.body || github.event.review.body ||
+      github.event.pull_request.body || github.event.issue.body, '<!-- elixpoo:') }}
     permissions:
       contents: read
       issues: write

@@ -60,7 +60,15 @@ KEYWORDS = {
 NAME = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})")
 PARTIAL = r"(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){0,2}"
-RANGE = re.compile(r"\*|(?:\^|~|=|>=)? *" + PARTIAL)
+# A version range, as plum_semver_range_parse in plumlang/plumlang's
+# src/util/semver.c reads plum.toml: requirements joined by ',', all of which
+# must hold. A requirement is '*' or an operator (>=, <=, >, <, ^, ~, =, or
+# none for ^) and one to three parts of a plain version, with no prerelease.
+# Spaces (only ' ') may come before a requirement, after its operator and
+# before a ','; nothing may follow the last requirement. range_problem also
+# refuses a range no version meets, as plum does.
+REQUIREMENT = r" *(?:\*|(?:(?:>=|<=|[<>^~=]) *)?" + PARTIAL + ")"
+RANGE = re.compile(REQUIREMENT + r"(?: *," + REQUIREMENT + ")*")
 SHA = re.compile(r"[0-9a-f]{64}")
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
 REPOSITORY = re.compile(r"https://github\.com/([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})/([A-Za-z0-9._-]{1,100})")
@@ -98,6 +106,56 @@ def name_problem(name):
 
 def version_key(version):
     return tuple(int(p) for p in version.split("."))
+
+
+def range_bounds(requirement):
+    """One requirement of a range RANGE took: the lowest version in it and
+    the first one above it (None: no limit), as plum's parse_one."""
+    requirement = requirement.strip(" ")
+    if requirement == "*":
+        return (0, 0, 0), None
+    op = re.match(r"(?:>=|<=|[<>^~=])?", requirement).group()
+    numbers = [int(p) for p in requirement[len(op):].strip(" ").split(".")]
+    count = len(numbers)
+    v = tuple(numbers + [0] * (3 - count))
+    # the version after every one that starts with these parts
+    after = ((v[0], v[1], v[2] + 1) if count == 3 else
+             (v[0], v[1] + 1, 0) if count == 2 else (v[0] + 1, 0, 0))
+    if op in ("", "^"):  # the left-most non-zero part stays
+        if v[0] > 0 or count == 1:
+            return v, (v[0] + 1, 0, 0)
+        if v[1] > 0 or count == 2:
+            return v, (0, v[1] + 1, 0)
+        return v, (0, 0, v[2] + 1)
+    if op == "~":
+        return v, (v[0] + 1, 0, 0) if count == 1 else (v[0], v[1] + 1, 0)
+    if op == "=":
+        return v, after
+    if op == ">=":
+        return v, None
+    if op == ">":  # >1.2 is >=1.3.0
+        return after, None
+    if op == "<":
+        return (0, 0, 0), v
+    return (0, 0, 0), after  # <=1.2 is <1.3.0
+
+
+def range_problem(text):
+    """Why text isn't a version range plum takes in plum.toml, or None."""
+    if not isinstance(text, str) or not RANGE.fullmatch(text):
+        return ("a range is ^1.2, ~1.2.3, =1.2.3, >=1.2, >1.2, <2, <=1.2, a bare 1.2 or *, "
+                "or several joined by commas, like \">=1.2, <1.5\"")
+    low, high = (0, 0, 0), None
+    for requirement in text.split(","):
+        one_low, one_high = range_bounds(requirement)
+        if one_high is not None and one_low >= one_high:
+            return "no version is in it"
+        low = max(low, one_low)
+        if one_high is not None and (high is None or one_high < high):
+            high = one_high
+    if high is not None and low >= high:
+        return "no version meets all of its requirements"
+    return None
 
 
 def path_problem(path):
@@ -198,13 +256,27 @@ def check_bundle(raw, name=None, version=None):
         manifest = tomllib.loads(files["plum.toml"])
     except tomllib.TOMLDecodeError as e:
         raise Refused(f"the bundle's plum.toml isn't TOML: {e}")
+    if "registries" in manifest:
+        # [registries.NAME], or any registries.* key: plum would fetch those
+        # packages from a private registry, which Orchard's users can't reach.
+        raise Refused("plum.toml has a `[registries]` table. A package on Orchard can't point at "
+                      "private registries: the people who install it couldn't reach them. Remove "
+                      "`[registries]`, depend only on packages published on Orchard, and tag a "
+                      "new release.")
     package = manifest.get("package", {})
+    if not isinstance(package, dict):
+        raise Refused("the bundle's plum.toml has no [package] table")
     if package.get("name") != data["name"] or package.get("version") != data["version"]:
         raise Refused("the bundle's plum.toml names another package or version")
+    if "plum" in package and range_problem(package["plum"]):
+        raise Refused(f"plum = {package['plum']!r} isn't valid: {range_problem(package['plum'])}")
     deps = manifest.get("dependencies", {})
+    if not isinstance(deps, dict):
+        raise Refused("[dependencies] in plum.toml is a table")
     for dep, rng in deps.items():
-        if name_problem(dep) or not isinstance(rng, str) or not RANGE.fullmatch(rng.strip()):
-            raise Refused(f"the dependency {dep} = {rng!r} isn't valid")
+        problem = name_problem(dep) or range_problem(rng)
+        if problem:
+            raise Refused(f"the dependency {dep} = {rng!r} isn't valid: {problem}")
     return manifest, files
 
 
@@ -295,9 +367,9 @@ def validate_index(prefix, file, index):
         if not isinstance(v["sha256"], str) or not SHA.fullmatch(v["sha256"]):
             raise Refused(f"{where}: {v['version']}: sha256 is 64 lowercase hex digits")
         deps = v["dependencies"]
-        if not isinstance(deps, dict) or any(name_problem(d) or not isinstance(r, str) or not RANGE.fullmatch(r) for d, r in deps.items()):
+        if not isinstance(deps, dict) or any(name_problem(d) or range_problem(r) for d, r in deps.items()):
             raise Refused(f"{where}: {v['version']}: dependencies map package names to ranges")
-        if not isinstance(v["plum"], str) or not RANGE.fullmatch(v["plum"]):
+        if range_problem(v["plum"]):
             raise Refused(f"{where}: {v['version']}: plum is a version range")
         if not isinstance(v["published"], str) or not TIME.fullmatch(v["published"]):
             raise Refused(f"{where}: {v['version']}: published is YYYY-MM-DDTHH:MM:SSZ")

@@ -34,10 +34,14 @@ removing a package that breaks the rules.
 
    ```sh
    python3 tools/orchard.py validate
+   sh tools/rules.sh
    sh tools/round-trip.sh /path/to/plum
    ```
 
-   `validate.yml` runs both on every pull request.
+   `validate.yml` runs them all on every pull request. A change to the
+   version ranges `tools/orchard.py` takes follows
+   `plum_semver_range_parse` in plumlang/plumlang's `src/util/semver.c`,
+   with cases in `tools/rules.sh`.
 6. Sign off every commit (`git commit -s`): the
    [Developer Certificate of Origin](https://developercertificate.org)
    applies. There is no CLA.

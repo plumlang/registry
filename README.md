@@ -31,6 +31,7 @@ the formats below in full) is documented in
 | `search.json` | Every package's name, newest version, description, keywords, repository and directory, for `plum search` and the website. |
 | `examples/hello-orchard/` | The source of `hello-orchard`, the example package. |
 | `tools/orchard.py` | Checks the index and records publishes and yanks; used by the workflows. |
+| `tools/rules.sh` | Checks, without `plum`, the version ranges and the `[registries]` rule `tools/orchard.py` applies to a bundle's `plum.toml`. |
 | `tools/round-trip.sh` | Publishes the example, and a package in a subdirectory of a repository, into a fresh index, then adds and runs them with a real `plum`. |
 | `.github/workflows/` | `publish.yml`, `yank.yml` and `validate.yml`, and the shared Elixpo workflows. |
 
@@ -102,6 +103,20 @@ repository.
   stays installable from lock files that already have it, so nobody's
   build breaks, but `plum` never chooses it again. Publish a fixed, higher
   version to replace it.
+
+### Dependencies
+
+- The ranges in `[dependencies]` and in `plum = ...` are the ones `plum`
+  takes in `plum.toml`: `^1.2`, `~1.2.3`, `=1.2.3`, `>=1.2`, `>1.2`,
+  `<2`, `<=1.2`, a bare `1.2` (as `^1.2`), `*`, or several joined by
+  commas, all of which must hold: `">=1.2, <1.5"`. A version has one to
+  three parts and no prerelease. Spaces may come before a requirement,
+  after its operator and before a comma, but not at the end. A range that
+  no version meets (`<0`, `">=2.0, <1.0"`) is refused.
+- **No private registries.** A package whose `plum.toml` has a
+  `[registries]` table is refused: the people who install it from Orchard
+  couldn't reach those registries. Depend only on packages published on
+  Orchard.
 
 ### Content policy
 

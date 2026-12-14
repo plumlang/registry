@@ -1,0 +1,356 @@
+{
+  "format": 1,
+  "package": {
+    "name": "retry",
+    "version": "1.0.0",
+    "description": "Retry a failing call with exponential backoff and jitter: max attempts, max delay, a time budget, which errors to retry, and a hook for logging",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "retry",
+      "file": "retry.plum",
+      "summary": "retry: call a function again when it fails, waiting longer each time.",
+      "doc": "retry: call a function again when it fails, waiting longer each time.\n\nA `Policy` says how many attempts to make, how long to wait between\nthem (exponential backoff, capped, with jitter), how long to keep\ntrying in all, and which errors are worth another try.\n\n```plum\nseed retry\nplant body = retry.run_str(() => fetch_page(), retry.Policy(max_attempts: 4))\n```",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "Jitter",
+          "id": "Jitter",
+          "signature": "Jitter",
+          "declaration": "kind Jitter",
+          "line": 17,
+          "summary": "How a delay is randomised, so that many clients retrying at once don't all come back at the same moment.",
+          "doc": "How a delay is randomised, so that many clients retrying at once don't\nall come back at the same moment.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Off",
+              "id": "Jitter.Off",
+              "signature": "Off",
+              "declaration": "Off",
+              "line": 19,
+              "summary": "No randomness: exactly the backoff delay.",
+              "doc": "No randomness: exactly the backoff delay."
+            },
+            {
+              "kind": "case",
+              "name": "Full",
+              "id": "Jitter.Full",
+              "signature": "Full",
+              "declaration": "Full",
+              "line": 21,
+              "summary": "A random delay from 0 to the backoff delay (the AWS \"full jitter\").",
+              "doc": "A random delay from 0 to the backoff delay (the AWS \"full jitter\")."
+            },
+            {
+              "kind": "case",
+              "name": "Equal",
+              "id": "Jitter.Equal",
+              "signature": "Equal",
+              "declaration": "Equal",
+              "line": 23,
+              "summary": "Half the backoff delay plus a random part up to the other half.",
+              "doc": "Half the backoff delay plus a random part up to the other half."
+            },
+            {
+              "kind": "case",
+              "name": "Decorrelated",
+              "id": "Jitter.Decorrelated",
+              "signature": "Decorrelated",
+              "declaration": "Decorrelated",
+              "line": 26,
+              "summary": "A random delay from `initial_delay` to three times the last delay, capped at `max_delay` (the AWS \"decorrelated jitter\").",
+              "doc": "A random delay from `initial_delay` to three times the last delay,\ncapped at `max_delay` (the AWS \"decorrelated jitter\")."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "RetryError",
+          "id": "RetryError",
+          "signature": "RetryError : Error",
+          "declaration": "tree RetryError : Error",
+          "line": 31,
+          "summary": "Thrown by `run` and its kin when every attempt failed, or when the time allowed ran out.",
+          "doc": "Thrown by `run` and its kin when every attempt failed, or when the time\nallowed ran out. `last` is the error of the last attempt.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "attempts",
+              "id": "RetryError.attempts",
+              "signature": "attempts: int",
+              "declaration": "attempts: int",
+              "line": 33,
+              "summary": "How many attempts were made.",
+              "doc": "How many attempts were made."
+            },
+            {
+              "kind": "field",
+              "name": "elapsed",
+              "id": "RetryError.elapsed",
+              "signature": "elapsed: float",
+              "declaration": "elapsed: float",
+              "line": 35,
+              "summary": "Seconds from the first attempt to giving up.",
+              "doc": "Seconds from the first attempt to giving up."
+            },
+            {
+              "kind": "field",
+              "name": "last",
+              "id": "RetryError.last",
+              "signature": "last: Error",
+              "declaration": "last: Error",
+              "line": 37,
+              "summary": "The error the last attempt threw.",
+              "doc": "The error the last attempt threw."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Policy",
+          "id": "Policy",
+          "signature": "Policy",
+          "declaration": "tree Policy",
+          "line": 56,
+          "summary": "How to retry.",
+          "doc": "How to retry. Every field has a default, so name only what you change:\n`Policy(max_attempts: 3, initial_delay: 0.5)`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "max_attempts",
+              "id": "Policy.max_attempts",
+              "signature": "max_attempts: int = 5",
+              "declaration": "max_attempts: int = 5",
+              "line": 58,
+              "summary": "The most attempts in all, the first one included (at least 1).",
+              "doc": "The most attempts in all, the first one included (at least 1)."
+            },
+            {
+              "kind": "field",
+              "name": "initial_delay",
+              "id": "Policy.initial_delay",
+              "signature": "initial_delay: float = 0.1",
+              "declaration": "initial_delay: float = 0.1",
+              "line": 60,
+              "summary": "Seconds to wait before the first retry.",
+              "doc": "Seconds to wait before the first retry."
+            },
+            {
+              "kind": "field",
+              "name": "multiplier",
+              "id": "Policy.multiplier",
+              "signature": "multiplier: float = 2.0",
+              "declaration": "multiplier: float = 2.0",
+              "line": 62,
+              "summary": "Each wait is this many times the one before (1.0 for a constant delay).",
+              "doc": "Each wait is this many times the one before (1.0 for a constant delay)."
+            },
+            {
+              "kind": "field",
+              "name": "max_delay",
+              "id": "Policy.max_delay",
+              "signature": "max_delay: float = 30.0",
+              "declaration": "max_delay: float = 30.0",
+              "line": 64,
+              "summary": "No wait is longer than this many seconds.",
+              "doc": "No wait is longer than this many seconds."
+            },
+            {
+              "kind": "field",
+              "name": "jitter",
+              "id": "Policy.jitter",
+              "signature": "jitter: Jitter = Jitter.Full",
+              "declaration": "jitter: Jitter = Jitter.Full",
+              "line": 66,
+              "summary": "How waits are randomised.",
+              "doc": "How waits are randomised."
+            },
+            {
+              "kind": "field",
+              "name": "max_elapsed",
+              "id": "Policy.max_elapsed",
+              "signature": "max_elapsed: float = 0.0",
+              "declaration": "max_elapsed: float = 0.0",
+              "line": 69,
+              "summary": "Give up rather than start a wait that would end more than this many seconds after the first attempt began; 0 means no limit.",
+              "doc": "Give up rather than start a wait that would end more than this many\nseconds after the first attempt began; 0 means no limit."
+            },
+            {
+              "kind": "field",
+              "name": "retry_on",
+              "id": "Policy.retry_on",
+              "signature": "retry_on: (Error) -> bool = _always",
+              "declaration": "retry_on: (Error) -> bool = _always",
+              "line": 72,
+              "summary": "Is this error worth another attempt? Errors it says no to are thrown at once, as they are.",
+              "doc": "Is this error worth another attempt? Errors it says no to are thrown\nat once, as they are. The default retries every error."
+            },
+            {
+              "kind": "field",
+              "name": "on_retry",
+              "id": "Policy.on_retry",
+              "signature": "on_retry: (int, Error, float) -> none = _quiet",
+              "declaration": "on_retry: (int, Error, float) -> none = _quiet",
+              "line": 76,
+              "summary": "Called before each wait with the number of the attempt that failed (1 for the first), its error, and the seconds about to be waited: for logging.",
+              "doc": "Called before each wait with the number of the attempt that failed\n(1 for the first), its error, and the seconds about to be waited:\nfor logging."
+            },
+            {
+              "kind": "field",
+              "name": "sleep",
+              "id": "Policy.sleep",
+              "signature": "sleep: (float) -> none = _sleep",
+              "declaration": "sleep: (float) -> none = _sleep",
+              "line": 78,
+              "summary": "How to wait; `time.sleep` unless a test replaces it.",
+              "doc": "How to wait; `time.sleep` unless a test replaces it."
+            },
+            {
+              "kind": "field",
+              "name": "random",
+              "id": "Policy.random",
+              "signature": "random: () -> float = _random",
+              "declaration": "random: () -> float = _random",
+              "line": 81,
+              "summary": "Where jitter comes from: a float from 0 up to 1.",
+              "doc": "Where jitter comes from: a float from 0 up to 1. `math.random`\nunless a test replaces it."
+            },
+            {
+              "kind": "field",
+              "name": "clock",
+              "id": "Policy.clock",
+              "signature": "clock: () -> float = _clock",
+              "declaration": "clock: () -> float = _clock",
+              "line": 84,
+              "summary": "The clock `max_elapsed` is measured on; `time.clock` unless a test replaces it.",
+              "doc": "The clock `max_elapsed` is measured on; `time.clock` unless a test\nreplaces it."
+            },
+            {
+              "kind": "method",
+              "name": "backoff",
+              "id": "Policy.backoff",
+              "signature": "backoff(retry: int) -> float",
+              "declaration": "branch backoff(retry: int) -> float",
+              "line": 89,
+              "summary": "The backoff delay before retry number `retry` (1 for the wait after the first failure), before jitter: `initial_delay * multiplier ** (retry - 1)`, capped at `max_delay`.",
+              "doc": "The backoff delay before retry number `retry` (1 for the wait after\nthe first failure), before jitter: `initial_delay * multiplier **\n(retry - 1)`, capped at `max_delay`."
+            },
+            {
+              "kind": "method",
+              "name": "delay",
+              "id": "Policy.delay",
+              "signature": "delay(retry: int, previous: float = 0.0) -> float",
+              "declaration": "branch delay(retry: int, previous: float = 0.0) -> float",
+              "line": 102,
+              "summary": "The wait before retry number `retry`, with jitter applied; `previous` is the wait before it (used by `Jitter.Decorrelated`).",
+              "doc": "The wait before retry number `retry`, with jitter applied;\n`previous` is the wait before it (used by `Jitter.Decorrelated`)."
+            },
+            {
+              "kind": "method",
+              "name": "validate",
+              "id": "Policy.validate",
+              "signature": "validate()",
+              "declaration": "branch validate()",
+              "line": 115,
+              "summary": "Throws a `ValueError` if a field is out of range.",
+              "doc": "Throws a `ValueError` if a field is out of range."
+            },
+            {
+              "kind": "method",
+              "name": "run",
+              "id": "Policy.run",
+              "signature": "run(f: () -> none)",
+              "declaration": "branch run(f: () -> none)",
+              "line": 133,
+              "summary": "Call `f` until it returns without an error, following this policy.",
+              "doc": "Call `f` until it returns without an error, following this policy.\nThrows the error itself if `retry_on` says it isn't worth retrying,\nand a `RetryError` holding the last error when the attempts or the\ntime run out. To get a result out, assign it to a variable of the\nenclosing function inside `f`, or use `run_str`, `run_int`,\n`run_float` or `run_json`."
+            },
+            {
+              "kind": "method",
+              "name": "schedule",
+              "id": "Policy.schedule",
+              "signature": "schedule() -> list[float]",
+              "declaration": "branch schedule() -> list[float]",
+              "line": 166,
+              "summary": "The backoff delays (without jitter) this policy would wait between its attempts: `max_attempts - 1` of them.",
+              "doc": "The backoff delays (without jitter) this policy would wait between\nits attempts: `max_attempts - 1` of them."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "run",
+          "id": "run",
+          "signature": "run(f: () -> none, policy: Policy = Policy())",
+          "declaration": "branch run(f: () -> none, policy: Policy = Policy())",
+          "line": 182,
+          "summary": "Call `f` until it succeeds, following `policy` (see `Policy.run`).",
+          "doc": "Call `f` until it succeeds, following `policy` (see `Policy.run`)."
+        },
+        {
+          "kind": "function",
+          "name": "run_str",
+          "id": "run_str",
+          "signature": "run_str(f: () -> str, policy: Policy = Policy()) -> str",
+          "declaration": "branch run_str(f: () -> str, policy: Policy = Policy()) -> str",
+          "line": 187,
+          "summary": "Call `f` until it succeeds, following `policy`, and give its result.",
+          "doc": "Call `f` until it succeeds, following `policy`, and give its result."
+        },
+        {
+          "kind": "function",
+          "name": "run_int",
+          "id": "run_int",
+          "signature": "run_int(f: () -> int, policy: Policy = Policy()) -> int",
+          "declaration": "branch run_int(f: () -> int, policy: Policy = Policy()) -> int",
+          "line": 196,
+          "summary": "Call `f` until it succeeds, following `policy`, and give its result.",
+          "doc": "Call `f` until it succeeds, following `policy`, and give its result."
+        },
+        {
+          "kind": "function",
+          "name": "run_float",
+          "id": "run_float",
+          "signature": "run_float(f: () -> float, policy: Policy = Policy()) -> float",
+          "declaration": "branch run_float(f: () -> float, policy: Policy = Policy()) -> float",
+          "line": 205,
+          "summary": "Call `f` until it succeeds, following `policy`, and give its result.",
+          "doc": "Call `f` until it succeeds, following `policy`, and give its result."
+        },
+        {
+          "kind": "function",
+          "name": "run_json",
+          "id": "run_json",
+          "signature": "run_json(f: () -> Json, policy: Policy = Policy()) -> Json",
+          "declaration": "branch run_json(f: () -> Json, policy: Policy = Policy()) -> Json",
+          "line": 215,
+          "summary": "Call `f` until it succeeds, following `policy`, and give its result: any plain data (numbers, strings, lists, maps) as a `Json` value.",
+          "doc": "Call `f` until it succeeds, following `policy`, and give its result:\nany plain data (numbers, strings, lists, maps) as a `Json` value."
+        },
+        {
+          "kind": "function",
+          "name": "only",
+          "id": "only",
+          "signature": "only(names: list[str]) -> (Error) -> bool",
+          "declaration": "branch only(names: list[str]) -> (Error) -> bool",
+          "line": 227,
+          "summary": "A `retry_on` that retries only errors of these trees, by name as `type_of` gives it: `retry.only([\"NetError\", \"IOError\"])`.",
+          "doc": "A `retry_on` that retries only errors of these trees, by name as\n`type_of` gives it: `retry.only([\"NetError\", \"IOError\"])`. Errors\nof trees that extend them are not matched (Plumlang has no way to ask\nfor a tree by name); list them too."
+        },
+        {
+          "kind": "function",
+          "name": "except_for",
+          "id": "except_for",
+          "signature": "except_for(names: list[str]) -> (Error) -> bool",
+          "declaration": "branch except_for(names: list[str]) -> (Error) -> bool",
+          "line": 232,
+          "summary": "A `retry_on` that retries every error but these (by name, as `only`).",
+          "doc": "A `retry_on` that retries every error but these (by name, as `only`)."
+        }
+      ]
+    }
+  ]
+}

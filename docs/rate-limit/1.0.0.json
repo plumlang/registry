@@ -1,0 +1,346 @@
+{
+  "format": 1,
+  "package": {
+    "name": "rate-limit",
+    "version": "1.0.0",
+    "description": "Token-bucket rate limiting per key (client address, API key, user), with net.http middleware that answers 429 with Retry-After and RateLimit headers",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "rate_limit",
+      "file": "rate_limit.plum",
+      "summary": "rate-limit: token-bucket rate limiting, per key, with middleware for `net.http`.",
+      "doc": "rate-limit: token-bucket rate limiting, per key, with middleware for\n`net.http`.\n\nEach key (a client's address, an API key, a user) has a bucket of\n`burst` tokens that refills at `rate` tokens a second. A request takes a\ntoken; with none left it is refused, and told how long to wait.\n\n    seed net.http\n    seed rate_limit\n    plant app = http.server()\n    app.use(rate_limit.middleware(rate_limit.per_minute(60, burst: 10)))",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Decision",
+          "id": "Decision",
+          "signature": "Decision",
+          "declaration": "tree Decision",
+          "line": 18,
+          "summary": "What `take` decided.",
+          "doc": "What `take` decided.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "allowed",
+              "id": "Decision.allowed",
+              "signature": "allowed: bool",
+              "declaration": "allowed: bool",
+              "line": 20,
+              "summary": "May the request go ahead?",
+              "doc": "May the request go ahead?"
+            },
+            {
+              "kind": "field",
+              "name": "limit",
+              "id": "Decision.limit",
+              "signature": "limit: int",
+              "declaration": "limit: int",
+              "line": 22,
+              "summary": "The bucket's size: the most requests at once.",
+              "doc": "The bucket's size: the most requests at once."
+            },
+            {
+              "kind": "field",
+              "name": "remaining",
+              "id": "Decision.remaining",
+              "signature": "remaining: int",
+              "declaration": "remaining: int",
+              "line": 24,
+              "summary": "Whole tokens left after this request.",
+              "doc": "Whole tokens left after this request."
+            },
+            {
+              "kind": "field",
+              "name": "retry_after",
+              "id": "Decision.retry_after",
+              "signature": "retry_after: float",
+              "declaration": "retry_after: float",
+              "line": 26,
+              "summary": "Seconds until this request would be allowed; 0 when it is.",
+              "doc": "Seconds until this request would be allowed; 0 when it is."
+            },
+            {
+              "kind": "field",
+              "name": "reset_after",
+              "id": "Decision.reset_after",
+              "signature": "reset_after: float",
+              "declaration": "reset_after: float",
+              "line": 28,
+              "summary": "Seconds until the bucket is full again.",
+              "doc": "Seconds until the bucket is full again."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Decision.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 31,
+              "summary": "Prints as `allowed (4 left)` or `refused (retry in 1.5 s)`.",
+              "doc": "Prints as `allowed (4 left)` or `refused (retry in 1.5 s)`."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Limiter",
+          "id": "Limiter",
+          "signature": "Limiter",
+          "declaration": "tree Limiter",
+          "line": 47,
+          "summary": "Buckets of tokens, one per key.",
+          "doc": "Buckets of tokens, one per key.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "rate",
+              "id": "Limiter.rate",
+              "signature": "rate: float",
+              "declaration": "rate: float",
+              "line": 49,
+              "summary": "Tokens added to each bucket per second.",
+              "doc": "Tokens added to each bucket per second."
+            },
+            {
+              "kind": "field",
+              "name": "burst",
+              "id": "Limiter.burst",
+              "signature": "burst: int",
+              "declaration": "burst: int",
+              "line": 51,
+              "summary": "The size of each bucket: how many requests may come at once.",
+              "doc": "The size of each bucket: how many requests may come at once."
+            },
+            {
+              "kind": "field",
+              "name": "clock",
+              "id": "Limiter.clock",
+              "signature": "clock: () -> float = _clock",
+              "declaration": "clock: () -> float = _clock",
+              "line": 53,
+              "summary": "The clock, in seconds; `time.clock()` unless a test gives its own.",
+              "doc": "The clock, in seconds; `time.clock()` unless a test gives its own."
+            },
+            {
+              "kind": "field",
+              "name": "max_keys",
+              "id": "Limiter.max_keys",
+              "signature": "max_keys: int = 100000",
+              "declaration": "max_keys: int = 100000",
+              "line": 56,
+              "summary": "Keep at most this many keys; the least recently added full or old buckets are dropped first.",
+              "doc": "Keep at most this many keys; the least recently added full or old\nbuckets are dropped first."
+            },
+            {
+              "kind": "method",
+              "name": "take",
+              "id": "Limiter.take",
+              "signature": "take(key: str, cost: int = 1) -> Decision",
+              "declaration": "branch take(key: str, cost: int = 1) -> Decision",
+              "line": 96,
+              "summary": "Take `cost` tokens from `key`'s bucket if it has them.",
+              "doc": "Take `cost` tokens from `key`'s bucket if it has them. Throws a\n`ValueError` for a rate or burst that can't work, or a cost above\n`burst`."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "Limiter.peek",
+              "signature": "peek(key: str, cost: int = 1) -> Decision",
+              "declaration": "branch peek(key: str, cost: int = 1) -> Decision",
+              "line": 107,
+              "summary": "What `take` would decide, without taking anything.",
+              "doc": "What `take` would decide, without taking anything."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "id": "Limiter.reset",
+              "signature": "reset(key: str)",
+              "declaration": "branch reset(key: str)",
+              "line": 114,
+              "summary": "Give `key` a full bucket again.",
+              "doc": "Give `key` a full bucket again."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "Limiter.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 119,
+              "summary": "Forget every key.",
+              "doc": "Forget every key."
+            },
+            {
+              "kind": "method",
+              "name": "size",
+              "id": "Limiter.size",
+              "signature": "size() -> int",
+              "declaration": "branch size() -> int",
+              "line": 124,
+              "summary": "How many keys have a bucket.",
+              "doc": "How many keys have a bucket."
+            },
+            {
+              "kind": "method",
+              "name": "prune",
+              "id": "Limiter.prune",
+              "signature": "prune()",
+              "declaration": "branch prune()",
+              "line": 127,
+              "summary": "Drop the buckets that are full again: they are the same as new ones.",
+              "doc": "Drop the buckets that are full again: they are the same as new ones."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "per_second",
+          "id": "per_second",
+          "signature": "per_second(count: int, burst: int = 0) -> Limiter",
+          "declaration": "branch per_second(count: int, burst: int = 0) -> Limiter",
+          "line": 161,
+          "summary": "A limiter allowing `count` requests a second, `burst` at once (by default `count`).",
+          "doc": "A limiter allowing `count` requests a second, `burst` at once (by default `count`)."
+        },
+        {
+          "kind": "function",
+          "name": "per_minute",
+          "id": "per_minute",
+          "signature": "per_minute(count: int, burst: int = 0) -> Limiter",
+          "declaration": "branch per_minute(count: int, burst: int = 0) -> Limiter",
+          "line": 166,
+          "summary": "A limiter allowing `count` requests a minute, `burst` at once (by default `count`).",
+          "doc": "A limiter allowing `count` requests a minute, `burst` at once (by default `count`)."
+        },
+        {
+          "kind": "function",
+          "name": "per_hour",
+          "id": "per_hour",
+          "signature": "per_hour(count: int, burst: int = 0) -> Limiter",
+          "declaration": "branch per_hour(count: int, burst: int = 0) -> Limiter",
+          "line": 171,
+          "summary": "A limiter allowing `count` requests an hour, `burst` at once (by default `count`).",
+          "doc": "A limiter allowing `count` requests an hour, `burst` at once (by default `count`)."
+        },
+        {
+          "kind": "function",
+          "name": "client_address",
+          "id": "client_address",
+          "signature": "client_address(req: http.Request) -> str",
+          "declaration": "branch client_address(req: http.Request) -> str",
+          "line": 181,
+          "summary": "The client's address without its port: `\"203.0.113.7:51234\"` gives `\"203.0.113.7\"`, `\"[::1]:8080\"` gives `\"::1\"`.",
+          "doc": "The client's address without its port: `\"203.0.113.7:51234\"` gives\n`\"203.0.113.7\"`, `\"[::1]:8080\"` gives `\"::1\"`."
+        },
+        {
+          "kind": "function",
+          "name": "forwarded_address",
+          "id": "forwarded_address",
+          "signature": "forwarded_address(req: http.Request) -> str",
+          "declaration": "branch forwarded_address(req: http.Request) -> str",
+          "line": 197,
+          "summary": "The first address in `X-Forwarded-For`, else `client_address`.",
+          "doc": "The first address in `X-Forwarded-For`, else `client_address`. Use it\nonly behind a proxy you trust to set that header: anyone else can\nwrite any address in it."
+        },
+        {
+          "kind": "function",
+          "name": "headers_for",
+          "id": "headers_for",
+          "signature": "headers_for(d: Decision) -> map[str, str]",
+          "declaration": "branch headers_for(d: Decision) -> map[str, str]",
+          "line": 209,
+          "summary": "The `RateLimit-*` headers (IETF draft) for a decision, and `Retry-After` when it was refused.",
+          "doc": "The `RateLimit-*` headers (IETF draft) for a decision, and\n`Retry-After` when it was refused. Seconds are rounded up."
+        },
+        {
+          "kind": "function",
+          "name": "too_many",
+          "id": "too_many",
+          "signature": "too_many(req: http.Request, d: Decision) -> http.Response",
+          "declaration": "branch too_many(req: http.Request, d: Decision) -> http.Response",
+          "line": 222,
+          "summary": "The default answer to a refused request: `429 Too Many Requests`.",
+          "doc": "The default answer to a refused request: `429 Too Many Requests`."
+        },
+        {
+          "kind": "tree",
+          "name": "Options",
+          "id": "Options",
+          "signature": "Options",
+          "declaration": "tree Options",
+          "line": 230,
+          "summary": "How the middleware limits requests.",
+          "doc": "How the middleware limits requests.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "key",
+              "id": "Options.key",
+              "signature": "key: (http.Request) -> str = client_address",
+              "declaration": "key: (http.Request) -> str = client_address",
+              "line": 232,
+              "summary": "The bucket a request counts against; the client's address by default.",
+              "doc": "The bucket a request counts against; the client's address by default."
+            },
+            {
+              "kind": "field",
+              "name": "cost",
+              "id": "Options.cost",
+              "signature": "cost: (http.Request) -> int = _one",
+              "declaration": "cost: (http.Request) -> int = _one",
+              "line": 234,
+              "summary": "How many tokens a request takes; 1 by default.",
+              "doc": "How many tokens a request takes; 1 by default."
+            },
+            {
+              "kind": "field",
+              "name": "skip",
+              "id": "Options.skip",
+              "signature": "skip: (http.Request) -> bool = _never",
+              "declaration": "skip: (http.Request) -> bool = _never",
+              "line": 236,
+              "summary": "Requests that aren't limited at all (health checks, say).",
+              "doc": "Requests that aren't limited at all (health checks, say)."
+            },
+            {
+              "kind": "field",
+              "name": "refuse",
+              "id": "Options.refuse",
+              "signature": "refuse: (http.Request, Decision) -> http.Response = too_many",
+              "declaration": "refuse: (http.Request, Decision) -> http.Response = too_many",
+              "line": 238,
+              "summary": "The response to a refused request; `too_many` by default.",
+              "doc": "The response to a refused request; `too_many` by default."
+            },
+            {
+              "kind": "field",
+              "name": "headers",
+              "id": "Options.headers",
+              "signature": "headers: bool = good",
+              "declaration": "headers: bool = good",
+              "line": 240,
+              "summary": "Add the `RateLimit-*` headers to every response.",
+              "doc": "Add the `RateLimit-*` headers to every response."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "middleware",
+          "id": "middleware",
+          "signature": "middleware(limiter: Limiter, options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "declaration": "branch middleware(limiter: Limiter, options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "line": 244,
+          "summary": "Middleware for `app.use` that limits requests with `limiter`.",
+          "doc": "Middleware for `app.use` that limits requests with `limiter`."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "package": {
+    "name": "prompt",
+    "version": "1.0.0",
+    "description": "Ask questions on the terminal: text with defaults and validation, yes/no, a choice from a list, several choices, numbers in a range; asks again on a bad answer",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "prompt",
+      "file": "prompt.plum",
+      "summary": "prompt: ask questions on the terminal and get checked answers.",
+      "doc": "prompt: ask questions on the terminal and get checked answers.\n\n    seed prompt\n    plant name = prompt.ask(\"Your name\", default: \"Ada\")\n    if prompt.confirm(\"Plant a tree?\", default: good) {\n        plant tree_kind = prompt.choice(\"Which?\", [\"plum\", \"damson\", \"greengage\"])\n        plant count = prompt.integer(\"How many?\", min: 1, max: 10)\n    }\n\nA bad answer gets a short message and the question again. When the\ninput ends (Ctrl-D, or a pipe runs dry), a `PromptError` is thrown.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "PromptError",
+          "id": "PromptError",
+          "signature": "PromptError : Error",
+          "declaration": "tree PromptError : Error",
+          "line": 16,
+          "summary": "The input ended, or too many answers were wrong.",
+          "doc": "The input ended, or too many answers were wrong."
+        },
+        {
+          "kind": "function",
+          "name": "ok",
+          "id": "ok",
+          "signature": "ok(answer: str) -> str",
+          "declaration": "branch ok(answer: str) -> str",
+          "line": 20,
+          "summary": "A check on an answer: \"\" if it's fine, else what's wrong with it.",
+          "doc": "A check on an answer: \"\" if it's fine, else what's wrong with it.\n`ask` takes one as `validate`."
+        },
+        {
+          "kind": "function",
+          "name": "not_empty",
+          "id": "not_empty",
+          "signature": "not_empty(answer: str) -> str",
+          "declaration": "branch not_empty(answer: str) -> str",
+          "line": 23,
+          "summary": "A check that the answer isn't empty (or only spaces).",
+          "doc": "A check that the answer isn't empty (or only spaces)."
+        },
+        {
+          "kind": "function",
+          "name": "min_length",
+          "id": "min_length",
+          "signature": "min_length(n: int) -> (str) -> str",
+          "declaration": "branch min_length(n: int) -> (str) -> str",
+          "line": 26,
+          "summary": "A check that the answer has at least `n` characters.",
+          "doc": "A check that the answer has at least `n` characters."
+        },
+        {
+          "kind": "function",
+          "name": "max_length",
+          "id": "max_length",
+          "signature": "max_length(n: int) -> (str) -> str",
+          "declaration": "branch max_length(n: int) -> (str) -> str",
+          "line": 31,
+          "summary": "A check that the answer has at most `n` characters.",
+          "doc": "A check that the answer has at most `n` characters."
+        },
+        {
+          "kind": "function",
+          "name": "one_of",
+          "id": "one_of",
+          "signature": "one_of(allowed: list[str]) -> (str) -> str",
+          "declaration": "branch one_of(allowed: list[str]) -> (str) -> str",
+          "line": 36,
+          "summary": "A check that the answer is one of `allowed` (exactly).",
+          "doc": "A check that the answer is one of `allowed` (exactly)."
+        },
+        {
+          "kind": "function",
+          "name": "all_of",
+          "id": "all_of",
+          "signature": "all_of(checks: list[(str) -> str]) -> (str) -> str",
+          "declaration": "branch all_of(checks: list[(str) -> str]) -> (str) -> str",
+          "line": 42,
+          "summary": "A check that passes when every one of `checks` passes; the first message otherwise.",
+          "doc": "A check that passes when every one of `checks` passes; the first\nmessage otherwise."
+        },
+        {
+          "kind": "tree",
+          "name": "Prompter",
+          "id": "Prompter",
+          "signature": "Prompter",
+          "declaration": "tree Prompter",
+          "line": 69,
+          "summary": "Asks questions: reads answers from `input` and writes questions to `output` (standard input and output unless you give others, as tests do).",
+          "doc": "Asks questions: reads answers from `input` and writes questions to\n`output` (standard input and output unless you give others, as tests\ndo). The module's functions (`prompt.ask`, ...) use one of these.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "input",
+              "id": "Prompter.input",
+              "signature": "input: () -> str? = _read_line",
+              "declaration": "input: () -> str? = _read_line",
+              "line": 71,
+              "summary": "Gives the next line typed, without its line break; none at the end.",
+              "doc": "Gives the next line typed, without its line break; none at the end."
+            },
+            {
+              "kind": "field",
+              "name": "output",
+              "id": "Prompter.output",
+              "signature": "output: (str) -> none = _write",
+              "declaration": "output: (str) -> none = _write",
+              "line": 73,
+              "summary": "Writes text, as it is.",
+              "doc": "Writes text, as it is."
+            },
+            {
+              "kind": "field",
+              "name": "attempts",
+              "id": "Prompter.attempts",
+              "signature": "attempts: int = 0",
+              "declaration": "attempts: int = 0",
+              "line": 76,
+              "summary": "How many answers to take before giving up with a PromptError; 0 asks until the input ends.",
+              "doc": "How many answers to take before giving up with a PromptError; 0\nasks until the input ends."
+            },
+            {
+              "kind": "field",
+              "name": "error_mark",
+              "id": "Prompter.error_mark",
+              "signature": "error_mark: str = \"  ✘ \"",
+              "declaration": "error_mark: str = \"  ✘ \"",
+              "line": 78,
+              "summary": "Put before the message about a bad answer.",
+              "doc": "Put before the message about a bad answer."
+            },
+            {
+              "kind": "method",
+              "name": "ask",
+              "id": "Prompter.ask",
+              "signature": "ask(question: str, default: str? = none, validate: (str) -> str = ok) -> str",
+              "declaration": "branch ask(question: str, default: str? = none, validate: (str) -> str = ok) -> str",
+              "line": 100,
+              "summary": "Ask for text.",
+              "doc": "Ask for text. An empty answer takes `default` when there is one; it\nis then checked like any other. `validate` returns \"\" for a good\nanswer, else the message to show."
+            },
+            {
+              "kind": "method",
+              "name": "confirm",
+              "id": "Prompter.confirm",
+              "signature": "confirm(question: str, default: bool? = none) -> bool",
+              "declaration": "branch confirm(question: str, default: bool? = none) -> bool",
+              "line": 126,
+              "summary": "Ask a yes-or-no question: y, yes, n or no, in any case.",
+              "doc": "Ask a yes-or-no question: y, yes, n or no, in any case. An empty\nanswer takes `default`, shown as [Y/n] or [y/N]; without one, [y/n]\nand an answer is needed."
+            },
+            {
+              "kind": "method",
+              "name": "choice_index",
+              "id": "Prompter.choice_index",
+              "signature": "choice_index(question: str, options: list[str], default: int? = none) -> int",
+              "declaration": "branch choice_index(question: str, options: list[str], default: int? = none) -> int",
+              "line": 154,
+              "summary": "Ask for one of `options`, listed with numbers.",
+              "doc": "Ask for one of `options`, listed with numbers. The answer may be\nthe number, the option itself, or the start of just one option, in\nany case. An empty answer takes the option at `default` (a 0-based\nindex). Gives the index chosen."
+            },
+            {
+              "kind": "method",
+              "name": "choice",
+              "id": "Prompter.choice",
+              "signature": "choice(question: str, options: list[str], default: int? = none) -> str",
+              "declaration": "branch choice(question: str, options: list[str], default: int? = none) -> str",
+              "line": 187,
+              "summary": "Like `choice_index`, but gives the option chosen.",
+              "doc": "Like `choice_index`, but gives the option chosen."
+            },
+            {
+              "kind": "method",
+              "name": "choices_index",
+              "id": "Prompter.choices_index",
+              "signature": "choices_index(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[int]",
+              "declaration": "branch choices_index(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[int]",
+              "line": 195,
+              "summary": "Ask for any number of `options` at once: numbers or options separated by commas or spaces (\"1, 3\", \"plum damson\"), or \"all\".",
+              "doc": "Ask for any number of `options` at once: numbers or options separated\nby commas or spaces (\"1, 3\", \"plum damson\"), or \"all\". An empty answer\ntakes `defaults` (0-based indexes), or, with `required`, asks again.\nGives the indexes chosen, in the order of the options."
+            },
+            {
+              "kind": "method",
+              "name": "choices",
+              "id": "Prompter.choices",
+              "signature": "choices(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[str]",
+              "declaration": "branch choices(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[str]",
+              "line": 250,
+              "summary": "Like `choices_index`, but gives the options chosen.",
+              "doc": "Like `choices_index`, but gives the options chosen."
+            },
+            {
+              "kind": "method",
+              "name": "integer",
+              "id": "Prompter.integer",
+              "signature": "integer(question: str, default: int? = none, min: int? = none, max: int? = none) -> int",
+              "declaration": "branch integer(question: str, default: int? = none, min: int? = none, max: int? = none) -> int",
+              "line": 259,
+              "summary": "Ask for a whole number, from `min` to `max` when given.",
+              "doc": "Ask for a whole number, from `min` to `max` when given."
+            },
+            {
+              "kind": "method",
+              "name": "number",
+              "id": "Prompter.number",
+              "signature": "number(question: str, default: float? = none, min: float? = none, max: float? = none) -> float",
+              "declaration": "branch number(question: str, default: float? = none, min: float? = none, max: float? = none) -> float",
+              "line": 288,
+              "summary": "Ask for a number (`2`, `2.5`, `-1e3`), from `min` to `max` when given.",
+              "doc": "Ask for a number (`2`, `2.5`, `-1e3`), from `min` to `max` when given."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "ask",
+          "id": "ask",
+          "signature": "ask(question: str, default: str? = none, validate: (str) -> str = ok) -> str",
+          "declaration": "branch ask(question: str, default: str? = none, validate: (str) -> str = ok) -> str",
+          "line": 405,
+          "summary": "Ask for text on standard input; see `Prompter.ask`.",
+          "doc": "Ask for text on standard input; see `Prompter.ask`."
+        },
+        {
+          "kind": "function",
+          "name": "confirm",
+          "id": "confirm",
+          "signature": "confirm(question: str, default: bool? = none) -> bool",
+          "declaration": "branch confirm(question: str, default: bool? = none) -> bool",
+          "line": 408,
+          "summary": "Ask a yes-or-no question; see `Prompter.confirm`.",
+          "doc": "Ask a yes-or-no question; see `Prompter.confirm`."
+        },
+        {
+          "kind": "function",
+          "name": "choice",
+          "id": "choice",
+          "signature": "choice(question: str, options: list[str], default: int? = none) -> str",
+          "declaration": "branch choice(question: str, options: list[str], default: int? = none) -> str",
+          "line": 411,
+          "summary": "Ask for one of `options`, giving the option; see `Prompter.choice_index`.",
+          "doc": "Ask for one of `options`, giving the option; see `Prompter.choice_index`."
+        },
+        {
+          "kind": "function",
+          "name": "choice_index",
+          "id": "choice_index",
+          "signature": "choice_index(question: str, options: list[str], default: int? = none) -> int",
+          "declaration": "branch choice_index(question: str, options: list[str], default: int? = none) -> int",
+          "line": 414,
+          "summary": "Ask for one of `options`, giving its index.",
+          "doc": "Ask for one of `options`, giving its index."
+        },
+        {
+          "kind": "function",
+          "name": "choices",
+          "id": "choices",
+          "signature": "choices(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[str]",
+          "declaration": "branch choices(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[str]",
+          "line": 417,
+          "summary": "Ask for any number of `options`, giving the options.",
+          "doc": "Ask for any number of `options`, giving the options."
+        },
+        {
+          "kind": "function",
+          "name": "choices_index",
+          "id": "choices_index",
+          "signature": "choices_index(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[int]",
+          "declaration": "branch choices_index(question: str, options: list[str], defaults: list[int] = [], required: bool = bad) -> list[int]",
+          "line": 420,
+          "summary": "Ask for any number of `options`, giving their indexes.",
+          "doc": "Ask for any number of `options`, giving their indexes."
+        },
+        {
+          "kind": "function",
+          "name": "integer",
+          "id": "integer",
+          "signature": "integer(question: str, default: int? = none, min: int? = none, max: int? = none) -> int",
+          "declaration": "branch integer(question: str, default: int? = none, min: int? = none, max: int? = none) -> int",
+          "line": 423,
+          "summary": "Ask for a whole number; see `Prompter.integer`.",
+          "doc": "Ask for a whole number; see `Prompter.integer`."
+        },
+        {
+          "kind": "function",
+          "name": "number",
+          "id": "number",
+          "signature": "number(question: str, default: float? = none, min: float? = none, max: float? = none) -> float",
+          "declaration": "branch number(question: str, default: float? = none, min: float? = none, max: float? = none) -> float",
+          "line": 426,
+          "summary": "Ask for a number; see `Prompter.number`.",
+          "doc": "Ask for a number; see `Prompter.number`."
+        }
+      ]
+    }
+  ]
+}

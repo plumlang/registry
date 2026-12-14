@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "package": {
+    "name": "base32",
+    "version": "1.0.0",
+    "description": "Base32 encoding (RFC 4648): the standard and extended hex alphabets, and Crockford's for bytes and numbers",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "base32",
+      "file": "base32.plum",
+      "summary": "base32: bytes as Base32 text and back (RFC 4648), in the standard alphabet, the \"extended hex\" alphabet, and Douglas Crockford's.",
+      "doc": "base32: bytes as Base32 text and back (RFC 4648), in the standard\nalphabet, the \"extended hex\" alphabet, and Douglas Crockford's.\n\n```plum\nseed base32\ndrop(base32.encode(\"foobar\"))          # MZXW6YTBOI======\ndrop(base32.decode(\"MZXW6YTBOI\"))      # foobar\ndrop(base32.encode_crockford_int(1234)) # 16J\n```\n\nData is a `str` of bytes, as for the standard `base64` and `hex`\nmodules: any bytes, not only UTF-8 (`hex.decode(\"00ff\")` makes two).",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "ALPHABET",
+          "id": "ALPHABET",
+          "signature": "ALPHABET: str = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\"",
+          "declaration": "root ALPHABET: str = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\"",
+          "line": 17,
+          "summary": "The RFC 4648 section 6 alphabet.",
+          "doc": "The RFC 4648 section 6 alphabet."
+        },
+        {
+          "kind": "constant",
+          "name": "HEX_ALPHABET",
+          "id": "HEX_ALPHABET",
+          "signature": "HEX_ALPHABET: str = \"0123456789ABCDEFGHIJKLMNOPQRSTUV\"",
+          "declaration": "root HEX_ALPHABET: str = \"0123456789ABCDEFGHIJKLMNOPQRSTUV\"",
+          "line": 20,
+          "summary": "The RFC 4648 section 7 \"extended hex\" alphabet, which sorts like the data.",
+          "doc": "The RFC 4648 section 7 \"extended hex\" alphabet, which sorts like the data."
+        },
+        {
+          "kind": "constant",
+          "name": "CROCKFORD_ALPHABET",
+          "id": "CROCKFORD_ALPHABET",
+          "signature": "CROCKFORD_ALPHABET: str = \"0123456789ABCDEFGHJKMNPQRSTVWXYZ\"",
+          "declaration": "root CROCKFORD_ALPHABET: str = \"0123456789ABCDEFGHJKMNPQRSTVWXYZ\"",
+          "line": 23,
+          "summary": "Douglas Crockford's alphabet: no I, L, O or U.",
+          "doc": "Douglas Crockford's alphabet: no I, L, O or U."
+        },
+        {
+          "kind": "function",
+          "name": "encode",
+          "id": "encode",
+          "signature": "encode(data: str, padding: bool = good) -> str",
+          "declaration": "branch encode(data: str, padding: bool = good) -> str",
+          "line": 145,
+          "summary": "The bytes of `data` as Base32 in the standard alphabet (RFC 4648 section 6), padded with `=` to a multiple of 8 unless `padding` is bad.",
+          "doc": "The bytes of `data` as Base32 in the standard alphabet (RFC 4648\nsection 6), padded with `=` to a multiple of 8 unless `padding` is bad."
+        },
+        {
+          "kind": "function",
+          "name": "decode",
+          "id": "decode",
+          "signature": "decode(text: str) -> str",
+          "declaration": "branch decode(text: str) -> str",
+          "line": 151,
+          "summary": "Standard Base32 back to bytes.",
+          "doc": "Standard Base32 back to bytes. Small letters are read as capitals, and\nthe `=` padding may be left out, but if it's there it must be right.\nThrows a `ValueError` naming the position of a character outside the\nalphabet, a length no encoder makes, or set bits after the data."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str) -> bool",
+          "declaration": "branch is_valid(text: str) -> bool",
+          "line": 154,
+          "summary": "Would `decode` accept `text`?",
+          "doc": "Would `decode` accept `text`?"
+        },
+        {
+          "kind": "function",
+          "name": "encode_hex",
+          "id": "encode_hex",
+          "signature": "encode_hex(data: str, padding: bool = good) -> str",
+          "declaration": "branch encode_hex(data: str, padding: bool = good) -> str",
+          "line": 165,
+          "summary": "The bytes of `data` as Base32 in the \"extended hex\" alphabet (RFC 4648 section 7, `0-9A-V`), which keeps the bytes' sort order.",
+          "doc": "The bytes of `data` as Base32 in the \"extended hex\" alphabet\n(RFC 4648 section 7, `0-9A-V`), which keeps the bytes' sort order."
+        },
+        {
+          "kind": "function",
+          "name": "decode_hex",
+          "id": "decode_hex",
+          "signature": "decode_hex(text: str) -> str",
+          "declaration": "branch decode_hex(text: str) -> str",
+          "line": 168,
+          "summary": "Extended hex Base32 back to bytes, read as `decode` reads its alphabet.",
+          "doc": "Extended hex Base32 back to bytes, read as `decode` reads its alphabet."
+        },
+        {
+          "kind": "function",
+          "name": "encode_crockford",
+          "id": "encode_crockford",
+          "signature": "encode_crockford(data: str) -> str",
+          "declaration": "branch encode_crockford(data: str) -> str",
+          "line": 202,
+          "summary": "The bytes of `data` in Crockford's Base32 (capitals, no padding), read as one long bit string from the first byte, as RFC 4648 reads it.",
+          "doc": "The bytes of `data` in Crockford's Base32 (capitals, no padding), read\nas one long bit string from the first byte, as RFC 4648 reads it."
+        },
+        {
+          "kind": "function",
+          "name": "decode_crockford",
+          "id": "decode_crockford",
+          "signature": "decode_crockford(text: str) -> str",
+          "declaration": "branch decode_crockford(text: str) -> str",
+          "line": 206,
+          "summary": "Crockford Base32 back to bytes.",
+          "doc": "Crockford Base32 back to bytes. Either case; `I` and `L` are read as\n`1`, `O` as `0`, and hyphens are ignored. `ValueError` as for `decode`."
+        },
+        {
+          "kind": "function",
+          "name": "encode_crockford_int",
+          "id": "encode_crockford_int",
+          "signature": "encode_crockford_int(n: int, checksum: bool = bad) -> str",
+          "declaration": "branch encode_crockford_int(n: int, checksum: bool = bad) -> str",
+          "line": 215,
+          "summary": "A number of 0 or more in Crockford's Base32, as its specification writes numbers: the most significant symbol first, no leading zeros (`encode_crockford_int(1234)` is `16J`).",
+          "doc": "A number of 0 or more in Crockford's Base32, as its specification writes\nnumbers: the most significant symbol first, no leading zeros\n(`encode_crockford_int(1234)` is `16J`). With `checksum`, a check symbol\n(the number modulo 37) is added at the end."
+        },
+        {
+          "kind": "function",
+          "name": "decode_crockford_int",
+          "id": "decode_crockford_int",
+          "signature": "decode_crockford_int(text: str, checksum: bool = bad) -> int",
+          "declaration": "branch decode_crockford_int(text: str, checksum: bool = bad) -> int",
+          "line": 241,
+          "summary": "The number a Crockford Base32 string writes, read as `decode_crockford` reads symbols.",
+          "doc": "The number a Crockford Base32 string writes, read as `decode_crockford`\nreads symbols. With `checksum`, the last symbol is a check symbol\n(`*~$=U` allowed) and a wrong one throws a `ValueError`. Throws an\n`OverflowError` past the largest int, and a `ValueError` when empty."
+        }
+      ]
+    }
+  ]
+}

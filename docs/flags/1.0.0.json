@@ -1,0 +1,720 @@
+{
+  "format": 1,
+  "package": {
+    "name": "flags",
+    "version": "1.0.0",
+    "description": "Declarative command-line parsing: flags, typed options with defaults and env fallbacks, positionals, subcommands, generated --help and --version, and errors that suggest what you meant",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "flags",
+      "file": "flags.plum",
+      "summary": "flags: declarative command-line parsing.",
+      "doc": "flags: declarative command-line parsing.\n\nDeclare what a program takes, then parse its arguments:\n\n    seed flags\n    seed os\n\n    plant cli = flags.new(\"greet\", \"Say hello\", version: \"1.0.0\")\n    cli.flag(\"loud\", \"Shout it\", short: \"l\")\n    cli.option(\"name\", \"Who to greet\", short: \"n\", default: \"world\")\n    cli.int_option(\"times\", \"How many times\", short: \"t\", default: 1)\n    plant args = cli.parse_or_exit(os.args())\n    drop(\"Hello, {args.str(\"name\")}!\".repeat(args.int(\"times\")))\n\n`--help` and `--version` come for free, and mistakes get a message, a\nsuggestion and exit code 2.",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "ArgKind",
+          "id": "ArgKind",
+          "signature": "ArgKind",
+          "declaration": "kind ArgKind",
+          "line": 23,
+          "summary": "What an argument is.",
+          "doc": "What an argument is.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Flag",
+              "id": "ArgKind.Flag",
+              "signature": "Flag",
+              "declaration": "Flag",
+              "line": 25,
+              "summary": "`--name` on its own: on or off.",
+              "doc": "`--name` on its own: on or off."
+            },
+            {
+              "kind": "case",
+              "name": "Count",
+              "id": "ArgKind.Count",
+              "signature": "Count",
+              "declaration": "Count",
+              "line": 27,
+              "summary": "`-v`, `-vv`, `-vvv`: how many times it was given.",
+              "doc": "`-v`, `-vv`, `-vvv`: how many times it was given."
+            },
+            {
+              "kind": "case",
+              "name": "Text",
+              "id": "ArgKind.Text",
+              "signature": "Text",
+              "declaration": "Text",
+              "line": 29,
+              "summary": "`--name VALUE`: text.",
+              "doc": "`--name VALUE`: text."
+            },
+            {
+              "kind": "case",
+              "name": "Int",
+              "id": "ArgKind.Int",
+              "signature": "Int",
+              "declaration": "Int",
+              "line": 31,
+              "summary": "`--name N`: a whole number.",
+              "doc": "`--name N`: a whole number."
+            },
+            {
+              "kind": "case",
+              "name": "Float",
+              "id": "ArgKind.Float",
+              "signature": "Float",
+              "declaration": "Float",
+              "line": 33,
+              "summary": "`--name X`: a number.",
+              "doc": "`--name X`: a number."
+            },
+            {
+              "kind": "case",
+              "name": "Many",
+              "id": "ArgKind.Many",
+              "signature": "Many",
+              "declaration": "Many",
+              "line": 35,
+              "summary": "`--name VALUE`, any number of times: every value.",
+              "doc": "`--name VALUE`, any number of times: every value."
+            },
+            {
+              "kind": "case",
+              "name": "Positional",
+              "id": "ArgKind.Positional",
+              "signature": "Positional",
+              "declaration": "Positional",
+              "line": 37,
+              "summary": "A positional argument, by its place.",
+              "doc": "A positional argument, by its place."
+            },
+            {
+              "kind": "case",
+              "name": "Rest",
+              "id": "ArgKind.Rest",
+              "signature": "Rest",
+              "declaration": "Rest",
+              "line": 39,
+              "summary": "Every positional argument left over.",
+              "doc": "Every positional argument left over."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Spec",
+          "id": "Spec",
+          "signature": "Spec",
+          "declaration": "tree Spec",
+          "line": 44,
+          "summary": "One declared argument.",
+          "doc": "One declared argument. Made by the methods of `Command`; read the\nfields to build your own help.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Spec.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 46,
+              "summary": "The long name, without `--` (for positionals, the name in help).",
+              "doc": "The long name, without `--` (for positionals, the name in help)."
+            },
+            {
+              "kind": "field",
+              "name": "arg",
+              "id": "Spec.arg",
+              "signature": "arg: ArgKind",
+              "declaration": "arg: ArgKind",
+              "line": 48,
+              "summary": "What it is.",
+              "doc": "What it is."
+            },
+            {
+              "kind": "field",
+              "name": "help",
+              "id": "Spec.help",
+              "signature": "help: str = \"\"",
+              "declaration": "help: str = \"\"",
+              "line": 50,
+              "summary": "The help line.",
+              "doc": "The help line."
+            },
+            {
+              "kind": "field",
+              "name": "short",
+              "id": "Spec.short",
+              "signature": "short: str = \"\"",
+              "declaration": "short: str = \"\"",
+              "line": 52,
+              "summary": "The one-character short name, without `-`, or \"\".",
+              "doc": "The one-character short name, without `-`, or \"\"."
+            },
+            {
+              "kind": "field",
+              "name": "default",
+              "id": "Spec.default",
+              "signature": "default: str? = none",
+              "declaration": "default: str? = none",
+              "line": 54,
+              "summary": "The value used when it isn't given, as text; none for none.",
+              "doc": "The value used when it isn't given, as text; none for none."
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "id": "Spec.required",
+              "signature": "required: bool = bad",
+              "declaration": "required: bool = bad",
+              "line": 56,
+              "summary": "Must it be given (on the command line or by `env`)?",
+              "doc": "Must it be given (on the command line or by `env`)?"
+            },
+            {
+              "kind": "field",
+              "name": "choices",
+              "id": "Spec.choices",
+              "signature": "choices: list[str] = []",
+              "declaration": "choices: list[str] = []",
+              "line": 58,
+              "summary": "The only values allowed; empty for any.",
+              "doc": "The only values allowed; empty for any."
+            },
+            {
+              "kind": "field",
+              "name": "value_name",
+              "id": "Spec.value_name",
+              "signature": "value_name: str = \"\"",
+              "declaration": "value_name: str = \"\"",
+              "line": 60,
+              "summary": "The placeholder for the value in help: `--name <NAME>`.",
+              "doc": "The placeholder for the value in help: `--name <NAME>`."
+            },
+            {
+              "kind": "field",
+              "name": "env",
+              "id": "Spec.env",
+              "signature": "env: str = \"\"",
+              "declaration": "env: str = \"\"",
+              "line": 63,
+              "summary": "An environment variable that gives the value when the option isn't on the command line; \"\" for none.",
+              "doc": "An environment variable that gives the value when the option isn't\non the command line; \"\" for none."
+            },
+            {
+              "kind": "field",
+              "name": "hidden",
+              "id": "Spec.hidden",
+              "signature": "hidden: bool = bad",
+              "declaration": "hidden: bool = bad",
+              "line": 65,
+              "summary": "Left out of the help.",
+              "doc": "Left out of the help."
+            },
+            {
+              "kind": "method",
+              "name": "takes_value",
+              "id": "Spec.takes_value",
+              "signature": "takes_value() -> bool",
+              "declaration": "branch takes_value() -> bool",
+              "line": 68,
+              "summary": "Does this argument take a value after it?",
+              "doc": "Does this argument take a value after it?"
+            },
+            {
+              "kind": "method",
+              "name": "is_positional",
+              "id": "Spec.is_positional",
+              "signature": "is_positional() -> bool",
+              "declaration": "branch is_positional() -> bool",
+              "line": 71,
+              "summary": "Is it a positional argument?",
+              "doc": "Is it a positional argument?"
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "FlagError",
+          "id": "FlagError",
+          "signature": "FlagError : Error",
+          "declaration": "tree FlagError : Error",
+          "line": 76,
+          "summary": "A mistake on the command line, or a request for help or the version.",
+          "doc": "A mistake on the command line, or a request for help or the version.\n`parse` throws it; `parse_or_exit` prints it and exits with `exit_code`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "hint",
+              "id": "FlagError.hint",
+              "signature": "hint: str = \"\"",
+              "declaration": "hint: str = \"\"",
+              "line": 78,
+              "summary": "A suggestion (\"did you mean '--name'?\"), or \"\".",
+              "doc": "A suggestion (\"did you mean '--name'?\"), or \"\"."
+            },
+            {
+              "kind": "field",
+              "name": "exit_code",
+              "id": "FlagError.exit_code",
+              "signature": "exit_code: int = 2",
+              "declaration": "exit_code: int = 2",
+              "line": 81,
+              "summary": "2 for a mistake; 0 for `--help` and `--version`, whose text is the message.",
+              "doc": "2 for a mistake; 0 for `--help` and `--version`, whose text is the\nmessage."
+            },
+            {
+              "kind": "field",
+              "name": "usage",
+              "id": "FlagError.usage",
+              "signature": "usage: str = \"\"",
+              "declaration": "usage: str = \"\"",
+              "line": 83,
+              "summary": "The usage lines of the command the mistake was made in.",
+              "doc": "The usage lines of the command the mistake was made in."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Args",
+          "id": "Args",
+          "signature": "Args",
+          "declaration": "tree Args",
+          "line": 88,
+          "summary": "The values parsed for one command.",
+          "doc": "The values parsed for one command. Read them by name with `str`,\n`int`, `float`, `bool`, `count`, `list` and `get`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "cmd",
+              "id": "Args.cmd",
+              "signature": "cmd: Command",
+              "declaration": "cmd: Command",
+              "line": 90,
+              "summary": "The command these are for.",
+              "doc": "The command these are for."
+            },
+            {
+              "kind": "field",
+              "name": "command",
+              "id": "Args.command",
+              "signature": "command: str? = none",
+              "declaration": "command: str? = none",
+              "line": 92,
+              "summary": "The subcommand chosen, or none.",
+              "doc": "The subcommand chosen, or none."
+            },
+            {
+              "kind": "field",
+              "name": "sub",
+              "id": "Args.sub",
+              "signature": "sub: Args? = none",
+              "declaration": "sub: Args? = none",
+              "line": 94,
+              "summary": "The values parsed for the subcommand, or none.",
+              "doc": "The values parsed for the subcommand, or none."
+            },
+            {
+              "kind": "method",
+              "name": "record",
+              "id": "Args.record",
+              "signature": "record(name: str, value: str)",
+              "declaration": "branch record(name: str, value: str)",
+              "line": 107,
+              "summary": "Record a value for the argument `name`, as if it had been given on the command line (the parser uses this; so can a program that works out a value itself).",
+              "doc": "Record a value for the argument `name`, as if it had been given on\nthe command line (the parser uses this; so can a program that works\nout a value itself). A flag's values are \"true\" and \"false\"."
+            },
+            {
+              "kind": "method",
+              "name": "has",
+              "id": "Args.has",
+              "signature": "has(name: str) -> bool",
+              "declaration": "branch has(name: str) -> bool",
+              "line": 119,
+              "summary": "Was the argument given, on the command line or by its environment variable (not just a default)?",
+              "doc": "Was the argument given, on the command line or by its environment\nvariable (not just a default)?"
+            },
+            {
+              "kind": "method",
+              "name": "list",
+              "id": "Args.list",
+              "signature": "list(name: str) -> list[str]",
+              "declaration": "branch list(name: str) -> list[str]",
+              "line": 127,
+              "summary": "Every value given for the argument, in order (a `many` option's values, a `rest` positional's); the default as a list of one if none was given and there is one; else [].",
+              "doc": "Every value given for the argument, in order (a `many` option's\nvalues, a `rest` positional's); the default as a list of one if none\nwas given and there is one; else []."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Args.get",
+              "signature": "get(name: str) -> str?",
+              "declaration": "branch get(name: str) -> str?",
+              "line": 139,
+              "summary": "The argument's last value given, or its default, or none.",
+              "doc": "The argument's last value given, or its default, or none."
+            },
+            {
+              "kind": "method",
+              "name": "str",
+              "id": "Args.str",
+              "signature": "str(name: str) -> str",
+              "declaration": "branch str(name: str) -> str",
+              "line": 146,
+              "summary": "The argument's value as text; a ValueError if it has none (give it a default, or make it required).",
+              "doc": "The argument's value as text; a ValueError if it has none (give it a\ndefault, or make it required)."
+            },
+            {
+              "kind": "method",
+              "name": "int",
+              "id": "Args.int",
+              "signature": "int(name: str) -> int",
+              "declaration": "branch int(name: str) -> int",
+              "line": 154,
+              "summary": "The value of an `int_option` (or a positional holding a number).",
+              "doc": "The value of an `int_option` (or a positional holding a number)."
+            },
+            {
+              "kind": "method",
+              "name": "float",
+              "id": "Args.float",
+              "signature": "float(name: str) -> float",
+              "declaration": "branch float(name: str) -> float",
+              "line": 157,
+              "summary": "The value of a `float_option`.",
+              "doc": "The value of a `float_option`."
+            },
+            {
+              "kind": "method",
+              "name": "bool",
+              "id": "Args.bool",
+              "signature": "bool(name: str) -> bool",
+              "declaration": "branch bool(name: str) -> bool",
+              "line": 160,
+              "summary": "Is the flag on? (`--name` turns it on, `--no-name` off.)",
+              "doc": "Is the flag on? (`--name` turns it on, `--no-name` off.)"
+            },
+            {
+              "kind": "method",
+              "name": "count",
+              "id": "Args.count",
+              "signature": "count(name: str) -> int",
+              "declaration": "branch count(name: str) -> int",
+              "line": 163,
+              "summary": "How many times a flag or `count` was given (`-vvv` is 3).",
+              "doc": "How many times a flag or `count` was given (`-vvv` is 3)."
+            },
+            {
+              "kind": "method",
+              "name": "to_map",
+              "id": "Args.to_map",
+              "signature": "to_map() -> map[str, list[str]]",
+              "declaration": "branch to_map() -> map[str, list[str]]",
+              "line": 177,
+              "summary": "The values as a map, for printing or debugging: every declared argument with a value, by name.",
+              "doc": "The values as a map, for printing or debugging: every declared\nargument with a value, by name."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Args.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 188,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Command",
+          "id": "Command",
+          "signature": "Command",
+          "declaration": "tree Command",
+          "line": 199,
+          "summary": "A program or one of its subcommands: the arguments it takes, and its subcommands.",
+          "doc": "A program or one of its subcommands: the arguments it takes, and its\nsubcommands. Make the program's with `flags.new`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Command.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 201,
+              "summary": "Its name, as typed (the program's name for the top command).",
+              "doc": "Its name, as typed (the program's name for the top command)."
+            },
+            {
+              "kind": "field",
+              "name": "about",
+              "id": "Command.about",
+              "signature": "about: str = \"\"",
+              "declaration": "about: str = \"\"",
+              "line": 203,
+              "summary": "One line on what it does, for help.",
+              "doc": "One line on what it does, for help."
+            },
+            {
+              "kind": "field",
+              "name": "version",
+              "id": "Command.version",
+              "signature": "version: str = \"\"",
+              "declaration": "version: str = \"\"",
+              "line": 205,
+              "summary": "The version `--version` prints; \"\" for no `--version`.",
+              "doc": "The version `--version` prints; \"\" for no `--version`."
+            },
+            {
+              "kind": "field",
+              "name": "specs",
+              "id": "Command.specs",
+              "signature": "specs: list[Spec] = []",
+              "declaration": "specs: list[Spec] = []",
+              "line": 207,
+              "summary": "Its arguments, in the order declared.",
+              "doc": "Its arguments, in the order declared."
+            },
+            {
+              "kind": "field",
+              "name": "commands",
+              "id": "Command.commands",
+              "signature": "commands: list[Command] = []",
+              "declaration": "commands: list[Command] = []",
+              "line": 209,
+              "summary": "Its subcommands.",
+              "doc": "Its subcommands."
+            },
+            {
+              "kind": "field",
+              "name": "command_required",
+              "id": "Command.command_required",
+              "signature": "command_required: bool = good",
+              "declaration": "command_required: bool = good",
+              "line": 211,
+              "summary": "Must one of the subcommands be given (when there are any)?",
+              "doc": "Must one of the subcommands be given (when there are any)?"
+            },
+            {
+              "kind": "field",
+              "name": "footer",
+              "id": "Command.footer",
+              "signature": "footer: str = \"\"",
+              "declaration": "footer: str = \"\"",
+              "line": 213,
+              "summary": "Text printed at the end of the help (examples, a link).",
+              "doc": "Text printed at the end of the help (examples, a link)."
+            },
+            {
+              "kind": "method",
+              "name": "flag",
+              "id": "Command.flag",
+              "signature": "flag(name: str, help: str = \"\", short: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch flag(name: str, help: str = \"\", short: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "line": 246,
+              "summary": "A flag: `--name` turns it on, `--no-name` turns it off again.",
+              "doc": "A flag: `--name` turns it on, `--no-name` turns it off again."
+            },
+            {
+              "kind": "method",
+              "name": "count",
+              "id": "Command.count",
+              "signature": "count(name: str, help: str = \"\", short: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch count(name: str, help: str = \"\", short: str = \"\", hidden: bool = bad) -> Command",
+              "line": 251,
+              "summary": "A counted flag: `-v -v` or `-vv` gives `count(name)` 2.",
+              "doc": "A counted flag: `-v -v` or `-vv` gives `count(name)` 2."
+            },
+            {
+              "kind": "method",
+              "name": "option",
+              "id": "Command.option",
+              "signature": "option(name: str, help: str = \"\", short: str = \"\", default: str? = none, required: bool = bad, choices: list[str] = [], value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch option(name: str, help: str = \"\", short: str = \"\", default: str? = none, required: bool = bad, choices: list[str] = [], value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "line": 257,
+              "summary": "An option with a text value: `--name VALUE`, `--name=VALUE`, `-n VALUE` or `-nVALUE`.",
+              "doc": "An option with a text value: `--name VALUE`, `--name=VALUE`, `-n VALUE`\nor `-nVALUE`. With `choices`, only those values are accepted."
+            },
+            {
+              "kind": "method",
+              "name": "int_option",
+              "id": "Command.int_option",
+              "signature": "int_option(name: str, help: str = \"\", short: str = \"\", default: int? = none, required: bool = bad, value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch int_option(name: str, help: str = \"\", short: str = \"\", default: int? = none, required: bool = bad, value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "line": 277,
+              "summary": "An option with a whole-number value; anything else is an error.",
+              "doc": "An option with a whole-number value; anything else is an error."
+            },
+            {
+              "kind": "method",
+              "name": "float_option",
+              "id": "Command.float_option",
+              "signature": "float_option(name: str, help: str = \"\", short: str = \"\", default: float? = none, required: bool = bad, value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch float_option(name: str, help: str = \"\", short: str = \"\", default: float? = none, required: bool = bad, value_name: str = \"\", env: str = \"\", hidden: bool = bad) -> Command",
+              "line": 295,
+              "summary": "An option with a number value (`1`, `2.5`, `-3e2`).",
+              "doc": "An option with a number value (`1`, `2.5`, `-3e2`)."
+            },
+            {
+              "kind": "method",
+              "name": "many",
+              "id": "Command.many",
+              "signature": "many(name: str, help: str = \"\", short: str = \"\", required: bool = bad, choices: list[str] = [], value_name: str = \"\", hidden: bool = bad) -> Command",
+              "declaration": "branch many(name: str, help: str = \"\", short: str = \"\", required: bool = bad, choices: list[str] = [], value_name: str = \"\", hidden: bool = bad) -> Command",
+              "line": 314,
+              "summary": "An option that may be given many times: `--tag a --tag b` gives `list(name)` [\"a\", \"b\"].",
+              "doc": "An option that may be given many times: `--tag a --tag b` gives\n`list(name)` [\"a\", \"b\"]. With `required`, at least once."
+            },
+            {
+              "kind": "method",
+              "name": "positional",
+              "id": "Command.positional",
+              "signature": "positional(name: str, help: str = \"\", required: bool = good, default: str? = none, choices: list[str] = []) -> Command",
+              "declaration": "branch positional(name: str, help: str = \"\", required: bool = good, default: str? = none, choices: list[str] = []) -> Command",
+              "line": 328,
+              "summary": "A positional argument, taken by its place among the arguments that aren't options.",
+              "doc": "A positional argument, taken by its place among the arguments that\naren't options. Required ones come before optional ones."
+            },
+            {
+              "kind": "method",
+              "name": "rest",
+              "id": "Command.rest",
+              "signature": "rest(name: str, help: str = \"\", required: bool = bad) -> Command",
+              "declaration": "branch rest(name: str, help: str = \"\", required: bool = bad) -> Command",
+              "line": 334,
+              "summary": "Every positional argument after the declared ones: `list(name)`.",
+              "doc": "Every positional argument after the declared ones: `list(name)`.\nIt must be declared last."
+            },
+            {
+              "kind": "method",
+              "name": "command",
+              "id": "Command.command",
+              "signature": "command(name: str, about: str = \"\") -> Command",
+              "declaration": "branch command(name: str, about: str = \"\") -> Command",
+              "line": 340,
+              "summary": "A subcommand, declared on the command it returns: `cli.command(\"serve\", \"Run the server\").int_option(\"port\", default: 8080)`.",
+              "doc": "A subcommand, declared on the command it returns:\n`cli.command(\"serve\", \"Run the server\").int_option(\"port\", default: 8080)`."
+            },
+            {
+              "kind": "method",
+              "name": "find",
+              "id": "Command.find",
+              "signature": "find(name: str) -> Spec?",
+              "declaration": "branch find(name: str) -> Spec?",
+              "line": 356,
+              "summary": "The argument declared with this long name, or none.",
+              "doc": "The argument declared with this long name, or none."
+            },
+            {
+              "kind": "method",
+              "name": "find_short",
+              "id": "Command.find_short",
+              "signature": "find_short(short: str) -> Spec?",
+              "declaration": "branch find_short(short: str) -> Spec?",
+              "line": 366,
+              "summary": "The argument with this short name, or none.",
+              "doc": "The argument with this short name, or none."
+            },
+            {
+              "kind": "method",
+              "name": "find_command",
+              "id": "Command.find_command",
+              "signature": "find_command(name: str) -> Command?",
+              "declaration": "branch find_command(name: str) -> Command?",
+              "line": 376,
+              "summary": "The subcommand with this name, or none.",
+              "doc": "The subcommand with this name, or none."
+            },
+            {
+              "kind": "method",
+              "name": "parse",
+              "id": "Command.parse",
+              "signature": "parse(args: list[str], env: map[str, str]? = none) -> Args",
+              "declaration": "branch parse(args: list[str], env: map[str, str]? = none) -> Args",
+              "line": 390,
+              "summary": "Parse `args` (the program's arguments, without its name: what `os.args()` gives).",
+              "doc": "Parse `args` (the program's arguments, without its name: what\n`os.args()` gives). Throws a `FlagError` for a mistake, and for\n`--help` or `--version` (exit_code 0, the text as its message).\nEnvironment variables are read with `os.env`, or from `env` when\ngiven (for tests)."
+            },
+            {
+              "kind": "method",
+              "name": "parse_or_exit",
+              "id": "Command.parse_or_exit",
+              "signature": "parse_or_exit(args: list[str]) -> Args",
+              "declaration": "branch parse_or_exit(args: list[str]) -> Args",
+              "line": 398,
+              "summary": "Like `parse`, but for a program: help and the version are printed to standard output (exit 0); a mistake is printed to standard error with the usage and a hint (exit 2).",
+              "doc": "Like `parse`, but for a program: help and the version are printed to\nstandard output (exit 0); a mistake is printed to standard error\nwith the usage and a hint (exit 2)."
+            },
+            {
+              "kind": "method",
+              "name": "help",
+              "id": "Command.help",
+              "signature": "help(path: str = \"\") -> str",
+              "declaration": "branch help(path: str = \"\") -> str",
+              "line": 413,
+              "summary": "The help text for this command; `path` is how it's invoked (\"git remote\"), the name by default.",
+              "doc": "The help text for this command; `path` is how it's invoked\n(\"git remote\"), the name by default."
+            },
+            {
+              "kind": "method",
+              "name": "usage",
+              "id": "Command.usage",
+              "signature": "usage(path: str = \"\") -> str",
+              "declaration": "branch usage(path: str = \"\") -> str",
+              "line": 416,
+              "summary": "The usage lines of this command.",
+              "doc": "The usage lines of this command."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "new",
+          "id": "new",
+          "signature": "new(name: str, about: str = \"\", version: str = \"\") -> Command",
+          "declaration": "branch new(name: str, about: str = \"\", version: str = \"\") -> Command",
+          "line": 421,
+          "summary": "A program's command line: its name, one line on what it does, and its version (for `--version`; \"\" leaves `--version` out).",
+          "doc": "A program's command line: its name, one line on what it does, and its\nversion (for `--version`; \"\" leaves `--version` out)."
+        },
+        {
+          "kind": "function",
+          "name": "error_report",
+          "id": "error_report",
+          "signature": "error_report(e: FlagError) -> str",
+          "declaration": "branch error_report(e: FlagError) -> str",
+          "line": 425,
+          "summary": "What `parse_or_exit` prints for a mistake: the error, the hint, the usage and where to find more.",
+          "doc": "What `parse_or_exit` prints for a mistake: the error, the hint, the\nusage and where to find more."
+        },
+        {
+          "kind": "function",
+          "name": "distance",
+          "id": "distance",
+          "signature": "distance(a: str, b: str) -> int",
+          "declaration": "branch distance(a: str, b: str) -> int",
+          "line": 439,
+          "summary": "How many edits turn `a` into `b`: inserting, deleting or changing a character, or swapping two next to each other (optimal string alignment distance), so \"grete\" is 1 from \"greet\".",
+          "doc": "How many edits turn `a` into `b`: inserting, deleting or changing a\ncharacter, or swapping two next to each other (optimal string\nalignment distance), so \"grete\" is 1 from \"greet\"."
+        },
+        {
+          "kind": "function",
+          "name": "suggest",
+          "id": "suggest",
+          "signature": "suggest(word: str, candidates: list[str]) -> str?",
+          "declaration": "branch suggest(word: str, candidates: list[str]) -> str?",
+          "line": 468,
+          "summary": "The candidate `word` most likely meant: one that starts with it (the shortest), else the closest by `distance` if at most a third of the word is wrong (at least one edit); else none.",
+          "doc": "The candidate `word` most likely meant: one that starts with it (the\nshortest), else the closest by `distance` if at most a third of the\nword is wrong (at least one edit); else none."
+        }
+      ]
+    }
+  ]
+}

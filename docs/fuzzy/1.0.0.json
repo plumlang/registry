@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "package": {
+    "name": "fuzzy",
+    "version": "1.0.0",
+    "description": "Fuzzy string matching: Levenshtein and Damerau (OSA) distances, Jaro and Jaro-Winkler similarity, and ranked fuzzy search with did-you-mean suggestions",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "fuzzy",
+      "file": "fuzzy.plum",
+      "summary": "fuzzy: string similarity and fuzzy search.",
+      "doc": "fuzzy: string similarity and fuzzy search.\n\nEdit distances (Levenshtein, optimal string alignment), the Jaro and\nJaro-Winkler similarities, and a ranked search over a list of\ncandidates. Every function works on characters (code points), not bytes.\n\n```plum\nseed fuzzy\ndrop(fuzzy.levenshtein(\"kitten\", \"sitting\"))   # 3\ndrop(fuzzy.search(\"aple\", [\"apple\", \"maple\", \"grape\"]))\n```",
+      "items": [
+        {
+          "kind": "function",
+          "name": "levenshtein",
+          "id": "levenshtein",
+          "signature": "levenshtein(a: str, b: str) -> int",
+          "declaration": "branch levenshtein(a: str, b: str) -> int",
+          "line": 17,
+          "summary": "How many single-character insertions, deletions and substitutions turn `a` into `b` (the Levenshtein distance).",
+          "doc": "How many single-character insertions, deletions and substitutions turn\n`a` into `b` (the Levenshtein distance)."
+        },
+        {
+          "kind": "function",
+          "name": "damerau",
+          "id": "damerau",
+          "signature": "damerau(a: str, b: str) -> int",
+          "declaration": "branch damerau(a: str, b: str) -> int",
+          "line": 45,
+          "summary": "Like `levenshtein`, but swapping two adjacent characters also counts as one edit.",
+          "doc": "Like `levenshtein`, but swapping two adjacent characters also counts as\none edit. This is the optimal string alignment distance (the restricted\nDamerau-Levenshtein distance): no substring is edited twice, so\n`damerau(\"CA\", \"ABC\")` is 3, not 2 as the unrestricted distance gives."
+        },
+        {
+          "kind": "function",
+          "name": "similarity",
+          "id": "similarity",
+          "signature": "similarity(a: str, b: str) -> float",
+          "declaration": "branch similarity(a: str, b: str) -> float",
+          "line": 80,
+          "summary": "The Levenshtein distance scaled to a similarity from 0.0 (nothing in common) to 1.0 (equal): 1 - distance / the longer length.",
+          "doc": "The Levenshtein distance scaled to a similarity from 0.0 (nothing in\ncommon) to 1.0 (equal): 1 - distance / the longer length. Two empty\nstrings are 1.0."
+        },
+        {
+          "kind": "function",
+          "name": "jaro",
+          "id": "jaro",
+          "signature": "jaro(a: str, b: str) -> float",
+          "declaration": "branch jaro(a: str, b: str) -> float",
+          "line": 91,
+          "summary": "The Jaro similarity, from 0.0 to 1.0: characters in common within a window of half the longer length, and how many of them are out of order.",
+          "doc": "The Jaro similarity, from 0.0 to 1.0: characters in common within a\nwindow of half the longer length, and how many of them are out of\norder. Two empty strings are 1.0; one empty string is 0.0."
+        },
+        {
+          "kind": "function",
+          "name": "jaro_winkler",
+          "id": "jaro_winkler",
+          "signature": "jaro_winkler(a: str, b: str, scale: float = 0.1) -> float",
+          "declaration": "branch jaro_winkler(a: str, b: str, scale: float = 0.1) -> float",
+          "line": 149,
+          "summary": "The Jaro-Winkler similarity, from 0.0 to 1.0: Jaro, raised for strings that share a prefix (up to 4 characters), each prefix character adding `scale` of what is left.",
+          "doc": "The Jaro-Winkler similarity, from 0.0 to 1.0: Jaro, raised for strings\nthat share a prefix (up to 4 characters), each prefix character adding\n`scale` of what is left. `scale` must be from 0.0 to 0.25 (the usual\nvalue is 0.1); a `ValueError` otherwise."
+        },
+        {
+          "kind": "function",
+          "name": "lcs_length",
+          "id": "lcs_length",
+          "signature": "lcs_length(a: str, b: str) -> int",
+          "declaration": "branch lcs_length(a: str, b: str) -> int",
+          "line": 165,
+          "summary": "The length of the longest run of characters `a` and `b` share, in order but not necessarily together (the longest common subsequence).",
+          "doc": "The length of the longest run of characters `a` and `b` share, in\norder but not necessarily together (the longest common subsequence)."
+        },
+        {
+          "kind": "function",
+          "name": "subsequence",
+          "id": "subsequence",
+          "signature": "subsequence(pattern: str, text: str) -> bool",
+          "declaration": "branch subsequence(pattern: str, text: str) -> bool",
+          "line": 189,
+          "summary": "Do the characters of `pattern` appear in `text` in order, with anything between them (as in editor \"go to file\" boxes)? `subsequence(\"fzy\", \"fuzzy\")` is good.",
+          "doc": "Do the characters of `pattern` appear in `text` in order, with anything\nbetween them (as in editor \"go to file\" boxes)? `subsequence(\"fzy\",\n\"fuzzy\")` is good. An empty pattern is in every text."
+        },
+        {
+          "kind": "tree",
+          "name": "Match",
+          "id": "Match",
+          "signature": "Match",
+          "declaration": "tree Match",
+          "line": 201,
+          "summary": "A candidate and how well it matched, from `search`.",
+          "doc": "A candidate and how well it matched, from `search`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "text",
+              "id": "Match.text",
+              "signature": "text: str",
+              "declaration": "text: str",
+              "line": 203,
+              "summary": "The candidate, as it was given.",
+              "doc": "The candidate, as it was given."
+            },
+            {
+              "kind": "field",
+              "name": "index",
+              "id": "Match.index",
+              "signature": "index: int",
+              "declaration": "index: int",
+              "line": 205,
+              "summary": "Where it was in the candidates list.",
+              "doc": "Where it was in the candidates list."
+            },
+            {
+              "kind": "field",
+              "name": "score",
+              "id": "Match.score",
+              "signature": "score: float",
+              "declaration": "score: float",
+              "line": 207,
+              "summary": "The similarity, from 0.0 to 1.0.",
+              "doc": "The similarity, from 0.0 to 1.0."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Match.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 210,
+              "summary": "The match as `text (score)`, the score to three decimals.",
+              "doc": "The match as `text (score)`, the score to three decimals."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "score",
+          "id": "score",
+          "signature": "score(query: str, candidate: str, ignore_case: bool = good) -> float",
+          "declaration": "branch score(query: str, candidate: str, ignore_case: bool = good) -> float",
+          "line": 218,
+          "summary": "Score `query` against one candidate the way `search` does: the Jaro-Winkler similarity of the two, raised to at least 0.9 + a little when the candidate starts with the query and to at least 0.8 when it contains the query or has its characters in order.",
+          "doc": "Score `query` against one candidate the way `search` does: the\nJaro-Winkler similarity of the two, raised to at least 0.9 + a little\nwhen the candidate starts with the query and to at least 0.8 when it\ncontains the query or has its characters in order. When `ignore_case`\nis good (the default) ASCII capitals and small letters are the same."
+        },
+        {
+          "kind": "function",
+          "name": "search",
+          "id": "search",
+          "signature": "search(query: str, candidates: list[str], threshold: float = 0.7, limit: int = 0, ignore_case: bool = good) -> list[Match]",
+          "declaration": "branch search(query: str, candidates: list[str], threshold: float = 0.7, limit: int = 0, ignore_case: bool = good) -> list[Match]",
+          "line": 240,
+          "summary": "The candidates that match `query` with a `score` of at least `threshold`, best first (equal scores keep the candidates' order), at most `limit` of them (0 means no limit).",
+          "doc": "The candidates that match `query` with a `score` of at least\n`threshold`, best first (equal scores keep the candidates' order), at\nmost `limit` of them (0 means no limit)."
+        },
+        {
+          "kind": "function",
+          "name": "best",
+          "id": "best",
+          "signature": "best(query: str, candidates: list[str], threshold: float = 0.0, ignore_case: bool = good) -> str?",
+          "declaration": "branch best(query: str, candidates: list[str], threshold: float = 0.0, ignore_case: bool = good) -> str?",
+          "line": 260,
+          "summary": "The candidate closest to `query` by `score`, or `none` if there are no candidates or none reaches `threshold`.",
+          "doc": "The candidate closest to `query` by `score`, or `none` if there are no\ncandidates or none reaches `threshold`."
+        },
+        {
+          "kind": "function",
+          "name": "suggest",
+          "id": "suggest",
+          "signature": "suggest(word: str, candidates: list[str], max_distance: int = 2) -> list[str]",
+          "declaration": "branch suggest(word: str, candidates: list[str], max_distance: int = 2) -> list[str]",
+          "line": 271,
+          "summary": "For \"did you mean?\" messages: the candidates within `max_distance` Levenshtein edits of `word`, nearest first (equal distances keep their order), without `word` itself.",
+          "doc": "For \"did you mean?\" messages: the candidates within `max_distance`\nLevenshtein edits of `word`, nearest first (equal distances keep their\norder), without `word` itself."
+        }
+      ]
+    }
+  ]
+}

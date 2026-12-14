@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "package": {
+    "name": "slugify",
+    "version": "1.0.0",
+    "description": "Text to URL slugs: lowercase ASCII words joined by '-', accents folded",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "slugify",
+      "file": "slugify.plum",
+      "summary": null,
+      "doc": null,
+      "items": [
+        {
+          "kind": "constant",
+          "name": "GROUPS",
+          "id": "GROUPS",
+          "signature": "GROUPS",
+          "declaration": "root GROUPS",
+          "line": 11,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "fold_table",
+          "id": "fold_table",
+          "signature": "fold_table() -> map[str, str]",
+          "declaration": "branch fold_table() -> map[str, str]",
+          "line": 37,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "constant",
+          "name": "FOLD",
+          "id": "FOLD",
+          "signature": "FOLD",
+          "declaration": "root FOLD",
+          "line": 48,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "plain",
+          "id": "plain",
+          "signature": "plain(ch: str) -> str",
+          "declaration": "branch plain(ch: str) -> str",
+          "line": 52,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "slugify",
+          "id": "slugify",
+          "signature": "slugify(text: str, separator: str = \"-\") -> str",
+          "declaration": "branch slugify(text: str, separator: str = \"-\") -> str",
+          "line": 67,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "shorten",
+          "id": "shorten",
+          "signature": "shorten(slug: str, max: int, separator: str = \"-\") -> str",
+          "declaration": "branch shorten(slug: str, max: int, separator: str = \"-\") -> str",
+          "line": 88,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "is_slug",
+          "id": "is_slug",
+          "signature": "is_slug(text: str, separator: str = \"-\") -> bool",
+          "declaration": "branch is_slug(text: str, separator: str = \"-\") -> bool",
+          "line": 113,
+          "summary": null,
+          "doc": null
+        }
+      ]
+    }
+  ]
+}

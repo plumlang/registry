@@ -1,0 +1,224 @@
+{
+  "format": 1,
+  "package": {
+    "name": "events",
+    "version": "1.0.0",
+    "description": "An event emitter: on, once, off, on_any and emit with plain-data payloads, listeners called in order, error collection, and safe changes during an emit",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "events",
+      "file": "events.plum",
+      "summary": "events: an event emitter.",
+      "doc": "events: an event emitter. Listeners subscribe to an event by name and\nare called, in the order they subscribed, each time it is emitted.\n\nPayloads are `Json` values: any plain data (numbers, strings, bools,\n`none`, lists, maps, and tree objects, which `Json` keeps as their\nfields). Plumlang 2.3 has no generic trees, so an emitter can't be typed\nby its payload; the README shows a typed event bus built on a `kind`.\n\n```plum\nseed events\nplant bus = events.Emitter()\nbus.on(\"greet\", (who) => drop(\"hello, {who.str() ?? \"?\"}\"))\nbus.emit(\"greet\", \"Ada\")      # hello, Ada\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Listener",
+          "id": "Listener",
+          "signature": "Listener",
+          "declaration": "tree Listener",
+          "line": 20,
+          "summary": "One subscription: what `on`, `once` and `on_any` keep.",
+          "doc": "One subscription: what `on`, `once` and `on_any` keep. `listeners`\ngives copies of these.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "id",
+              "id": "Listener.id",
+              "signature": "id: int",
+              "declaration": "id: int",
+              "line": 22,
+              "summary": "The number `on` gave back, which `off` takes.",
+              "doc": "The number `on` gave back, which `off` takes."
+            },
+            {
+              "kind": "field",
+              "name": "event",
+              "id": "Listener.event",
+              "signature": "event: str",
+              "declaration": "event: str",
+              "line": 24,
+              "summary": "The event it listens to; \"\" for an `on_any` listener.",
+              "doc": "The event it listens to; \"\" for an `on_any` listener."
+            },
+            {
+              "kind": "field",
+              "name": "once",
+              "id": "Listener.once",
+              "signature": "once: bool",
+              "declaration": "once: bool",
+              "line": 26,
+              "summary": "Called once, then removed?",
+              "doc": "Called once, then removed?"
+            },
+            {
+              "kind": "method",
+              "name": "call",
+              "id": "Listener.call",
+              "signature": "call(event: str, payload: Json)",
+              "declaration": "branch call(event: str, payload: Json)",
+              "line": 33,
+              "summary": "Call this listener's handler with `payload` (and, for an `on_any` listener, `event`) directly, as `emit` would, without removing a `once` listener.",
+              "doc": "Call this listener's handler with `payload` (and, for an `on_any`\nlistener, `event`) directly, as `emit` would, without removing a\n`once` listener."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Emitter",
+          "id": "Emitter",
+          "signature": "Emitter",
+          "declaration": "tree Emitter",
+          "line": 47,
+          "summary": "Listeners by event name, called in the order they were added.",
+          "doc": "Listeners by event name, called in the order they were added.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "max_listeners",
+              "id": "Emitter.max_listeners",
+              "signature": "max_listeners: int = 100",
+              "declaration": "max_listeners: int = 100",
+              "line": 51,
+              "summary": "Warn (on standard error, once per event) when one event has more listeners than this: usually a sign of listeners added in a loop and never removed.",
+              "doc": "Warn (on standard error, once per event) when one event has more\nlisteners than this: usually a sign of listeners added in a loop\nand never removed. 0 turns the warning off."
+            },
+            {
+              "kind": "method",
+              "name": "on",
+              "id": "Emitter.on",
+              "signature": "on(event: str, handler: (Json) -> none) -> int",
+              "declaration": "branch on(event: str, handler: (Json) -> none) -> int",
+              "line": 61,
+              "summary": "Call `handler` with the payload each time `event` is emitted.",
+              "doc": "Call `handler` with the payload each time `event` is emitted. Gives\nthe listener's id, for `off`. Throws a `ValueError` for an empty\nevent name."
+            },
+            {
+              "kind": "method",
+              "name": "once",
+              "id": "Emitter.once",
+              "signature": "once(event: str, handler: (Json) -> none) -> int",
+              "declaration": "branch once(event: str, handler: (Json) -> none) -> int",
+              "line": 67,
+              "summary": "Call `handler` the next time `event` is emitted only.",
+              "doc": "Call `handler` the next time `event` is emitted only. Gives the\nlistener's id, for `off` before it fires."
+            },
+            {
+              "kind": "method",
+              "name": "on_any",
+              "id": "Emitter.on_any",
+              "signature": "on_any(handler: (str, Json) -> none) -> int",
+              "declaration": "branch on_any(handler: (str, Json) -> none) -> int",
+              "line": 73,
+              "summary": "Call `handler` with the event's name and payload for every event emitted, after that event's own listeners.",
+              "doc": "Call `handler` with the event's name and payload for every event\nemitted, after that event's own listeners. Gives its id, for `off`."
+            },
+            {
+              "kind": "method",
+              "name": "off",
+              "id": "Emitter.off",
+              "signature": "off(id: int) -> bool",
+              "declaration": "branch off(id: int) -> bool",
+              "line": 83,
+              "summary": "Remove the listener with this id.",
+              "doc": "Remove the listener with this id. Gives `bad` if there is none (it\nwas removed already, or was a `once` that fired)."
+            },
+            {
+              "kind": "method",
+              "name": "off_event",
+              "id": "Emitter.off_event",
+              "signature": "off_event(event: str) -> int",
+              "declaration": "branch off_event(event: str) -> int",
+              "line": 103,
+              "summary": "Remove every listener of `event`; gives how many there were.",
+              "doc": "Remove every listener of `event`; gives how many there were."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "Emitter.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 113,
+              "summary": "Remove every listener, `on_any` ones included.",
+              "doc": "Remove every listener, `on_any` ones included."
+            },
+            {
+              "kind": "method",
+              "name": "emit",
+              "id": "Emitter.emit",
+              "signature": "emit(event: str, payload: Json = none) -> int",
+              "declaration": "branch emit(event: str, payload: Json = none) -> int",
+              "line": 125,
+              "summary": "Emit `event` with `payload`: call its listeners in the order they were added, then the `on_any` ones.",
+              "doc": "Emit `event` with `payload`: call its listeners in the order they\nwere added, then the `on_any` ones. Gives how many were called.\nListeners added while it runs are first called by the next `emit`;\nlisteners removed while it runs, before their turn, are not called.\nIf a listener throws, the error comes out of `emit` and the\nlisteners after it are not called; `emit_all` calls them anyway."
+            },
+            {
+              "kind": "method",
+              "name": "emit_all",
+              "id": "Emitter.emit_all",
+              "signature": "emit_all(event: str, payload: Json = none) -> list[Error]",
+              "declaration": "branch emit_all(event: str, payload: Json = none) -> list[Error]",
+              "line": 147,
+              "summary": "Emit `event` like `emit`, but call every listener even when some throw.",
+              "doc": "Emit `event` like `emit`, but call every listener even when some\nthrow. Gives the errors thrown, in order (empty when all went well)."
+            },
+            {
+              "kind": "method",
+              "name": "listener_count",
+              "id": "Emitter.listener_count",
+              "signature": "listener_count(event: str) -> int",
+              "declaration": "branch listener_count(event: str) -> int",
+              "line": 174,
+              "summary": "How many listeners `event` has (not counting `on_any` ones).",
+              "doc": "How many listeners `event` has (not counting `on_any` ones)."
+            },
+            {
+              "kind": "method",
+              "name": "has_listeners",
+              "id": "Emitter.has_listeners",
+              "signature": "has_listeners(event: str) -> bool",
+              "declaration": "branch has_listeners(event: str) -> bool",
+              "line": 177,
+              "summary": "Does `event` have any listeners of its own?",
+              "doc": "Does `event` have any listeners of its own?"
+            },
+            {
+              "kind": "method",
+              "name": "event_names",
+              "id": "Emitter.event_names",
+              "signature": "event_names() -> list[str]",
+              "declaration": "branch event_names() -> list[str]",
+              "line": 180,
+              "summary": "The events that have listeners, in the order they first got one.",
+              "doc": "The events that have listeners, in the order they first got one."
+            },
+            {
+              "kind": "method",
+              "name": "listeners",
+              "id": "Emitter.listeners",
+              "signature": "listeners(event: str) -> list[Listener]",
+              "declaration": "branch listeners(event: str) -> list[Listener]",
+              "line": 183,
+              "summary": "The listeners of `event`, in calling order.",
+              "doc": "The listeners of `event`, in calling order."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Emitter.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 185,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

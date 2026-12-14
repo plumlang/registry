@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "package": {
+    "name": "figlet",
+    "version": "1.0.0",
+    "description": "ASCII-art banners: two built-in fonts covering all printable ASCII, and FIGlet .flf fonts with full width, kerning and smushing like the figlet program",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "figlet",
+      "file": "figlet.plum",
+      "summary": "figlet: big letters made of small ones, for banners in a terminal.",
+      "doc": "figlet: big letters made of small ones, for banners in a terminal.\n\nTwo built-in fonts drawn for this package (\"standard\" in `#` and\n\"block\" in `█`), and FIGlet font files (`.flf`) read with\n`parse_font`, rendered with full width, kerning or smushing like the\n`figlet` program.\n\n```plum\nseed figlet\ndrop(figlet.render(\"Hi!\"))\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Font",
+          "id": "Font",
+          "signature": "Font",
+          "declaration": "tree Font",
+          "line": 17,
+          "summary": "A FIGlet font: its glyphs, and how they go together.",
+          "doc": "A FIGlet font: its glyphs, and how they go together.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Font.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 19,
+              "summary": "The font's name.",
+              "doc": "The font's name."
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "id": "Font.height",
+              "signature": "height: int",
+              "declaration": "height: int",
+              "line": 21,
+              "summary": "How many rows every glyph has.",
+              "doc": "How many rows every glyph has."
+            },
+            {
+              "kind": "field",
+              "name": "hardblank",
+              "id": "Font.hardblank",
+              "signature": "hardblank: str",
+              "declaration": "hardblank: str",
+              "line": 23,
+              "summary": "The character that is drawn as a space but stops smushing.",
+              "doc": "The character that is drawn as a space but stops smushing."
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "id": "Font.layout",
+              "signature": "layout: str",
+              "declaration": "layout: str",
+              "line": 26,
+              "summary": "How glyphs go together unless `render` says otherwise: \"full\", \"fit\" or \"smush\".",
+              "doc": "How glyphs go together unless `render` says otherwise: \"full\",\n\"fit\" or \"smush\"."
+            },
+            {
+              "kind": "field",
+              "name": "rules",
+              "id": "Font.rules",
+              "signature": "rules: int",
+              "declaration": "rules: int",
+              "line": 30,
+              "summary": "The FIGlet smushing rules in use (1 equal, 2 underscore, 4 hierarchy, 8 opposite pair, 16 big X, 32 hardblank, added together); 0 means universal smushing.",
+              "doc": "The FIGlet smushing rules in use (1 equal, 2 underscore,\n4 hierarchy, 8 opposite pair, 16 big X, 32 hardblank, added\ntogether); 0 means universal smushing."
+            },
+            {
+              "kind": "field",
+              "name": "glyphs",
+              "id": "Font.glyphs",
+              "signature": "glyphs: map[str, list[str]] = {:}",
+              "declaration": "glyphs: map[str, list[str]] = {:}",
+              "line": 32,
+              "summary": "The rows of each character's glyph.",
+              "doc": "The rows of each character's glyph."
+            },
+            {
+              "kind": "method",
+              "name": "has",
+              "id": "Font.has",
+              "signature": "has(ch: str) -> bool",
+              "declaration": "branch has(ch: str) -> bool",
+              "line": 35,
+              "summary": "Has the font a glyph for the character `ch`?",
+              "doc": "Has the font a glyph for the character `ch`?"
+            },
+            {
+              "kind": "method",
+              "name": "render",
+              "id": "Font.render",
+              "signature": "render(text: str, layout: str = \"\", width: int = 0) -> str",
+              "declaration": "branch render(text: str, layout: str = \"\", width: int = 0) -> str",
+              "line": 39,
+              "summary": "`text` in this font; see the module's `render` for `layout` and `width`.",
+              "doc": "`text` in this font; see the module's `render` for `layout` and\n`width`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "fonts",
+          "id": "fonts",
+          "signature": "fonts() -> list[str]",
+          "declaration": "branch fonts() -> list[str]",
+          "line": 43,
+          "summary": "The names of the built-in fonts.",
+          "doc": "The names of the built-in fonts."
+        },
+        {
+          "kind": "function",
+          "name": "font",
+          "id": "font",
+          "signature": "font(name: str) -> Font",
+          "declaration": "branch font(name: str) -> Font",
+          "line": 47,
+          "summary": "The built-in font called `name` (\"standard\" or \"block\").",
+          "doc": "The built-in font called `name` (\"standard\" or \"block\"). Throws a\n`ValueError` for any other name."
+        },
+        {
+          "kind": "function",
+          "name": "render",
+          "id": "render",
+          "signature": "render(text: str, font_name: str = \"standard\", layout: str = \"\", width: int = 0) -> str",
+          "declaration": "branch render(text: str, font_name: str = \"standard\", layout: str = \"\", width: int = 0) -> str",
+          "line": 76,
+          "summary": "`text` as a banner in a built-in font (see `font`).",
+          "doc": "`text` as a banner in a built-in font (see `font`). Each line of\n`text` becomes a banner of its own, one under the other. `layout` is\n\"full\" (every glyph at its full width), \"fit\" (glyphs moved together\nuntil they touch), \"smush\" (moved one column further, where the\ncharacters that meet can be merged) or \"\" for the font's own. With a\n`width` above 0, words that would make a line wider than `width`\ncolumns go on to the next banner. Characters the font has no glyph for\nare left out. Lines end without trailing spaces."
+        },
+        {
+          "kind": "function",
+          "name": "parse_font",
+          "id": "parse_font",
+          "signature": "parse_font(text: str, name: str = \"font\") -> Font",
+          "declaration": "branch parse_font(text: str, name: str = \"font\") -> Font",
+          "line": 135,
+          "summary": "A font read from the text of a FIGlet font file (`.flf`, format flf2a): every glyph for the printable ASCII characters, the seven German characters if they are there, and code-tagged characters with a code from 0 to 0x10FFFF.",
+          "doc": "A font read from the text of a FIGlet font file (`.flf`, format\nflf2a): every glyph for the printable ASCII characters, the seven\nGerman characters if they are there, and code-tagged characters with\na code from 0 to 0x10FFFF. Throws a `ValueError` that says where, when\nthe text isn't such a file."
+        }
+      ]
+    },
+    {
+      "name": "figlet.pixels",
+      "file": "pixels.plum",
+      "summary": null,
+      "doc": null,
+      "items": [
+        {
+          "kind": "function",
+          "name": "glyphs",
+          "id": "glyphs",
+          "signature": "glyphs() -> map[str, str]",
+          "declaration": "branch glyphs() -> map[str, str]",
+          "line": 103,
+          "summary": "The pixel glyphs, by character.",
+          "doc": "The pixel glyphs, by character."
+        }
+      ]
+    }
+  ]
+}

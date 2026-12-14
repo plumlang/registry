@@ -1,0 +1,434 @@
+{
+  "format": 1,
+  "package": {
+    "name": "table",
+    "version": "1.0.0",
+    "description": "Render rows as aligned text tables: box-drawing, ASCII and Markdown borders, per-column alignment, wrapping to a width, colour-aware",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "table",
+      "file": "table.plum",
+      "summary": "table: rows as aligned text tables, for terminals and Markdown.",
+      "doc": "table: rows as aligned text tables, for terminals and Markdown.\n\n    seed table\n    plant t = table.new([\"Name\", \"Qty\"])\n    t.add_row([\"plums\", \"12\"])\n    t.align(1, table.Align.Right)\n    drop(t)\n\nWidths are terminal columns: colour codes count 0 and wide characters 2,\nso coloured or CJK cells line up.",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "Border",
+          "id": "Border",
+          "signature": "Border",
+          "declaration": "kind Border",
+          "line": 15,
+          "summary": "How the lines around and between cells are drawn.",
+          "doc": "How the lines around and between cells are drawn.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Light",
+              "id": "Border.Light",
+              "signature": "Light",
+              "declaration": "Light",
+              "line": 17,
+              "summary": "Box-drawing lines: ┌─┬─┐",
+              "doc": "Box-drawing lines: ┌─┬─┐"
+            },
+            {
+              "kind": "case",
+              "name": "Rounded",
+              "id": "Border.Rounded",
+              "signature": "Rounded",
+              "declaration": "Rounded",
+              "line": 19,
+              "summary": "Box-drawing lines with round corners: ╭─┬─╮ (the default)",
+              "doc": "Box-drawing lines with round corners: ╭─┬─╮ (the default)"
+            },
+            {
+              "kind": "case",
+              "name": "Heavy",
+              "id": "Border.Heavy",
+              "signature": "Heavy",
+              "declaration": "Heavy",
+              "line": 21,
+              "summary": "Thick box-drawing lines: ┏━┳━┓",
+              "doc": "Thick box-drawing lines: ┏━┳━┓"
+            },
+            {
+              "kind": "case",
+              "name": "Double",
+              "id": "Border.Double",
+              "signature": "Double",
+              "declaration": "Double",
+              "line": 23,
+              "summary": "Double box-drawing lines: ╔═╦═╗",
+              "doc": "Double box-drawing lines: ╔═╦═╗"
+            },
+            {
+              "kind": "case",
+              "name": "Ascii",
+              "id": "Border.Ascii",
+              "signature": "Ascii",
+              "declaration": "Ascii",
+              "line": 25,
+              "summary": "Plain ASCII: +-+-+ and |",
+              "doc": "Plain ASCII: +-+-+ and |"
+            },
+            {
+              "kind": "case",
+              "name": "Markdown",
+              "id": "Border.Markdown",
+              "signature": "Markdown",
+              "declaration": "Markdown",
+              "line": 27,
+              "summary": "A GitHub-flavoured Markdown table",
+              "doc": "A GitHub-flavoured Markdown table"
+            },
+            {
+              "kind": "case",
+              "name": "Blank",
+              "id": "Border.Blank",
+              "signature": "Blank",
+              "declaration": "Blank",
+              "line": 29,
+              "summary": "No lines at all: columns separated by spaces",
+              "doc": "No lines at all: columns separated by spaces"
+            }
+          ]
+        },
+        {
+          "kind": "kind",
+          "name": "Align",
+          "id": "Align",
+          "signature": "Align",
+          "declaration": "kind Align",
+          "line": 33,
+          "summary": "Where text sits within its column.",
+          "doc": "Where text sits within its column.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Left",
+              "id": "Align.Left",
+              "signature": "Left",
+              "declaration": "Left",
+              "line": 35,
+              "summary": "Against the left edge (the default).",
+              "doc": "Against the left edge (the default)."
+            },
+            {
+              "kind": "case",
+              "name": "Right",
+              "id": "Align.Right",
+              "signature": "Right",
+              "declaration": "Right",
+              "line": 37,
+              "summary": "Against the right edge.",
+              "doc": "Against the right edge."
+            },
+            {
+              "kind": "case",
+              "name": "Center",
+              "id": "Align.Center",
+              "signature": "Center",
+              "declaration": "Center",
+              "line": 39,
+              "summary": "In the middle (an odd space goes on the right).",
+              "doc": "In the middle (an odd space goes on the right)."
+            },
+            {
+              "kind": "case",
+              "name": "Auto",
+              "id": "Align.Auto",
+              "signature": "Auto",
+              "declaration": "Auto",
+              "line": 41,
+              "summary": "Right if every cell of the column below the header is a number, else left.",
+              "doc": "Right if every cell of the column below the header is a number, else left."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Table",
+          "id": "Table",
+          "signature": "Table",
+          "declaration": "tree Table",
+          "line": 58,
+          "summary": "A table: headers, rows of cells, and how to draw them.",
+          "doc": "A table: headers, rows of cells, and how to draw them. Build it with\n`new`, fill it with `add_row`, and print it (or call `render`).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "headers",
+              "id": "Table.headers",
+              "signature": "headers: list[str] = []",
+              "declaration": "headers: list[str] = []",
+              "line": 60,
+              "summary": "The header cells; none when empty.",
+              "doc": "The header cells; none when empty."
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "id": "Table.rows",
+              "signature": "rows: list[list[str]] = []",
+              "declaration": "rows: list[list[str]] = []",
+              "line": 62,
+              "summary": "The rows, each a list of cells.",
+              "doc": "The rows, each a list of cells. Short rows are filled with \"\"."
+            },
+            {
+              "kind": "field",
+              "name": "style",
+              "id": "Table.style",
+              "signature": "style: Border = Border.Rounded",
+              "declaration": "style: Border = Border.Rounded",
+              "line": 64,
+              "summary": "The border style.",
+              "doc": "The border style."
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "id": "Table.padding",
+              "signature": "padding: int = 1",
+              "declaration": "padding: int = 1",
+              "line": 67,
+              "summary": "Spaces on each side of a cell's text (Blank tables put 2 * padding spaces between columns, at least 1).",
+              "doc": "Spaces on each side of a cell's text (Blank tables put 2 * padding\nspaces between columns, at least 1)."
+            },
+            {
+              "kind": "field",
+              "name": "row_lines",
+              "id": "Table.row_lines",
+              "signature": "row_lines: bool = bad",
+              "declaration": "row_lines: bool = bad",
+              "line": 69,
+              "summary": "A line between every two rows, not only under the header.",
+              "doc": "A line between every two rows, not only under the header."
+            },
+            {
+              "kind": "field",
+              "name": "max_width",
+              "id": "Table.max_width",
+              "signature": "max_width: int = 0",
+              "declaration": "max_width: int = 0",
+              "line": 72,
+              "summary": "The widest the whole table may be, in columns; 0 for no limit.",
+              "doc": "The widest the whole table may be, in columns; 0 for no limit.\nColumns are narrowed, widest first, and their text wrapped."
+            },
+            {
+              "kind": "method",
+              "name": "add_row",
+              "id": "Table.add_row",
+              "signature": "add_row(cells: list[str]) -> Table",
+              "declaration": "branch add_row(cells: list[str]) -> Table",
+              "line": 77,
+              "summary": "Add a row of cells; returns the table, for chaining.",
+              "doc": "Add a row of cells; returns the table, for chaining."
+            },
+            {
+              "kind": "method",
+              "name": "add_rows",
+              "id": "Table.add_rows",
+              "signature": "add_rows(rows: list[list[str]]) -> Table",
+              "declaration": "branch add_rows(rows: list[list[str]]) -> Table",
+              "line": 83,
+              "summary": "Add several rows.",
+              "doc": "Add several rows."
+            },
+            {
+              "kind": "method",
+              "name": "align",
+              "id": "Table.align",
+              "signature": "align(column: int, how: Align) -> Table",
+              "declaration": "branch align(column: int, how: Align) -> Table",
+              "line": 91,
+              "summary": "Align column `column` (0 is the first); returns the table.",
+              "doc": "Align column `column` (0 is the first); returns the table."
+            },
+            {
+              "kind": "method",
+              "name": "border",
+              "id": "Table.border",
+              "signature": "border(b: Border) -> Table",
+              "declaration": "branch border(b: Border) -> Table",
+              "line": 100,
+              "summary": "Use the border style `b`; returns the table.",
+              "doc": "Use the border style `b`; returns the table."
+            },
+            {
+              "kind": "method",
+              "name": "column_width",
+              "id": "Table.column_width",
+              "signature": "column_width(column: int, columns: int) -> Table",
+              "declaration": "branch column_width(column: int, columns: int) -> Table",
+              "line": 106,
+              "summary": "Wrap column `column`'s text at `columns` wide; returns the table.",
+              "doc": "Wrap column `column`'s text at `columns` wide; returns the table."
+            },
+            {
+              "kind": "method",
+              "name": "width",
+              "id": "Table.width",
+              "signature": "width(columns: int) -> Table",
+              "declaration": "branch width(columns: int) -> Table",
+              "line": 115,
+              "summary": "Limit the whole table to `columns` wide; returns the table.",
+              "doc": "Limit the whole table to `columns` wide; returns the table."
+            },
+            {
+              "kind": "method",
+              "name": "column_count",
+              "id": "Table.column_count",
+              "signature": "column_count() -> int",
+              "declaration": "branch column_count() -> int",
+              "line": 124,
+              "summary": "How many columns the table has: the longest of the header and rows.",
+              "doc": "How many columns the table has: the longest of the header and rows."
+            },
+            {
+              "kind": "method",
+              "name": "render",
+              "id": "Table.render",
+              "signature": "render() -> str",
+              "declaration": "branch render() -> str",
+              "line": 136,
+              "summary": "The table as text, one line per row line, with no line break at the end.",
+              "doc": "The table as text, one line per row line, with no line break at the\nend. An empty table (no headers, no rows) is \"\"."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Table.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 211,
+              "summary": "The table as text (what printing it shows).",
+              "doc": "The table as text (what printing it shows)."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "new",
+          "id": "new",
+          "signature": "new(headers: list[str] = []) -> Table",
+          "declaration": "branch new(headers: list[str] = []) -> Table",
+          "line": 353,
+          "summary": "A table with these headers (none by default) and the default style.",
+          "doc": "A table with these headers (none by default) and the default style."
+        },
+        {
+          "kind": "function",
+          "name": "render",
+          "id": "render",
+          "signature": "render(headers: list[str], rows: list[list[str]], style: Border = Border.Rounded) -> str",
+          "declaration": "branch render(headers: list[str], rows: list[list[str]], style: Border = Border.Rounded) -> str",
+          "line": 356,
+          "summary": "The rows as a table in one call: `table.render([\"a\", \"b\"], rows)`.",
+          "doc": "The rows as a table in one call: `table.render([\"a\", \"b\"], rows)`."
+        },
+        {
+          "kind": "function",
+          "name": "from_records",
+          "id": "from_records",
+          "signature": "from_records(records: list[map[str, str]]) -> Table",
+          "declaration": "branch from_records(records: list[map[str, str]]) -> Table",
+          "line": 363,
+          "summary": "A table of records, one row per map, with a column for each key in the order they first appear; missing values are \"\".",
+          "doc": "A table of records, one row per map, with a column for each key in the\norder they first appear; missing values are \"\"."
+        },
+        {
+          "kind": "function",
+          "name": "is_number",
+          "id": "is_number",
+          "signature": "is_number(cell: str) -> bool",
+          "declaration": "branch is_number(cell: str) -> bool",
+          "line": 385,
+          "summary": "Does the cell read as a number (an optional sign, digits with `,` or `_` between them, an optional fraction, exponent or trailing `%`)?",
+          "doc": "Does the cell read as a number (an optional sign, digits with `,` or\n`_` between them, an optional fraction, exponent or trailing `%`)?"
+        }
+      ]
+    },
+    {
+      "name": "table.width",
+      "file": "width.plum",
+      "summary": "Terminal columns of text: escape sequences count 0, wide characters 2.",
+      "doc": "Terminal columns of text: escape sequences count 0, wide characters 2.\nA small copy of what the `ansi` package does, so `table` needs nothing.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "ESC",
+          "id": "ESC",
+          "signature": "ESC: str = \"\\u{1b}\"",
+          "declaration": "root ESC: str = \"\\u{1b}\"",
+          "line": 7,
+          "summary": "The escape character.",
+          "doc": "The escape character."
+        },
+        {
+          "kind": "function",
+          "name": "units",
+          "id": "units",
+          "signature": "units(text: str) -> list[str]",
+          "declaration": "branch units(text: str) -> list[str]",
+          "line": 10,
+          "summary": "The pieces of a text: each escape sequence whole, and each character.",
+          "doc": "The pieces of a text: each escape sequence whole, and each character."
+        },
+        {
+          "kind": "function",
+          "name": "unit_width",
+          "id": "unit_width",
+          "signature": "unit_width(u: str) -> int",
+          "declaration": "branch unit_width(u: str) -> int",
+          "line": 100,
+          "summary": "Columns one unit takes: 0 for an escape sequence, a control character or a combining mark; 2 for a wide character; else 1.",
+          "doc": "Columns one unit takes: 0 for an escape sequence, a control character\nor a combining mark; 2 for a wide character; else 1."
+        },
+        {
+          "kind": "function",
+          "name": "width",
+          "id": "width",
+          "signature": "width(text: str) -> int",
+          "declaration": "branch width(text: str) -> int",
+          "line": 118,
+          "summary": "Columns the text takes in a terminal.",
+          "doc": "Columns the text takes in a terminal."
+        },
+        {
+          "kind": "function",
+          "name": "is_sgr",
+          "id": "is_sgr",
+          "signature": "is_sgr(u: str) -> bool",
+          "declaration": "branch is_sgr(u: str) -> bool",
+          "line": 130,
+          "summary": "Is this unit a colour or style sequence (SGR, ending in m)?",
+          "doc": "Is this unit a colour or style sequence (SGR, ending in m)?"
+        },
+        {
+          "kind": "function",
+          "name": "is_reset",
+          "id": "is_reset",
+          "signature": "is_reset(u: str) -> bool",
+          "declaration": "branch is_reset(u: str) -> bool",
+          "line": 133,
+          "summary": "Is this SGR sequence a full reset?",
+          "doc": "Is this SGR sequence a full reset?"
+        },
+        {
+          "kind": "function",
+          "name": "wrap",
+          "id": "wrap",
+          "signature": "wrap(text: str, limit: int) -> list[str]",
+          "declaration": "branch wrap(text: str, limit: int) -> list[str]",
+          "line": 138,
+          "summary": "The text cut into lines of at most `limit` columns: at spaces where it can, mid-word where a word is longer than the line.",
+          "doc": "The text cut into lines of at most `limit` columns: at spaces where it\ncan, mid-word where a word is longer than the line. Colours carry over:\na line that ends inside a colour is reset, and the next reopens it."
+        }
+      ]
+    }
+  ]
+}

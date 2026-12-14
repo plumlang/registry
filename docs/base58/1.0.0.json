@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "package": {
+    "name": "base58",
+    "version": "1.0.0",
+    "description": "Base58 and Base58Check encoding in the Bitcoin, Flickr and Ripple alphabets",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "base58",
+      "file": "base58.plum",
+      "summary": "base58: bytes as Base58 text and back, in the Bitcoin alphabet (or Flickr's or Ripple's), and Base58Check with its 4-byte checksum.",
+      "doc": "base58: bytes as Base58 text and back, in the Bitcoin alphabet (or\nFlickr's or Ripple's), and Base58Check with its 4-byte checksum.\n\n```plum\nseed base58\ndrop(base58.encode(\"Hello World!\"))     # 2NEpo7TZRRrLZSi2U\ndrop(base58.decode(\"2NEpo7TZRRrLZSi2U\")) # Hello World!\n```\n\nData is a `str` of bytes, as for the standard `base64` and `hex`\nmodules: any bytes, not only UTF-8 (`hex.decode(\"00ff\")` makes two).",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "BITCOIN",
+          "id": "BITCOIN",
+          "signature": "BITCOIN: str = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\"",
+          "declaration": "root BITCOIN: str = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\"",
+          "line": 17,
+          "summary": "The Bitcoin alphabet, the usual one: no 0, O, I or l.",
+          "doc": "The Bitcoin alphabet, the usual one: no 0, O, I or l."
+        },
+        {
+          "kind": "constant",
+          "name": "FLICKR",
+          "id": "FLICKR",
+          "signature": "FLICKR: str = \"123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ\"",
+          "declaration": "root FLICKR: str = \"123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ\"",
+          "line": 20,
+          "summary": "The Flickr alphabet: Bitcoin's with the small letters first.",
+          "doc": "The Flickr alphabet: Bitcoin's with the small letters first."
+        },
+        {
+          "kind": "constant",
+          "name": "RIPPLE",
+          "id": "RIPPLE",
+          "signature": "RIPPLE: str = \"rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz\"",
+          "declaration": "root RIPPLE: str = \"rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz\"",
+          "line": 23,
+          "summary": "The Ripple alphabet.",
+          "doc": "The Ripple alphabet."
+        },
+        {
+          "kind": "function",
+          "name": "encode",
+          "id": "encode",
+          "signature": "encode(data: str, alphabet: str = \"bitcoin\") -> str",
+          "declaration": "branch encode(data: str, alphabet: str = \"bitcoin\") -> str",
+          "line": 90,
+          "summary": "The bytes of `data` as Base58 in `alphabet`: `\"bitcoin\"` (the default), `\"flickr\"`, `\"ripple\"`, or any 58 different characters.",
+          "doc": "The bytes of `data` as Base58 in `alphabet`: `\"bitcoin\"` (the\ndefault), `\"flickr\"`, `\"ripple\"`, or any 58 different characters. Each\nleading zero byte becomes one leading first symbol (`1` in\nBitcoin's alphabet); the empty string encodes as the empty string."
+        },
+        {
+          "kind": "function",
+          "name": "decode",
+          "id": "decode",
+          "signature": "decode(text: str, alphabet: str = \"bitcoin\") -> str",
+          "declaration": "branch decode(text: str, alphabet: str = \"bitcoin\") -> str",
+          "line": 107,
+          "summary": "Base58 text in `alphabet` (as for `encode`) back to bytes.",
+          "doc": "Base58 text in `alphabet` (as for `encode`) back to bytes.\nThrows a `ValueError` naming the position of a character outside the\nalphabet; whitespace is not skipped."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str, alphabet: str = \"bitcoin\") -> bool",
+          "declaration": "branch is_valid(text: str, alphabet: str = \"bitcoin\") -> bool",
+          "line": 133,
+          "summary": "Would `decode` accept `text` in `alphabet`?",
+          "doc": "Would `decode` accept `text` in `alphabet`?"
+        },
+        {
+          "kind": "function",
+          "name": "checksum",
+          "id": "checksum",
+          "signature": "checksum(data: str) -> str",
+          "declaration": "branch checksum(data: str) -> str",
+          "line": 140,
+          "summary": "The 4-byte Base58Check checksum of `data`: the first four bytes of SHA-256 applied twice.",
+          "doc": "The 4-byte Base58Check checksum of `data`: the first four bytes of\nSHA-256 applied twice."
+        },
+        {
+          "kind": "function",
+          "name": "encode_check",
+          "id": "encode_check",
+          "signature": "encode_check(data: str, alphabet: str = \"bitcoin\") -> str",
+          "declaration": "branch encode_check(data: str, alphabet: str = \"bitcoin\") -> str",
+          "line": 147,
+          "summary": "Base58Check: `data` with its `checksum` appended, as Base58.",
+          "doc": "Base58Check: `data` with its `checksum` appended, as Base58. For a\nBitcoin address, `data` is the version byte then the payload."
+        },
+        {
+          "kind": "function",
+          "name": "decode_check",
+          "id": "decode_check",
+          "signature": "decode_check(text: str, alphabet: str = \"bitcoin\") -> str",
+          "declaration": "branch decode_check(text: str, alphabet: str = \"bitcoin\") -> str",
+          "line": 152,
+          "summary": "Base58Check text back to its data, without the checksum.",
+          "doc": "Base58Check text back to its data, without the checksum. Throws a\n`ValueError` if the text isn't Base58, is shorter than a checksum, or\nits checksum doesn't match (a mistyped or corrupted string)."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid_check",
+          "id": "is_valid_check",
+          "signature": "is_valid_check(text: str, alphabet: str = \"bitcoin\") -> bool",
+          "declaration": "branch is_valid_check(text: str, alphabet: str = \"bitcoin\") -> bool",
+          "line": 165,
+          "summary": "Would `decode_check` accept `text` in `alphabet`?",
+          "doc": "Would `decode_check` accept `text` in `alphabet`?"
+        }
+      ]
+    }
+  ]
+}

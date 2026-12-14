@@ -1,0 +1,458 @@
+{
+  "format": 1,
+  "package": {
+    "name": "fsm",
+    "version": "1.0.0",
+    "description": "Finite state machines: states, events, guarded transitions, enter, exit and transition hooks, history with undo, invalid-transition errors, and Graphviz output",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "fsm",
+      "file": "fsm.plum",
+      "summary": "fsm: finite state machines.",
+      "doc": "fsm: finite state machines. Name the states and the events that move\nbetween them, add guards and hooks, then `fire` events; a move the\nmachine doesn't allow is a `TransitionError`, never a silent no-op.\n\n```plum\nseed fsm\nplant door = fsm.Machine(\"closed\")\ndoor.transition(\"open\", \"closed\", \"opened\")\ndoor.transition(\"close\", \"opened\", \"closed\")\ndoor.fire(\"open\")\ndrop(door.current())   # opened\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "TransitionError",
+          "id": "TransitionError",
+          "signature": "TransitionError : Error",
+          "declaration": "tree TransitionError : Error",
+          "line": 16,
+          "summary": "Thrown when an event can't be fired: the current state has no transition for it, or every guard said no.",
+          "doc": "Thrown when an event can't be fired: the current state has no\ntransition for it, or every guard said no.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "state",
+              "id": "TransitionError.state",
+              "signature": "state: str",
+              "declaration": "state: str",
+              "line": 18,
+              "summary": "The state the machine was in.",
+              "doc": "The state the machine was in."
+            },
+            {
+              "kind": "field",
+              "name": "event",
+              "id": "TransitionError.event",
+              "signature": "event: str",
+              "declaration": "event: str",
+              "line": 20,
+              "summary": "The event fired.",
+              "doc": "The event fired."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Step",
+          "id": "Step",
+          "signature": "Step",
+          "declaration": "tree Step",
+          "line": 24,
+          "summary": "One move of a machine: what hooks are given, and what `history` holds.",
+          "doc": "One move of a machine: what hooks are given, and what `history` holds.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "from",
+              "id": "Step.from",
+              "signature": "from: str",
+              "declaration": "from: str",
+              "line": 26,
+              "summary": "The state left.",
+              "doc": "The state left."
+            },
+            {
+              "kind": "field",
+              "name": "to",
+              "id": "Step.to",
+              "signature": "to: str",
+              "declaration": "to: str",
+              "line": 28,
+              "summary": "The state entered.",
+              "doc": "The state entered."
+            },
+            {
+              "kind": "field",
+              "name": "event",
+              "id": "Step.event",
+              "signature": "event: str",
+              "declaration": "event: str",
+              "line": 30,
+              "summary": "The event that caused it.",
+              "doc": "The event that caused it."
+            },
+            {
+              "kind": "field",
+              "name": "payload",
+              "id": "Step.payload",
+              "signature": "payload: Json",
+              "declaration": "payload: Json",
+              "line": 32,
+              "summary": "The payload `fire` was given.",
+              "doc": "The payload `fire` was given."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Step.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 34,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Rule",
+          "id": "Rule",
+          "signature": "Rule",
+          "declaration": "tree Rule",
+          "line": 39,
+          "summary": "A transition rule: `event` moves the machine from `from` (or from any state when `from` is \"*\") to `to`, if `guard` allows.",
+          "doc": "A transition rule: `event` moves the machine from `from` (or from any\nstate when `from` is \"*\") to `to`, if `guard` allows.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "event",
+              "id": "Rule.event",
+              "signature": "event: str",
+              "declaration": "event: str",
+              "line": 41,
+              "summary": "The event.",
+              "doc": "The event."
+            },
+            {
+              "kind": "field",
+              "name": "from",
+              "id": "Rule.from",
+              "signature": "from: str",
+              "declaration": "from: str",
+              "line": 43,
+              "summary": "The state it applies in, or \"*\" for every state.",
+              "doc": "The state it applies in, or \"*\" for every state."
+            },
+            {
+              "kind": "field",
+              "name": "to",
+              "id": "Rule.to",
+              "signature": "to: str",
+              "declaration": "to: str",
+              "line": 45,
+              "summary": "The state it leads to.",
+              "doc": "The state it leads to."
+            },
+            {
+              "kind": "field",
+              "name": "guarded",
+              "id": "Rule.guarded",
+              "signature": "guarded: bool",
+              "declaration": "guarded: bool",
+              "line": 47,
+              "summary": "Does the guard have a say? (`bad` for transitions made without one.)",
+              "doc": "Does the guard have a say? (`bad` for transitions made without one.)"
+            },
+            {
+              "kind": "method",
+              "name": "allows",
+              "id": "Rule.allows",
+              "signature": "allows(payload: Json) -> bool",
+              "declaration": "branch allows(payload: Json) -> bool",
+              "line": 51,
+              "summary": "Does this rule's guard allow `payload`? Always good without a guard.",
+              "doc": "Does this rule's guard allow `payload`? Always good without a guard."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Rule.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 53,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Machine",
+          "id": "Machine",
+          "signature": "Machine",
+          "declaration": "tree Machine",
+          "line": 70,
+          "summary": "A state machine.",
+          "doc": "A state machine. It starts in `initial`; states are known from the\ntransitions that name them (and from `state`).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "initial",
+              "id": "Machine.initial",
+              "signature": "initial: str",
+              "declaration": "initial: str",
+              "line": 72,
+              "summary": "The state it starts in, and goes back to on `reset`.",
+              "doc": "The state it starts in, and goes back to on `reset`."
+            },
+            {
+              "kind": "field",
+              "name": "history_limit",
+              "id": "Machine.history_limit",
+              "signature": "history_limit: int = 1000",
+              "declaration": "history_limit: int = 1000",
+              "line": 74,
+              "summary": "The most steps `history` keeps (the oldest go first); 0 keeps none.",
+              "doc": "The most steps `history` keeps (the oldest go first); 0 keeps none."
+            },
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Machine.init",
+              "signature": "Machine(initial: str)",
+              "declaration": "Machine(initial: str)",
+              "line": 86,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "state",
+              "id": "Machine.state",
+              "signature": "state(name: str, final: bool = bad) -> Machine",
+              "declaration": "branch state(name: str, final: bool = bad) -> Machine",
+              "line": 96,
+              "summary": "Declare a state (so `states` lists it even before a transition names it).",
+              "doc": "Declare a state (so `states` lists it even before a transition names\nit). A `final` state is one `is_final` reports; nothing stops you\nadding transitions out of it. Gives the machine, for chaining."
+            },
+            {
+              "kind": "method",
+              "name": "transition",
+              "id": "Machine.transition",
+              "signature": "transition(event: str, from: str, to: str) -> Machine",
+              "declaration": "branch transition(event: str, from: str, to: str) -> Machine",
+              "line": 108,
+              "summary": "Let `event` move the machine from `from` to `to`.",
+              "doc": "Let `event` move the machine from `from` to `to`. `from` may be \"*\",\nany state. When several transitions fit, the first one added whose\nguard allows wins. Gives the machine, for chaining."
+            },
+            {
+              "kind": "method",
+              "name": "transitions",
+              "id": "Machine.transitions",
+              "signature": "transitions(event: str, from: list[str], to: str) -> Machine",
+              "declaration": "branch transitions(event: str, from: list[str], to: str) -> Machine",
+              "line": 113,
+              "summary": "Like `transition`, from each state of `from`.",
+              "doc": "Like `transition`, from each state of `from`."
+            },
+            {
+              "kind": "method",
+              "name": "transition_if",
+              "id": "Machine.transition_if",
+              "signature": "transition_if(event: str, from: str, to: str, guard: (Json) -> bool) -> Machine",
+              "declaration": "branch transition_if(event: str, from: str, to: str, guard: (Json) -> bool) -> Machine",
+              "line": 123,
+              "summary": "Let `event` move the machine from `from` to `to` only when `guard(payload)` is good.",
+              "doc": "Let `event` move the machine from `from` to `to` only when\n`guard(payload)` is good. Add several for one event to branch:\nthe first whose guard allows wins."
+            },
+            {
+              "kind": "method",
+              "name": "on_enter",
+              "id": "Machine.on_enter",
+              "signature": "on_enter(state: str, hook: (Step) -> none) -> Machine",
+              "declaration": "branch on_enter(state: str, hook: (Step) -> none) -> Machine",
+              "line": 129,
+              "summary": "Run `hook` each time the machine enters `state` (after it has changed state).",
+              "doc": "Run `hook` each time the machine enters `state` (after it has\nchanged state). \"*\" means every state."
+            },
+            {
+              "kind": "method",
+              "name": "on_exit",
+              "id": "Machine.on_exit",
+              "signature": "on_exit(state: str, hook: (Step) -> none) -> Machine",
+              "declaration": "branch on_exit(state: str, hook: (Step) -> none) -> Machine",
+              "line": 137,
+              "summary": "Run `hook` each time the machine is about to leave `state` (before it changes state; if the hook throws, it stays).",
+              "doc": "Run `hook` each time the machine is about to leave `state` (before\nit changes state; if the hook throws, it stays). \"*\" means every\nstate."
+            },
+            {
+              "kind": "method",
+              "name": "on_transition",
+              "id": "Machine.on_transition",
+              "signature": "on_transition(hook: (Step) -> none) -> Machine",
+              "declaration": "branch on_transition(hook: (Step) -> none) -> Machine",
+              "line": 143,
+              "summary": "Run `hook` on every transition, between the exit and enter hooks.",
+              "doc": "Run `hook` on every transition, between the exit and enter hooks."
+            },
+            {
+              "kind": "method",
+              "name": "current",
+              "id": "Machine.current",
+              "signature": "current() -> str",
+              "declaration": "branch current() -> str",
+              "line": 149,
+              "summary": "The current state.",
+              "doc": "The current state."
+            },
+            {
+              "kind": "method",
+              "name": "is_in",
+              "id": "Machine.is_in",
+              "signature": "is_in(state: str) -> bool",
+              "declaration": "branch is_in(state: str) -> bool",
+              "line": 152,
+              "summary": "Is the machine in `state`?",
+              "doc": "Is the machine in `state`?"
+            },
+            {
+              "kind": "method",
+              "name": "is_final",
+              "id": "Machine.is_final",
+              "signature": "is_final() -> bool",
+              "declaration": "branch is_final() -> bool",
+              "line": 155,
+              "summary": "Is the current state declared final?",
+              "doc": "Is the current state declared final?"
+            },
+            {
+              "kind": "method",
+              "name": "can",
+              "id": "Machine.can",
+              "signature": "can(event: str, payload: Json = none) -> bool",
+              "declaration": "branch can(event: str, payload: Json = none) -> bool",
+              "line": 158,
+              "summary": "Could `event` be fired now, with this payload (guards included)?",
+              "doc": "Could `event` be fired now, with this payload (guards included)?"
+            },
+            {
+              "kind": "method",
+              "name": "events",
+              "id": "Machine.events",
+              "signature": "events() -> list[str]",
+              "declaration": "branch events() -> list[str]",
+              "line": 162,
+              "summary": "The events that have a transition from the current state (guards not asked), in the order they were added.",
+              "doc": "The events that have a transition from the current state (guards\nnot asked), in the order they were added."
+            },
+            {
+              "kind": "method",
+              "name": "states",
+              "id": "Machine.states",
+              "signature": "states() -> list[str]",
+              "declaration": "branch states() -> list[str]",
+              "line": 173,
+              "summary": "Every state the machine knows, in the order it met them.",
+              "doc": "Every state the machine knows, in the order it met them."
+            },
+            {
+              "kind": "method",
+              "name": "rules",
+              "id": "Machine.rules",
+              "signature": "rules() -> list[Rule]",
+              "declaration": "branch rules() -> list[Rule]",
+              "line": 176,
+              "summary": "Every transition rule, in the order they were added.",
+              "doc": "Every transition rule, in the order they were added."
+            },
+            {
+              "kind": "method",
+              "name": "fire",
+              "id": "Machine.fire",
+              "signature": "fire(event: str, payload: Json = none) -> str",
+              "declaration": "branch fire(event: str, payload: Json = none) -> str",
+              "line": 183,
+              "summary": "Fire `event`: move to the state its transition leads to, running the exit hooks, the transition hooks and the enter hooks, and give the new state.",
+              "doc": "Fire `event`: move to the state its transition leads to, running\nthe exit hooks, the transition hooks and the enter hooks, and give\nthe new state. Throws a `TransitionError` if the current state has\nno transition for `event` or no guard allows `payload`. A `fire`\nfrom inside a hook is queued and runs when the current one is done."
+            },
+            {
+              "kind": "method",
+              "name": "try_fire",
+              "id": "Machine.try_fire",
+              "signature": "try_fire(event: str, payload: Json = none) -> bool",
+              "declaration": "branch try_fire(event: str, payload: Json = none) -> bool",
+              "line": 203,
+              "summary": "Fire `event` if it can be fired now; gives whether it was.",
+              "doc": "Fire `event` if it can be fired now; gives whether it was."
+            },
+            {
+              "kind": "method",
+              "name": "history",
+              "id": "Machine.history",
+              "signature": "history() -> list[Step]",
+              "declaration": "branch history() -> list[Step]",
+              "line": 212,
+              "summary": "The steps taken so far, oldest first (at most `history_limit`).",
+              "doc": "The steps taken so far, oldest first (at most `history_limit`)."
+            },
+            {
+              "kind": "method",
+              "name": "path",
+              "id": "Machine.path",
+              "signature": "path() -> list[str]",
+              "declaration": "branch path() -> list[str]",
+              "line": 215,
+              "summary": "The states visited, the initial one (or the oldest kept) first.",
+              "doc": "The states visited, the initial one (or the oldest kept) first."
+            },
+            {
+              "kind": "method",
+              "name": "undo",
+              "id": "Machine.undo",
+              "signature": "undo() -> str",
+              "declaration": "branch undo() -> str",
+              "line": 229,
+              "summary": "Go back to the state before the last step, without running hooks or guards, and forget that step.",
+              "doc": "Go back to the state before the last step, without running hooks\nor guards, and forget that step. Gives the state now current;\nthrows a `ValueError` when there is no step to undo."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "id": "Machine.reset",
+              "signature": "reset()",
+              "declaration": "branch reset()",
+              "line": 240,
+              "summary": "Go back to the initial state and forget the history, without running hooks.",
+              "doc": "Go back to the initial state and forget the history, without\nrunning hooks."
+            },
+            {
+              "kind": "method",
+              "name": "restore",
+              "id": "Machine.restore",
+              "signature": "restore(state: str)",
+              "declaration": "branch restore(state: str)",
+              "line": 249,
+              "summary": "Put the machine in `state` directly, without hooks, guards or history: for restoring a saved machine.",
+              "doc": "Put the machine in `state` directly, without hooks, guards or\nhistory: for restoring a saved machine. Throws a `ValueError` for\na state it doesn't know."
+            },
+            {
+              "kind": "method",
+              "name": "to_dot",
+              "id": "Machine.to_dot",
+              "signature": "to_dot(name: str = \"fsm\") -> str",
+              "declaration": "branch to_dot(name: str = \"fsm\") -> str",
+              "line": 258,
+              "summary": "The machine in Graphviz DOT, for drawing: the current state is bold, final states have a double circle, guarded edges end in \" [if]\".",
+              "doc": "The machine in Graphviz DOT, for drawing: the current state is bold,\nfinal states have a double circle, guarded edges end in \" [if]\"."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Machine.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 275,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

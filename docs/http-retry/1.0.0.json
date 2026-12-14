@@ -1,0 +1,514 @@
+{
+  "format": 1,
+  "package": {
+    "name": "http-retry",
+    "version": "1.0.0",
+    "description": "An HTTP client on net.http that retries: exponential backoff with jitter, Retry-After, idempotent methods only, timeouts, a base URL and default headers, and JSON in and out",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "http_retry",
+      "file": "http_retry.plum",
+      "summary": "http-retry: an HTTP client that tries again.",
+      "doc": "http-retry: an HTTP client that tries again.\n\nA `Client` wraps `net.http`'s client: requests that fail on the way\n(the server can't be reached, the connection breaks, a time limit runs\nout) or answer with a status worth retrying (429, 503, ...) are sent\nagain after a growing, jittered delay, honouring `Retry-After`. Only\nidempotent requests are retried unless you say otherwise. JSON helpers\nsend and read JSON and turn error statuses into a `StatusError`.\n\n    seed http_retry\n    plant api = http_retry.Client(base_url: \"https://api.example.com\", retries: 4)\n    plant user = api.get_json(\"/users/7\")",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "StatusError",
+          "id": "StatusError",
+          "signature": "StatusError : Error",
+          "declaration": "tree StatusError : Error",
+          "line": 21,
+          "summary": "A JSON helper got a response whose status isn't 2xx.",
+          "doc": "A JSON helper got a response whose status isn't 2xx.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "status",
+              "id": "StatusError.status",
+              "signature": "status: int",
+              "declaration": "status: int",
+              "line": 23,
+              "summary": "The response's status.",
+              "doc": "The response's status."
+            },
+            {
+              "kind": "field",
+              "name": "body",
+              "id": "StatusError.body",
+              "signature": "body: str",
+              "declaration": "body: str",
+              "line": 25,
+              "summary": "The response's body.",
+              "doc": "The response's body."
+            },
+            {
+              "kind": "field",
+              "name": "url",
+              "id": "StatusError.url",
+              "signature": "url: str",
+              "declaration": "url: str",
+              "line": 27,
+              "summary": "The URL that was asked for.",
+              "doc": "The URL that was asked for."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Attempt",
+          "id": "Attempt",
+          "signature": "Attempt",
+          "declaration": "tree Attempt",
+          "line": 31,
+          "summary": "One failed try, as `on_retry` sees it before the next.",
+          "doc": "One failed try, as `on_retry` sees it before the next.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "number",
+              "id": "Attempt.number",
+              "signature": "number: int",
+              "declaration": "number: int",
+              "line": 33,
+              "summary": "Which try failed: 1 for the first.",
+              "doc": "Which try failed: 1 for the first."
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "id": "Attempt.status",
+              "signature": "status: int",
+              "declaration": "status: int",
+              "line": 35,
+              "summary": "Its status, or 0 if it failed without a response.",
+              "doc": "Its status, or 0 if it failed without a response."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "id": "Attempt.error",
+              "signature": "error: str",
+              "declaration": "error: str",
+              "line": 37,
+              "summary": "Its error's message, or \"\" if it got a response.",
+              "doc": "Its error's message, or \"\" if it got a response."
+            },
+            {
+              "kind": "field",
+              "name": "delay",
+              "id": "Attempt.delay",
+              "signature": "delay: float",
+              "declaration": "delay: float",
+              "line": 39,
+              "summary": "How long the client waits before the next try, in seconds.",
+              "doc": "How long the client waits before the next try, in seconds."
+            },
+            {
+              "kind": "field",
+              "name": "method",
+              "id": "Attempt.method",
+              "signature": "method: str",
+              "declaration": "method: str",
+              "line": 41,
+              "summary": "The method and URL.",
+              "doc": "The method and URL."
+            },
+            {
+              "kind": "field",
+              "name": "url",
+              "id": "Attempt.url",
+              "signature": "url: str",
+              "declaration": "url: str",
+              "line": 43,
+              "summary": "The URL.",
+              "doc": "The URL."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Attempt.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 46,
+              "summary": "Prints as `GET http://x/: try 1 failed (503), next in 0.25 s`.",
+              "doc": "Prints as `GET http://x/: try 1 failed (503), next in 0.25 s`."
+            }
+          ]
+        },
+        {
+          "kind": "constant",
+          "name": "IDEMPOTENT",
+          "id": "IDEMPOTENT",
+          "signature": "IDEMPOTENT",
+          "declaration": "root IDEMPOTENT",
+          "line": 59,
+          "summary": "Methods that are safe to send twice (RFC 9110 9.2.2).",
+          "doc": "Methods that are safe to send twice (RFC 9110 9.2.2)."
+        },
+        {
+          "kind": "function",
+          "name": "is_idempotent",
+          "id": "is_idempotent",
+          "signature": "is_idempotent(method: str, headers: map[str, str] = {:}) -> bool",
+          "declaration": "branch is_idempotent(method: str, headers: map[str, str] = {:}) -> bool",
+          "line": 63,
+          "summary": "May a request be retried? Idempotent methods may; others only with an `Idempotency-Key` header, which asks the server to apply them once.",
+          "doc": "May a request be retried? Idempotent methods may; others only with an\n`Idempotency-Key` header, which asks the server to apply them once."
+        },
+        {
+          "kind": "function",
+          "name": "backoff",
+          "id": "backoff",
+          "signature": "backoff(attempt: int, base: float, max: float, jitter: bool = good) -> float",
+          "declaration": "branch backoff(attempt: int, base: float, max: float, jitter: bool = good) -> float",
+          "line": 79,
+          "summary": "The delay before try `attempt + 1` (attempt counts from 1): `base` doubled for each try before, at most `max`.",
+          "doc": "The delay before try `attempt + 1` (attempt counts from 1): `base`\ndoubled for each try before, at most `max`. With `jitter`, a random\npart of it from half to all (\"equal jitter\"), so many clients don't\nretry in step."
+        },
+        {
+          "kind": "function",
+          "name": "parse_retry_after",
+          "id": "parse_retry_after",
+          "signature": "parse_retry_after(value: str, now: float = time.now()) -> float?",
+          "declaration": "branch parse_retry_after(value: str, now: float = time.now()) -> float?",
+          "line": 95,
+          "summary": "A `Retry-After` header's wait in seconds: whole seconds (`120`) or an HTTP date, counted from `now`.",
+          "doc": "A `Retry-After` header's wait in seconds: whole seconds (`120`) or an\nHTTP date, counted from `now`. none if it is neither; never below 0."
+        },
+        {
+          "kind": "tree",
+          "name": "Client",
+          "id": "Client",
+          "signature": "Client",
+          "declaration": "tree Client",
+          "line": 111,
+          "summary": "A client that retries.",
+          "doc": "A client that retries.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "base_url",
+              "id": "Client.base_url",
+              "signature": "base_url: str = \"\"",
+              "declaration": "base_url: str = \"\"",
+              "line": 113,
+              "summary": "Put before every path that isn't a whole URL: `\"https://api.example.com/v1\"`.",
+              "doc": "Put before every path that isn't a whole URL: `\"https://api.example.com/v1\"`."
+            },
+            {
+              "kind": "field",
+              "name": "headers",
+              "id": "Client.headers",
+              "signature": "headers: map[str, str] = {:}",
+              "declaration": "headers: map[str, str] = {:}",
+              "line": 115,
+              "summary": "Headers sent with every request (a request's own win).",
+              "doc": "Headers sent with every request (a request's own win)."
+            },
+            {
+              "kind": "field",
+              "name": "retries",
+              "id": "Client.retries",
+              "signature": "retries: int = 3",
+              "declaration": "retries: int = 3",
+              "line": 117,
+              "summary": "How many times to try again after the first try.",
+              "doc": "How many times to try again after the first try."
+            },
+            {
+              "kind": "field",
+              "name": "base_delay",
+              "id": "Client.base_delay",
+              "signature": "base_delay: float = 0.25",
+              "declaration": "base_delay: float = 0.25",
+              "line": 119,
+              "summary": "The first delay, in seconds; it doubles each try.",
+              "doc": "The first delay, in seconds; it doubles each try."
+            },
+            {
+              "kind": "field",
+              "name": "max_delay",
+              "id": "Client.max_delay",
+              "signature": "max_delay: float = 8.0",
+              "declaration": "max_delay: float = 8.0",
+              "line": 121,
+              "summary": "The longest delay between tries, in seconds.",
+              "doc": "The longest delay between tries, in seconds."
+            },
+            {
+              "kind": "field",
+              "name": "max_retry_after",
+              "id": "Client.max_retry_after",
+              "signature": "max_retry_after: float = 60.0",
+              "declaration": "max_retry_after: float = 60.0",
+              "line": 123,
+              "summary": "Wait as long as `Retry-After` says, up to this; longer means give up.",
+              "doc": "Wait as long as `Retry-After` says, up to this; longer means give up."
+            },
+            {
+              "kind": "field",
+              "name": "timeout",
+              "id": "Client.timeout",
+              "signature": "timeout: float = 10.0",
+              "declaration": "timeout: float = 10.0",
+              "line": 125,
+              "summary": "Seconds each try may take (connecting, sending, waiting, reading).",
+              "doc": "Seconds each try may take (connecting, sending, waiting, reading)."
+            },
+            {
+              "kind": "field",
+              "name": "jitter",
+              "id": "Client.jitter",
+              "signature": "jitter: bool = good",
+              "declaration": "jitter: bool = good",
+              "line": 127,
+              "summary": "Randomise delays (see `backoff`).",
+              "doc": "Randomise delays (see `backoff`)."
+            },
+            {
+              "kind": "field",
+              "name": "retry_statuses",
+              "id": "Client.retry_statuses",
+              "signature": "retry_statuses: list[int] = [408, 425, 429, 500, 502, 503, 504]",
+              "declaration": "retry_statuses: list[int] = [408, 425, 429, 500, 502, 503, 504]",
+              "line": 129,
+              "summary": "Statuses that are tried again.",
+              "doc": "Statuses that are tried again."
+            },
+            {
+              "kind": "field",
+              "name": "retry_all_methods",
+              "id": "Client.retry_all_methods",
+              "signature": "retry_all_methods: bool = bad",
+              "declaration": "retry_all_methods: bool = bad",
+              "line": 131,
+              "summary": "Retry `POST` and `PATCH` too, without an `Idempotency-Key`.",
+              "doc": "Retry `POST` and `PATCH` too, without an `Idempotency-Key`."
+            },
+            {
+              "kind": "field",
+              "name": "verify",
+              "id": "Client.verify",
+              "signature": "verify: bool = good",
+              "declaration": "verify: bool = good",
+              "line": 133,
+              "summary": "Check HTTPS certificates (see `net.http`).",
+              "doc": "Check HTTPS certificates (see `net.http`)."
+            },
+            {
+              "kind": "field",
+              "name": "ca_file",
+              "id": "Client.ca_file",
+              "signature": "ca_file: str = \"\"",
+              "declaration": "ca_file: str = \"\"",
+              "line": 135,
+              "summary": "Trust the CAs in this PEM file instead of the system's.",
+              "doc": "Trust the CAs in this PEM file instead of the system's."
+            },
+            {
+              "kind": "field",
+              "name": "sleep",
+              "id": "Client.sleep",
+              "signature": "sleep: (float) -> none = _sleep",
+              "declaration": "sleep: (float) -> none = _sleep",
+              "line": 137,
+              "summary": "How to wait; `time.sleep` unless a test gives its own.",
+              "doc": "How to wait; `time.sleep` unless a test gives its own."
+            },
+            {
+              "kind": "field",
+              "name": "on_retry",
+              "id": "Client.on_retry",
+              "signature": "on_retry: (Attempt) -> none = _no_report",
+              "declaration": "on_retry: (Attempt) -> none = _no_report",
+              "line": 139,
+              "summary": "Called before each retry, to log it.",
+              "doc": "Called before each retry, to log it."
+            },
+            {
+              "kind": "method",
+              "name": "url_for",
+              "id": "Client.url_for",
+              "signature": "url_for(path: str) -> str",
+              "declaration": "branch url_for(path: str) -> str",
+              "line": 143,
+              "summary": "The whole URL for a path: `base_url` + `path`, unless `path` is already a whole `http://` or `https://` URL.",
+              "doc": "The whole URL for a path: `base_url` + `path`, unless `path` is\nalready a whole `http://` or `https://` URL."
+            },
+            {
+              "kind": "method",
+              "name": "request",
+              "id": "Client.request",
+              "signature": "request(method: str, path: str, body: str = \"\", headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch request(method: str, path: str, body: str = \"\", headers: map[str, str] = {:}) -> http.Response",
+              "line": 158,
+              "summary": "Send a request, trying again as the settings say.",
+              "doc": "Send a request, trying again as the settings say. The response is\nreturned whatever its status, once it isn't one to retry or the\ntries run out. A `NetError` from the last try is thrown; a\n`ValueError` (a bad URL) is thrown at once."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Client.get",
+              "signature": "get(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch get(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "line": 205,
+              "summary": "A `GET` request.",
+              "doc": "A `GET` request."
+            },
+            {
+              "kind": "method",
+              "name": "head",
+              "id": "Client.head",
+              "signature": "head(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch head(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "line": 207,
+              "summary": "A `HEAD` request.",
+              "doc": "A `HEAD` request."
+            },
+            {
+              "kind": "method",
+              "name": "delete",
+              "id": "Client.delete",
+              "signature": "delete(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch delete(path: str, headers: map[str, str] = {:}) -> http.Response",
+              "line": 209,
+              "summary": "A `DELETE` request.",
+              "doc": "A `DELETE` request."
+            },
+            {
+              "kind": "method",
+              "name": "post",
+              "id": "Client.post",
+              "signature": "post(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch post(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "line": 213,
+              "summary": "A `POST` request with a body (retried only with an `Idempotency-Key` header or `retry_all_methods`).",
+              "doc": "A `POST` request with a body (retried only with an `Idempotency-Key`\nheader or `retry_all_methods`)."
+            },
+            {
+              "kind": "method",
+              "name": "put",
+              "id": "Client.put",
+              "signature": "put(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch put(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "line": 217,
+              "summary": "A `PUT` request with a body.",
+              "doc": "A `PUT` request with a body."
+            },
+            {
+              "kind": "method",
+              "name": "patch",
+              "id": "Client.patch",
+              "signature": "patch(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "declaration": "branch patch(path: str, body: str, content_type: str = \"text/plain; charset=utf-8\", headers: map[str, str] = {:}) -> http.Response",
+              "line": 221,
+              "summary": "A `PATCH` request with a body (retried like `post`).",
+              "doc": "A `PATCH` request with a body (retried like `post`)."
+            },
+            {
+              "kind": "method",
+              "name": "json_request",
+              "id": "Client.json_request",
+              "signature": "json_request(method: str, path: str, value: Json = none, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch json_request(method: str, path: str, value: Json = none, headers: map[str, str] = {:}) -> Json",
+              "line": 229,
+              "summary": "Send JSON (unless `method` is GET, HEAD or DELETE and `value` is null) and read JSON back.",
+              "doc": "Send JSON (unless `method` is GET, HEAD or DELETE and `value` is\nnull) and read JSON back. A status that isn't 2xx is a\n`StatusError`; a body that isn't JSON a `ParseError`; an empty body\n(`204`) is null."
+            },
+            {
+              "kind": "method",
+              "name": "get_json",
+              "id": "Client.get_json",
+              "signature": "get_json(path: str, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch get_json(path: str, headers: map[str, str] = {:}) -> Json",
+              "line": 249,
+              "summary": "`GET` and read JSON.",
+              "doc": "`GET` and read JSON."
+            },
+            {
+              "kind": "method",
+              "name": "post_json",
+              "id": "Client.post_json",
+              "signature": "post_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch post_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "line": 251,
+              "summary": "`POST` JSON and read JSON.",
+              "doc": "`POST` JSON and read JSON."
+            },
+            {
+              "kind": "method",
+              "name": "put_json",
+              "id": "Client.put_json",
+              "signature": "put_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch put_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "line": 253,
+              "summary": "`PUT` JSON and read JSON.",
+              "doc": "`PUT` JSON and read JSON."
+            },
+            {
+              "kind": "method",
+              "name": "patch_json",
+              "id": "Client.patch_json",
+              "signature": "patch_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch patch_json(path: str, value: Json, headers: map[str, str] = {:}) -> Json",
+              "line": 255,
+              "summary": "`PATCH` JSON and read JSON.",
+              "doc": "`PATCH` JSON and read JSON."
+            },
+            {
+              "kind": "method",
+              "name": "delete_json",
+              "id": "Client.delete_json",
+              "signature": "delete_json(path: str, headers: map[str, str] = {:}) -> Json",
+              "declaration": "branch delete_json(path: str, headers: map[str, str] = {:}) -> Json",
+              "line": 257,
+              "summary": "`DELETE` and read JSON (null for an empty answer).",
+              "doc": "`DELETE` and read JSON (null for an empty answer)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "http_retry.dates",
+      "file": "dates.plum",
+      "summary": "HTTP dates (RFC 9110 IMF-fixdate): format a time, and read one back.",
+      "doc": "HTTP dates (RFC 9110 IMF-fixdate): format a time, and read one back.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "format",
+          "id": "format",
+          "signature": "format(t: float) -> str",
+          "declaration": "branch format(t: float) -> str",
+          "line": 8,
+          "summary": "A time (seconds since 1970-01-01 UTC) as an HTTP date: `Wed, 21 Oct 2015 07:28:00 GMT`.",
+          "doc": "A time (seconds since 1970-01-01 UTC) as an HTTP date: `Wed, 21 Oct 2015 07:28:00 GMT`."
+        },
+        {
+          "kind": "function",
+          "name": "days_from_civil",
+          "id": "days_from_civil",
+          "signature": "days_from_civil(year: int, month: int, day: int) -> int",
+          "declaration": "branch days_from_civil(year: int, month: int, day: int) -> int",
+          "line": 11,
+          "summary": "Days from 1970-01-01 to a date of the proleptic Gregorian calendar.",
+          "doc": "Days from 1970-01-01 to a date of the proleptic Gregorian calendar."
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str) -> float?",
+          "declaration": "branch parse(text: str) -> float?",
+          "line": 26,
+          "summary": "An HTTP date back to seconds since 1970-01-01 UTC, or none if it isn't one.",
+          "doc": "An HTTP date back to seconds since 1970-01-01 UTC, or none if it isn't one.\n\nReads the usual form (`Wed, 21 Oct 2015 07:28:00 GMT`), the old cookie\nform with dashes (`Wed, 21-Oct-2015 07:28:00 GMT`) and two-digit years\n(70 to 99 are 1970 to 1999, 0 to 69 are 2000 to 2069)."
+        }
+      ]
+    }
+  ]
+}

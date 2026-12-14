@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "package": {
+    "name": "jsonschema",
+    "version": "1.0.0",
+    "description": "Validate Json values against JSON Schema (drafts 4 to 2020-12: types, properties, items, enum, bounds, combinators, local $ref), with JSON-pointer error paths",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "jsonschema",
+      "file": "jsonschema.plum",
+      "summary": "jsonschema: validate `Json` values against a JSON Schema.",
+      "doc": "jsonschema: validate `Json` values against a JSON Schema.\n\n```plum\nseed json\nseed jsonschema\nplant schema = json.parse(fs.read(\"person.schema.json\"))\nfor e in jsonschema.validate(json.parse(fs.read(\"ada.json\")), schema) {\n    drop(e)    # /age: -1 is less than the minimum 0\n}\n```\n\nIt reads the keywords of drafts 4 to 2020-12 that check a value's\nshape (see the README for the list); `pattern`, `format` and the\nother keywords it doesn't know are skipped, or refused with `strict`.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "SchemaError",
+          "id": "SchemaError",
+          "signature": "SchemaError",
+          "declaration": "tree SchemaError",
+          "line": 20,
+          "summary": "One way an instance fails a schema.",
+          "doc": "One way an instance fails a schema.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "path",
+              "id": "SchemaError.path",
+              "signature": "path: str",
+              "declaration": "path: str",
+              "line": 22,
+              "summary": "Where in the instance: a JSON pointer, \"\" for the whole value.",
+              "doc": "Where in the instance: a JSON pointer, \"\" for the whole value."
+            },
+            {
+              "kind": "field",
+              "name": "keyword",
+              "id": "SchemaError.keyword",
+              "signature": "keyword: str",
+              "declaration": "keyword: str",
+              "line": 24,
+              "summary": "The schema keyword that failed, like \"type\" or \"required\".",
+              "doc": "The schema keyword that failed, like \"type\" or \"required\"."
+            },
+            {
+              "kind": "field",
+              "name": "message",
+              "id": "SchemaError.message",
+              "signature": "message: str",
+              "declaration": "message: str",
+              "line": 26,
+              "summary": "What is wrong, in a sentence.",
+              "doc": "What is wrong, in a sentence."
+            },
+            {
+              "kind": "field",
+              "name": "schema_path",
+              "id": "SchemaError.schema_path",
+              "signature": "schema_path: str",
+              "declaration": "schema_path: str",
+              "line": 29,
+              "summary": "Where in the schema: a JSON pointer fragment like \"#/properties/age/minimum\".",
+              "doc": "Where in the schema: a JSON pointer fragment like\n\"#/properties/age/minimum\"."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "SchemaError.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 32,
+              "summary": "The path (or \"(root)\") and the message: \"/age: -1 is less than the minimum 0\".",
+              "doc": "The path (or \"(root)\") and the message: \"/age: -1 is less than the minimum 0\"."
+            }
+          ]
+        },
+        {
+          "kind": "constant",
+          "name": "KEYWORDS",
+          "id": "KEYWORDS",
+          "signature": "KEYWORDS",
+          "declaration": "root KEYWORDS",
+          "line": 39,
+          "summary": "The keywords this package checks.",
+          "doc": "The keywords this package checks."
+        },
+        {
+          "kind": "constant",
+          "name": "UNSUPPORTED",
+          "id": "UNSUPPORTED",
+          "signature": "UNSUPPORTED",
+          "declaration": "root UNSUPPORTED",
+          "line": 43,
+          "summary": "The keywords this package knows but doesn't check: `validate` skips them, and throws a `ValueError` for them when `strict` is good.",
+          "doc": "The keywords this package knows but doesn't check: `validate` skips\nthem, and throws a `ValueError` for them when `strict` is good."
+        },
+        {
+          "kind": "function",
+          "name": "escape_pointer",
+          "id": "escape_pointer",
+          "signature": "escape_pointer(token: str) -> str",
+          "declaration": "branch escape_pointer(token: str) -> str",
+          "line": 51,
+          "summary": "A JSON pointer token, escaped (`~` as `~0`, `/` as `~1`).",
+          "doc": "A JSON pointer token, escaped (`~` as `~0`, `/` as `~1`)."
+        },
+        {
+          "kind": "function",
+          "name": "type_name",
+          "id": "type_name",
+          "signature": "type_name(value: Json) -> str",
+          "declaration": "branch type_name(value: Json) -> str",
+          "line": 58,
+          "summary": "The JSON type name of a value as JSON Schema names it: \"null\", \"boolean\", \"integer\" (a number without a fraction, so 1.0 too), \"number\", \"string\", \"array\" or \"object\".",
+          "doc": "The JSON type name of a value as JSON Schema names it: \"null\",\n\"boolean\", \"integer\" (a number without a fraction, so 1.0 too),\n\"number\", \"string\", \"array\" or \"object\"."
+        },
+        {
+          "kind": "function",
+          "name": "validate",
+          "id": "validate",
+          "signature": "validate(instance: Json, schema: Json, strict: bool = bad) -> list[SchemaError]",
+          "declaration": "branch validate(instance: Json, schema: Json, strict: bool = bad) -> list[SchemaError]",
+          "line": 566,
+          "summary": "Every way `instance` fails `schema`, in the order they are found (an empty list when it is valid).",
+          "doc": "Every way `instance` fails `schema`, in the order they are found (an\nempty list when it is valid). The schema is a `Json` object or bool.\nWith `strict`, a keyword this package doesn't check (like `pattern`\nor `format`) or doesn't know throws a `ValueError` instead of being\nskipped. Throws a `ValueError` for a malformed schema, a `$ref` that\nisn't local (`#...`) or points to nothing, or references that loop\nwithout end."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(instance: Json, schema: Json, strict: bool = bad) -> bool",
+          "declaration": "branch is_valid(instance: Json, schema: Json, strict: bool = bad) -> bool",
+          "line": 573,
+          "summary": "Does `instance` match `schema` (see `validate`)?",
+          "doc": "Does `instance` match `schema` (see `validate`)?"
+        },
+        {
+          "kind": "function",
+          "name": "check",
+          "id": "check",
+          "signature": "check(instance: Json, schema: Json, strict: bool = bad)",
+          "declaration": "branch check(instance: Json, schema: Json, strict: bool = bad)",
+          "line": 577,
+          "summary": "Throws a `ValueError` listing every error when `instance` doesn't match `schema` (see `validate`); returns quietly when it does.",
+          "doc": "Throws a `ValueError` listing every error when `instance` doesn't match\n`schema` (see `validate`); returns quietly when it does."
+        },
+        {
+          "kind": "function",
+          "name": "unsupported_keywords",
+          "id": "unsupported_keywords",
+          "signature": "unsupported_keywords(schema: Json) -> list[str]",
+          "declaration": "branch unsupported_keywords(schema: Json) -> list[str]",
+          "line": 587,
+          "summary": "The keywords in `schema` (anywhere in it) that this package doesn't check, each once, in the order found: what `validate` skips.",
+          "doc": "The keywords in `schema` (anywhere in it) that this package doesn't\ncheck, each once, in the order found: what `validate` skips."
+        }
+      ]
+    }
+  ]
+}

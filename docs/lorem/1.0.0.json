@@ -1,0 +1,232 @@
+{
+  "format": 1,
+  "package": {
+    "name": "lorem",
+    "version": "1.0.0",
+    "description": "Lorem ipsum placeholder text: words, sentences, paragraphs, titles and text of a given length, the same for the same variant on every run and machine",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "lorem",
+      "file": "lorem.plum",
+      "summary": "lorem: placeholder text that is the same every time.",
+      "doc": "lorem: placeholder text that is the same every time.\n\nLorem ipsum words, sentences and paragraphs from a small random number\ngenerator of its own, so the same `variant` always gives the same\ntext, on every machine and every run: good for tests, fixtures and\nscreenshots.\n\n```plum\nseed lorem\ndrop(lorem.sentence())                 # the same sentence every time\ndrop(lorem.words(3, variant: 7))       # three words, variant 7\nplant g = lorem.Generator(42)          # a stream of text\ndrop(g.paragraph())\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "CLASSIC",
+          "id": "CLASSIC",
+          "signature": "CLASSIC: str",
+          "declaration": "root CLASSIC: str",
+          "line": 17,
+          "summary": "The classic opening, from Cicero by way of a 1500s typesetter.",
+          "doc": "The classic opening, from Cicero by way of a 1500s typesetter."
+        },
+        {
+          "kind": "constant",
+          "name": "WORDS",
+          "id": "WORDS",
+          "signature": "WORDS",
+          "declaration": "root WORDS",
+          "line": 20,
+          "summary": "The words the text is made of.",
+          "doc": "The words the text is made of."
+        },
+        {
+          "kind": "tree",
+          "name": "Generator",
+          "id": "Generator",
+          "signature": "Generator",
+          "declaration": "tree Generator",
+          "line": 209,
+          "summary": "A source of placeholder text.",
+          "doc": "A source of placeholder text. Two generators made with the same\n`variant` give the same text, call for call.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "id": "Generator.variant",
+              "signature": "variant: int",
+              "declaration": "variant: int",
+              "line": 211,
+              "summary": "The variant it was made with.",
+              "doc": "The variant it was made with."
+            },
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Generator.init",
+              "signature": "Generator(variant: int = 0)",
+              "declaration": "Generator(variant: int = 0)",
+              "line": 215,
+              "summary": "A generator for `variant` (any int; 0 is fine).",
+              "doc": "A generator for `variant` (any int; 0 is fine)."
+            },
+            {
+              "kind": "method",
+              "name": "number",
+              "id": "Generator.number",
+              "signature": "number(low: int, high: int) -> int",
+              "declaration": "branch number(low: int, high: int) -> int",
+              "line": 235,
+              "summary": "A whole number from `low` to `high`, both included.",
+              "doc": "A whole number from `low` to `high`, both included. Throws a\n`ValueError` when `high` is below `low`."
+            },
+            {
+              "kind": "method",
+              "name": "word",
+              "id": "Generator.word",
+              "signature": "word() -> str",
+              "declaration": "branch word() -> str",
+              "line": 243,
+              "summary": "One word, in small letters.",
+              "doc": "One word, in small letters."
+            },
+            {
+              "kind": "method",
+              "name": "words",
+              "id": "Generator.words",
+              "signature": "words(count: int) -> str",
+              "declaration": "branch words(count: int) -> str",
+              "line": 247,
+              "summary": "`count` words separated by spaces, in small letters, no word twice in a row.",
+              "doc": "`count` words separated by spaces, in small letters, no word twice\nin a row. `count` must not be negative."
+            },
+            {
+              "kind": "method",
+              "name": "sentence",
+              "id": "Generator.sentence",
+              "signature": "sentence(min_words: int = 6, max_words: int = 14) -> str",
+              "declaration": "branch sentence(min_words: int = 6, max_words: int = 14) -> str",
+              "line": 261,
+              "summary": "A sentence of `min_words` to `max_words` words, starting with a capital and ending with a full stop, with a comma now and then.",
+              "doc": "A sentence of `min_words` to `max_words` words, starting with a\ncapital and ending with a full stop, with a comma now and then."
+            },
+            {
+              "kind": "method",
+              "name": "sentences",
+              "id": "Generator.sentences",
+              "signature": "sentences(count: int) -> str",
+              "declaration": "branch sentences(count: int) -> str",
+              "line": 275,
+              "summary": "`count` sentences, separated by spaces.",
+              "doc": "`count` sentences, separated by spaces."
+            },
+            {
+              "kind": "method",
+              "name": "paragraph",
+              "id": "Generator.paragraph",
+              "signature": "paragraph(min_sentences: int = 3, max_sentences: int = 6) -> str",
+              "declaration": "branch paragraph(min_sentences: int = 3, max_sentences: int = 6) -> str",
+              "line": 285,
+              "summary": "A paragraph of `min_sentences` to `max_sentences` sentences.",
+              "doc": "A paragraph of `min_sentences` to `max_sentences` sentences."
+            },
+            {
+              "kind": "method",
+              "name": "paragraphs",
+              "id": "Generator.paragraphs",
+              "signature": "paragraphs(count: int, classic: bool = bad) -> list[str]",
+              "declaration": "branch paragraphs(count: int, classic: bool = bad) -> list[str]",
+              "line": 294,
+              "summary": "`count` paragraphs.",
+              "doc": "`count` paragraphs. With `classic` good, the first one starts with\n\"Lorem ipsum dolor sit amet...\"."
+            },
+            {
+              "kind": "method",
+              "name": "title",
+              "id": "Generator.title",
+              "signature": "title(count: int = 4) -> str",
+              "declaration": "branch title(count: int = 4) -> str",
+              "line": 308,
+              "summary": "A title of `count` words, each starting with a capital.",
+              "doc": "A title of `count` words, each starting with a capital."
+            },
+            {
+              "kind": "method",
+              "name": "text",
+              "id": "Generator.text",
+              "signature": "text(length: int) -> str",
+              "declaration": "branch text(length: int) -> str",
+              "line": 315,
+              "summary": "Text of at most `length` characters: whole sentences, and the last one cut at a word and ended with a full stop.",
+              "doc": "Text of at most `length` characters: whole sentences, and the last\none cut at a word and ended with a full stop. `length` must not be\nnegative; a length below 2 gives \"\"."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "words",
+          "id": "words",
+          "signature": "words(count: int, variant: int = 0) -> str",
+          "declaration": "branch words(count: int, variant: int = 0) -> str",
+          "line": 360,
+          "summary": "`count` words for `variant` (see `Generator.words`).",
+          "doc": "`count` words for `variant` (see `Generator.words`)."
+        },
+        {
+          "kind": "function",
+          "name": "sentence",
+          "id": "sentence",
+          "signature": "sentence(variant: int = 0) -> str",
+          "declaration": "branch sentence(variant: int = 0) -> str",
+          "line": 363,
+          "summary": "A sentence for `variant` (see `Generator.sentence`).",
+          "doc": "A sentence for `variant` (see `Generator.sentence`)."
+        },
+        {
+          "kind": "function",
+          "name": "sentences",
+          "id": "sentences",
+          "signature": "sentences(count: int, variant: int = 0) -> str",
+          "declaration": "branch sentences(count: int, variant: int = 0) -> str",
+          "line": 366,
+          "summary": "`count` sentences for `variant`.",
+          "doc": "`count` sentences for `variant`."
+        },
+        {
+          "kind": "function",
+          "name": "paragraph",
+          "id": "paragraph",
+          "signature": "paragraph(variant: int = 0) -> str",
+          "declaration": "branch paragraph(variant: int = 0) -> str",
+          "line": 369,
+          "summary": "A paragraph for `variant` (see `Generator.paragraph`).",
+          "doc": "A paragraph for `variant` (see `Generator.paragraph`)."
+        },
+        {
+          "kind": "function",
+          "name": "paragraphs",
+          "id": "paragraphs",
+          "signature": "paragraphs(count: int, variant: int = 0, classic: bool = good) -> list[str]",
+          "declaration": "branch paragraphs(count: int, variant: int = 0, classic: bool = good) -> list[str]",
+          "line": 373,
+          "summary": "`count` paragraphs for `variant`; with `classic` good (the default) the first starts with \"Lorem ipsum dolor sit amet...\".",
+          "doc": "`count` paragraphs for `variant`; with `classic` good (the default)\nthe first starts with \"Lorem ipsum dolor sit amet...\"."
+        },
+        {
+          "kind": "function",
+          "name": "title",
+          "id": "title",
+          "signature": "title(count: int = 4, variant: int = 0) -> str",
+          "declaration": "branch title(count: int = 4, variant: int = 0) -> str",
+          "line": 376,
+          "summary": "A title of `count` capitalized words for `variant`.",
+          "doc": "A title of `count` capitalized words for `variant`."
+        },
+        {
+          "kind": "function",
+          "name": "text",
+          "id": "text",
+          "signature": "text(length: int, variant: int = 0) -> str",
+          "declaration": "branch text(length: int, variant: int = 0) -> str",
+          "line": 380,
+          "summary": "Text of at most `length` characters for `variant` (see `Generator.text`).",
+          "doc": "Text of at most `length` characters for `variant` (see\n`Generator.text`)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,850 @@
+{
+  "format": 1,
+  "package": {
+    "name": "heap",
+    "version": "1.0.0",
+    "description": "Binary heaps and priority queues: min, max or custom order, heapify in O(n), push, pop, peek, push_pop, n smallest and largest, and a stable priority queue",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "heap",
+      "file": "heap.plum",
+      "summary": "heap: binary heaps and priority queues.",
+      "doc": "heap: binary heaps and priority queues.\n\nPlumlang 2.3 has no generic trees, so there is one heap tree per item\ntype: `Heap` (int), `FloatHeap` (float) and `StrHeap` (str), with the\nsame methods, and `PriorityQueue` for any plain data (`Json`) with a\nfloat priority. Each orders its values with a comparator, `before`.\n\n```plum\nseed heap\nplant h = heap.from_ints([5, 1, 4, 2])\ndrop(h.pop(), h.pop())                 # 1 2\nplant tasks = heap.PriorityQueue()\ntasks.push(\"write tests\", 2.0)\ntasks.push(\"fix the bug\", 1.0)\ndrop(tasks.pop().value)                # fix the bug\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Heap",
+          "id": "Heap",
+          "signature": "Heap",
+          "declaration": "tree Heap",
+          "line": 26,
+          "summary": "A binary heap of `int` values.",
+          "doc": "A binary heap of `int` values. Which value comes out first is decided\nby `before`: `before(a, b)` is good when `a` should come out before `b`.\nThe default, `(a, b) => a < b`, makes a min-heap; `heap.ints(max: good)`\nor `(a, b) => a > b` makes a max-heap.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "before",
+              "id": "Heap.before",
+              "signature": "before: (int, int) -> bool = _int_less",
+              "declaration": "before: (int, int) -> bool = _int_less",
+              "line": 28,
+              "summary": "good when `a` should come out of the heap before `b`.",
+              "doc": "good when `a` should come out of the heap before `b`."
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "Heap.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 32,
+              "summary": "How many values the heap holds.",
+              "doc": "How many values the heap holds."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "Heap.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 35,
+              "summary": "Is the heap empty?",
+              "doc": "Is the heap empty?"
+            },
+            {
+              "kind": "method",
+              "name": "push",
+              "id": "Heap.push",
+              "signature": "push(value: int)",
+              "declaration": "branch push(value: int)",
+              "line": 38,
+              "summary": "Add a value, in O(log n).",
+              "doc": "Add a value, in O(log n)."
+            },
+            {
+              "kind": "method",
+              "name": "push_all",
+              "id": "Heap.push_all",
+              "signature": "push_all(values: list[int])",
+              "declaration": "branch push_all(values: list[int])",
+              "line": 46,
+              "summary": "Add every value of `values`.",
+              "doc": "Add every value of `values`. When they are more than the heap\nholds, the heap is rebuilt in O(n) (heapify) instead of pushing\nthem one by one."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "Heap.peek",
+              "signature": "peek() -> int?",
+              "declaration": "branch peek() -> int?",
+              "line": 65,
+              "summary": "The value that comes out next, without taking it out; `none` when the heap is empty.",
+              "doc": "The value that comes out next, without taking it out; `none` when\nthe heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "pop",
+              "id": "Heap.pop",
+              "signature": "pop() -> int",
+              "declaration": "branch pop() -> int",
+              "line": 74,
+              "summary": "Take out the value that comes first, in O(log n).",
+              "doc": "Take out the value that comes first, in O(log n). Throws an\n`IndexError` when the heap is empty (see `try_pop`)."
+            },
+            {
+              "kind": "method",
+              "name": "try_pop",
+              "id": "Heap.try_pop",
+              "signature": "try_pop() -> int?",
+              "declaration": "branch try_pop() -> int?",
+              "line": 88,
+              "summary": "Take out the value that comes first, or `none` when the heap is empty.",
+              "doc": "Take out the value that comes first, or `none` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "push_pop",
+              "id": "Heap.push_pop",
+              "signature": "push_pop(value: int) -> int",
+              "declaration": "branch push_pop(value: int) -> int",
+              "line": 97,
+              "summary": "Push `value`, then pop: the first of `value` and the heap's values.",
+              "doc": "Push `value`, then pop: the first of `value` and the heap's values.\nFaster than `push` then `pop`, and works on an empty heap."
+            },
+            {
+              "kind": "method",
+              "name": "replace",
+              "id": "Heap.replace",
+              "signature": "replace(value: int) -> int",
+              "declaration": "branch replace(value: int) -> int",
+              "line": 109,
+              "summary": "Pop, then push `value`: the heap keeps its size.",
+              "doc": "Pop, then push `value`: the heap keeps its size. Throws an\n`IndexError` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "Heap.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 120,
+              "summary": "Remove every value.",
+              "doc": "Remove every value."
+            },
+            {
+              "kind": "method",
+              "name": "to_list",
+              "id": "Heap.to_list",
+              "signature": "to_list() -> list[int]",
+              "declaration": "branch to_list() -> list[int]",
+              "line": 126,
+              "summary": "The values in the heap's internal order (a copy): the first is the one `peek` gives, the rest are in no useful order.",
+              "doc": "The values in the heap's internal order (a copy): the first is the\none `peek` gives, the rest are in no useful order."
+            },
+            {
+              "kind": "method",
+              "name": "sorted",
+              "id": "Heap.sorted",
+              "signature": "sorted() -> list[int]",
+              "declaration": "branch sorted() -> list[int]",
+              "line": 130,
+              "summary": "The values in the order they would come out, without changing the heap.",
+              "doc": "The values in the order they would come out, without changing the\nheap. O(n log n)."
+            },
+            {
+              "kind": "method",
+              "name": "drain",
+              "id": "Heap.drain",
+              "signature": "drain() -> list[int]",
+              "declaration": "branch drain() -> list[int]",
+              "line": 140,
+              "summary": "Take every value out, in order: the heap is empty afterwards.",
+              "doc": "Take every value out, in order: the heap is empty afterwards."
+            },
+            {
+              "kind": "method",
+              "name": "is_valid",
+              "id": "Heap.is_valid",
+              "signature": "is_valid() -> bool",
+              "declaration": "branch is_valid() -> bool",
+              "line": 150,
+              "summary": "Is the heap property true everywhere? For tests; it is always good unless `before` is inconsistent.",
+              "doc": "Is the heap property true everywhere? For tests; it is always good\nunless `before` is inconsistent."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Heap.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 159,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "ints",
+          "id": "ints",
+          "signature": "ints(max: bool = bad) -> Heap",
+          "declaration": "branch ints(max: bool = bad) -> Heap",
+          "line": 199,
+          "summary": "An empty heap of `int` values: a min-heap, or a max-heap when `max` is good.",
+          "doc": "An empty heap of `int` values: a min-heap, or a max-heap when `max`\nis good."
+        },
+        {
+          "kind": "function",
+          "name": "from_ints",
+          "id": "from_ints",
+          "signature": "from_ints(values: list[int], max: bool = bad) -> Heap",
+          "declaration": "branch from_ints(values: list[int], max: bool = bad) -> Heap",
+          "line": 208,
+          "summary": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a max-heap when `max` is good.",
+          "doc": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a\nmax-heap when `max` is good."
+        },
+        {
+          "kind": "function",
+          "name": "ints_by",
+          "id": "ints_by",
+          "signature": "ints_by(values: list[int], before: (int, int) -> bool) -> Heap",
+          "declaration": "branch ints_by(values: list[int], before: (int, int) -> bool) -> Heap",
+          "line": 216,
+          "summary": "A heap holding `values`, built in O(n), ordered by `before` (see `Heap.before`).",
+          "doc": "A heap holding `values`, built in O(n), ordered by `before` (see\n`Heap.before`)."
+        },
+        {
+          "kind": "function",
+          "name": "smallest_ints",
+          "id": "smallest_ints",
+          "signature": "smallest_ints(values: list[int], n: int) -> list[int]",
+          "declaration": "branch smallest_ints(values: list[int], n: int) -> list[int]",
+          "line": 224,
+          "summary": "The `n` smallest of `values`, smallest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` smallest of `values`, smallest first (all of them, sorted,\nwhen there are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "function",
+          "name": "largest_ints",
+          "id": "largest_ints",
+          "signature": "largest_ints(values: list[int], n: int) -> list[int]",
+          "declaration": "branch largest_ints(values: list[int], n: int) -> list[int]",
+          "line": 243,
+          "summary": "The `n` largest of `values`, largest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` largest of `values`, largest first (all of them, sorted, when\nthere are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "tree",
+          "name": "FloatHeap",
+          "id": "FloatHeap",
+          "signature": "FloatHeap",
+          "declaration": "tree FloatHeap",
+          "line": 268,
+          "summary": "A binary heap of `float` values.",
+          "doc": "A binary heap of `float` values. Which value comes out first is decided\nby `before`: `before(a, b)` is good when `a` should come out before `b`.\nThe default, `(a, b) => a < b`, makes a min-heap; `heap.floats(max: good)`\nor `(a, b) => a > b` makes a max-heap.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "before",
+              "id": "FloatHeap.before",
+              "signature": "before: (float, float) -> bool = _float_less",
+              "declaration": "before: (float, float) -> bool = _float_less",
+              "line": 270,
+              "summary": "good when `a` should come out of the heap before `b`.",
+              "doc": "good when `a` should come out of the heap before `b`."
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "FloatHeap.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 274,
+              "summary": "How many values the heap holds.",
+              "doc": "How many values the heap holds."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "FloatHeap.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 277,
+              "summary": "Is the heap empty?",
+              "doc": "Is the heap empty?"
+            },
+            {
+              "kind": "method",
+              "name": "push",
+              "id": "FloatHeap.push",
+              "signature": "push(value: float)",
+              "declaration": "branch push(value: float)",
+              "line": 280,
+              "summary": "Add a value, in O(log n).",
+              "doc": "Add a value, in O(log n)."
+            },
+            {
+              "kind": "method",
+              "name": "push_all",
+              "id": "FloatHeap.push_all",
+              "signature": "push_all(values: list[float])",
+              "declaration": "branch push_all(values: list[float])",
+              "line": 288,
+              "summary": "Add every value of `values`.",
+              "doc": "Add every value of `values`. When they are more than the heap\nholds, the heap is rebuilt in O(n) (heapify) instead of pushing\nthem one by one."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "FloatHeap.peek",
+              "signature": "peek() -> float?",
+              "declaration": "branch peek() -> float?",
+              "line": 307,
+              "summary": "The value that comes out next, without taking it out; `none` when the heap is empty.",
+              "doc": "The value that comes out next, without taking it out; `none` when\nthe heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "pop",
+              "id": "FloatHeap.pop",
+              "signature": "pop() -> float",
+              "declaration": "branch pop() -> float",
+              "line": 316,
+              "summary": "Take out the value that comes first, in O(log n).",
+              "doc": "Take out the value that comes first, in O(log n). Throws an\n`IndexError` when the heap is empty (see `try_pop`)."
+            },
+            {
+              "kind": "method",
+              "name": "try_pop",
+              "id": "FloatHeap.try_pop",
+              "signature": "try_pop() -> float?",
+              "declaration": "branch try_pop() -> float?",
+              "line": 330,
+              "summary": "Take out the value that comes first, or `none` when the heap is empty.",
+              "doc": "Take out the value that comes first, or `none` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "push_pop",
+              "id": "FloatHeap.push_pop",
+              "signature": "push_pop(value: float) -> float",
+              "declaration": "branch push_pop(value: float) -> float",
+              "line": 339,
+              "summary": "Push `value`, then pop: the first of `value` and the heap's values.",
+              "doc": "Push `value`, then pop: the first of `value` and the heap's values.\nFaster than `push` then `pop`, and works on an empty heap."
+            },
+            {
+              "kind": "method",
+              "name": "replace",
+              "id": "FloatHeap.replace",
+              "signature": "replace(value: float) -> float",
+              "declaration": "branch replace(value: float) -> float",
+              "line": 351,
+              "summary": "Pop, then push `value`: the heap keeps its size.",
+              "doc": "Pop, then push `value`: the heap keeps its size. Throws an\n`IndexError` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "FloatHeap.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 362,
+              "summary": "Remove every value.",
+              "doc": "Remove every value."
+            },
+            {
+              "kind": "method",
+              "name": "to_list",
+              "id": "FloatHeap.to_list",
+              "signature": "to_list() -> list[float]",
+              "declaration": "branch to_list() -> list[float]",
+              "line": 368,
+              "summary": "The values in the heap's internal order (a copy): the first is the one `peek` gives, the rest are in no useful order.",
+              "doc": "The values in the heap's internal order (a copy): the first is the\none `peek` gives, the rest are in no useful order."
+            },
+            {
+              "kind": "method",
+              "name": "sorted",
+              "id": "FloatHeap.sorted",
+              "signature": "sorted() -> list[float]",
+              "declaration": "branch sorted() -> list[float]",
+              "line": 372,
+              "summary": "The values in the order they would come out, without changing the heap.",
+              "doc": "The values in the order they would come out, without changing the\nheap. O(n log n)."
+            },
+            {
+              "kind": "method",
+              "name": "drain",
+              "id": "FloatHeap.drain",
+              "signature": "drain() -> list[float]",
+              "declaration": "branch drain() -> list[float]",
+              "line": 382,
+              "summary": "Take every value out, in order: the heap is empty afterwards.",
+              "doc": "Take every value out, in order: the heap is empty afterwards."
+            },
+            {
+              "kind": "method",
+              "name": "is_valid",
+              "id": "FloatHeap.is_valid",
+              "signature": "is_valid() -> bool",
+              "declaration": "branch is_valid() -> bool",
+              "line": 392,
+              "summary": "Is the heap property true everywhere? For tests; it is always good unless `before` is inconsistent.",
+              "doc": "Is the heap property true everywhere? For tests; it is always good\nunless `before` is inconsistent."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "FloatHeap.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 401,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "floats",
+          "id": "floats",
+          "signature": "floats(max: bool = bad) -> FloatHeap",
+          "declaration": "branch floats(max: bool = bad) -> FloatHeap",
+          "line": 441,
+          "summary": "An empty heap of `float` values: a min-heap, or a max-heap when `max` is good.",
+          "doc": "An empty heap of `float` values: a min-heap, or a max-heap when `max`\nis good."
+        },
+        {
+          "kind": "function",
+          "name": "from_floats",
+          "id": "from_floats",
+          "signature": "from_floats(values: list[float], max: bool = bad) -> FloatHeap",
+          "declaration": "branch from_floats(values: list[float], max: bool = bad) -> FloatHeap",
+          "line": 450,
+          "summary": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a max-heap when `max` is good.",
+          "doc": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a\nmax-heap when `max` is good."
+        },
+        {
+          "kind": "function",
+          "name": "floats_by",
+          "id": "floats_by",
+          "signature": "floats_by(values: list[float], before: (float, float) -> bool) -> FloatHeap",
+          "declaration": "branch floats_by(values: list[float], before: (float, float) -> bool) -> FloatHeap",
+          "line": 458,
+          "summary": "A heap holding `values`, built in O(n), ordered by `before` (see `FloatHeap.before`).",
+          "doc": "A heap holding `values`, built in O(n), ordered by `before` (see\n`FloatHeap.before`)."
+        },
+        {
+          "kind": "function",
+          "name": "smallest_floats",
+          "id": "smallest_floats",
+          "signature": "smallest_floats(values: list[float], n: int) -> list[float]",
+          "declaration": "branch smallest_floats(values: list[float], n: int) -> list[float]",
+          "line": 466,
+          "summary": "The `n` smallest of `values`, smallest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` smallest of `values`, smallest first (all of them, sorted,\nwhen there are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "function",
+          "name": "largest_floats",
+          "id": "largest_floats",
+          "signature": "largest_floats(values: list[float], n: int) -> list[float]",
+          "declaration": "branch largest_floats(values: list[float], n: int) -> list[float]",
+          "line": 485,
+          "summary": "The `n` largest of `values`, largest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` largest of `values`, largest first (all of them, sorted, when\nthere are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "tree",
+          "name": "StrHeap",
+          "id": "StrHeap",
+          "signature": "StrHeap",
+          "declaration": "tree StrHeap",
+          "line": 510,
+          "summary": "A binary heap of `str` values.",
+          "doc": "A binary heap of `str` values. Which value comes out first is decided\nby `before`: `before(a, b)` is good when `a` should come out before `b`.\nThe default, `(a, b) => a < b`, makes a min-heap; `heap.strs(max: good)`\nor `(a, b) => a > b` makes a max-heap.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "before",
+              "id": "StrHeap.before",
+              "signature": "before: (str, str) -> bool = _str_less",
+              "declaration": "before: (str, str) -> bool = _str_less",
+              "line": 512,
+              "summary": "good when `a` should come out of the heap before `b`.",
+              "doc": "good when `a` should come out of the heap before `b`."
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "StrHeap.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 516,
+              "summary": "How many values the heap holds.",
+              "doc": "How many values the heap holds."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "StrHeap.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 519,
+              "summary": "Is the heap empty?",
+              "doc": "Is the heap empty?"
+            },
+            {
+              "kind": "method",
+              "name": "push",
+              "id": "StrHeap.push",
+              "signature": "push(value: str)",
+              "declaration": "branch push(value: str)",
+              "line": 522,
+              "summary": "Add a value, in O(log n).",
+              "doc": "Add a value, in O(log n)."
+            },
+            {
+              "kind": "method",
+              "name": "push_all",
+              "id": "StrHeap.push_all",
+              "signature": "push_all(values: list[str])",
+              "declaration": "branch push_all(values: list[str])",
+              "line": 530,
+              "summary": "Add every value of `values`.",
+              "doc": "Add every value of `values`. When they are more than the heap\nholds, the heap is rebuilt in O(n) (heapify) instead of pushing\nthem one by one."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "StrHeap.peek",
+              "signature": "peek() -> str?",
+              "declaration": "branch peek() -> str?",
+              "line": 549,
+              "summary": "The value that comes out next, without taking it out; `none` when the heap is empty.",
+              "doc": "The value that comes out next, without taking it out; `none` when\nthe heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "pop",
+              "id": "StrHeap.pop",
+              "signature": "pop() -> str",
+              "declaration": "branch pop() -> str",
+              "line": 558,
+              "summary": "Take out the value that comes first, in O(log n).",
+              "doc": "Take out the value that comes first, in O(log n). Throws an\n`IndexError` when the heap is empty (see `try_pop`)."
+            },
+            {
+              "kind": "method",
+              "name": "try_pop",
+              "id": "StrHeap.try_pop",
+              "signature": "try_pop() -> str?",
+              "declaration": "branch try_pop() -> str?",
+              "line": 572,
+              "summary": "Take out the value that comes first, or `none` when the heap is empty.",
+              "doc": "Take out the value that comes first, or `none` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "push_pop",
+              "id": "StrHeap.push_pop",
+              "signature": "push_pop(value: str) -> str",
+              "declaration": "branch push_pop(value: str) -> str",
+              "line": 581,
+              "summary": "Push `value`, then pop: the first of `value` and the heap's values.",
+              "doc": "Push `value`, then pop: the first of `value` and the heap's values.\nFaster than `push` then `pop`, and works on an empty heap."
+            },
+            {
+              "kind": "method",
+              "name": "replace",
+              "id": "StrHeap.replace",
+              "signature": "replace(value: str) -> str",
+              "declaration": "branch replace(value: str) -> str",
+              "line": 593,
+              "summary": "Pop, then push `value`: the heap keeps its size.",
+              "doc": "Pop, then push `value`: the heap keeps its size. Throws an\n`IndexError` when the heap is empty."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "StrHeap.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 604,
+              "summary": "Remove every value.",
+              "doc": "Remove every value."
+            },
+            {
+              "kind": "method",
+              "name": "to_list",
+              "id": "StrHeap.to_list",
+              "signature": "to_list() -> list[str]",
+              "declaration": "branch to_list() -> list[str]",
+              "line": 610,
+              "summary": "The values in the heap's internal order (a copy): the first is the one `peek` gives, the rest are in no useful order.",
+              "doc": "The values in the heap's internal order (a copy): the first is the\none `peek` gives, the rest are in no useful order."
+            },
+            {
+              "kind": "method",
+              "name": "sorted",
+              "id": "StrHeap.sorted",
+              "signature": "sorted() -> list[str]",
+              "declaration": "branch sorted() -> list[str]",
+              "line": 614,
+              "summary": "The values in the order they would come out, without changing the heap.",
+              "doc": "The values in the order they would come out, without changing the\nheap. O(n log n)."
+            },
+            {
+              "kind": "method",
+              "name": "drain",
+              "id": "StrHeap.drain",
+              "signature": "drain() -> list[str]",
+              "declaration": "branch drain() -> list[str]",
+              "line": 624,
+              "summary": "Take every value out, in order: the heap is empty afterwards.",
+              "doc": "Take every value out, in order: the heap is empty afterwards."
+            },
+            {
+              "kind": "method",
+              "name": "is_valid",
+              "id": "StrHeap.is_valid",
+              "signature": "is_valid() -> bool",
+              "declaration": "branch is_valid() -> bool",
+              "line": 634,
+              "summary": "Is the heap property true everywhere? For tests; it is always good unless `before` is inconsistent.",
+              "doc": "Is the heap property true everywhere? For tests; it is always good\nunless `before` is inconsistent."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "StrHeap.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 643,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "strs",
+          "id": "strs",
+          "signature": "strs(max: bool = bad) -> StrHeap",
+          "declaration": "branch strs(max: bool = bad) -> StrHeap",
+          "line": 683,
+          "summary": "An empty heap of `str` values: a min-heap, or a max-heap when `max` is good.",
+          "doc": "An empty heap of `str` values: a min-heap, or a max-heap when `max`\nis good."
+        },
+        {
+          "kind": "function",
+          "name": "from_strs",
+          "id": "from_strs",
+          "signature": "from_strs(values: list[str], max: bool = bad) -> StrHeap",
+          "declaration": "branch from_strs(values: list[str], max: bool = bad) -> StrHeap",
+          "line": 692,
+          "summary": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a max-heap when `max` is good.",
+          "doc": "A heap holding `values`, built in O(n) (heapify): a min-heap, or a\nmax-heap when `max` is good."
+        },
+        {
+          "kind": "function",
+          "name": "strs_by",
+          "id": "strs_by",
+          "signature": "strs_by(values: list[str], before: (str, str) -> bool) -> StrHeap",
+          "declaration": "branch strs_by(values: list[str], before: (str, str) -> bool) -> StrHeap",
+          "line": 700,
+          "summary": "A heap holding `values`, built in O(n), ordered by `before` (see `StrHeap.before`).",
+          "doc": "A heap holding `values`, built in O(n), ordered by `before` (see\n`StrHeap.before`)."
+        },
+        {
+          "kind": "function",
+          "name": "smallest_strs",
+          "id": "smallest_strs",
+          "signature": "smallest_strs(values: list[str], n: int) -> list[str]",
+          "declaration": "branch smallest_strs(values: list[str], n: int) -> list[str]",
+          "line": 708,
+          "summary": "The `n` smallest of `values`, smallest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` smallest of `values`, smallest first (all of them, sorted,\nwhen there are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "function",
+          "name": "largest_strs",
+          "id": "largest_strs",
+          "signature": "largest_strs(values: list[str], n: int) -> list[str]",
+          "declaration": "branch largest_strs(values: list[str], n: int) -> list[str]",
+          "line": 727,
+          "summary": "The `n` largest of `values`, largest first (all of them, sorted, when there are fewer than `n`).",
+          "doc": "The `n` largest of `values`, largest first (all of them, sorted, when\nthere are fewer than `n`). O(len(values) log n)."
+        },
+        {
+          "kind": "tree",
+          "name": "Entry",
+          "id": "Entry",
+          "signature": "Entry",
+          "declaration": "tree Entry",
+          "line": 746,
+          "summary": "One item of a `PriorityQueue`: its value, its priority, and `seq`, the order it was pushed in (0 for the first), which breaks ties.",
+          "doc": "One item of a `PriorityQueue`: its value, its priority, and `seq`, the\norder it was pushed in (0 for the first), which breaks ties.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "id": "Entry.value",
+              "signature": "value: Json",
+              "declaration": "value: Json",
+              "line": 748,
+              "summary": "The value pushed.",
+              "doc": "The value pushed."
+            },
+            {
+              "kind": "field",
+              "name": "priority",
+              "id": "Entry.priority",
+              "signature": "priority: float",
+              "declaration": "priority: float",
+              "line": 750,
+              "summary": "Its priority.",
+              "doc": "Its priority."
+            },
+            {
+              "kind": "field",
+              "name": "seq",
+              "id": "Entry.seq",
+              "signature": "seq: int",
+              "declaration": "seq: int",
+              "line": 753,
+              "summary": "How many items were pushed before it: among equal priorities the smaller `seq` comes out first.",
+              "doc": "How many items were pushed before it: among equal priorities the\nsmaller `seq` comes out first."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Entry.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 755,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "PriorityQueue",
+          "id": "PriorityQueue",
+          "signature": "PriorityQueue",
+          "declaration": "tree PriorityQueue",
+          "line": 762,
+          "summary": "A priority queue of plain data (`Json`: numbers, strings, lists, maps, or tree objects, which `Json` keeps as their fields).",
+          "doc": "A priority queue of plain data (`Json`: numbers, strings, lists, maps,\nor tree objects, which `Json` keeps as their fields). The lowest\npriority comes out first, or the highest when `max` is good; equal\npriorities come out in the order they went in (first in, first out).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "max",
+              "id": "PriorityQueue.max",
+              "signature": "max: bool = bad",
+              "declaration": "max: bool = bad",
+              "line": 764,
+              "summary": "Highest priority first instead of lowest?",
+              "doc": "Highest priority first instead of lowest?"
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "PriorityQueue.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 769,
+              "summary": "How many items the queue holds.",
+              "doc": "How many items the queue holds."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "PriorityQueue.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 772,
+              "summary": "Is the queue empty?",
+              "doc": "Is the queue empty?"
+            },
+            {
+              "kind": "method",
+              "name": "push",
+              "id": "PriorityQueue.push",
+              "signature": "push(value: Json, priority: float)",
+              "declaration": "branch push(value: Json, priority: float)",
+              "line": 776,
+              "summary": "Add `value` with `priority`, in O(log n).",
+              "doc": "Add `value` with `priority`, in O(log n). Throws a `ValueError` if\nthe priority is NAN, which can't be ordered."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "PriorityQueue.peek",
+              "signature": "peek() -> Entry?",
+              "declaration": "branch peek() -> Entry?",
+              "line": 787,
+              "summary": "The item that comes out next, without taking it out; `none` when the queue is empty.",
+              "doc": "The item that comes out next, without taking it out; `none` when\nthe queue is empty."
+            },
+            {
+              "kind": "method",
+              "name": "pop",
+              "id": "PriorityQueue.pop",
+              "signature": "pop() -> Entry",
+              "declaration": "branch pop() -> Entry",
+              "line": 796,
+              "summary": "Take out the item that comes first, in O(log n).",
+              "doc": "Take out the item that comes first, in O(log n). Throws an\n`IndexError` when the queue is empty (see `try_pop`)."
+            },
+            {
+              "kind": "method",
+              "name": "try_pop",
+              "id": "PriorityQueue.try_pop",
+              "signature": "try_pop() -> Entry?",
+              "declaration": "branch try_pop() -> Entry?",
+              "line": 810,
+              "summary": "Take out the item that comes first, or `none` when the queue is empty.",
+              "doc": "Take out the item that comes first, or `none` when the queue is empty."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "PriorityQueue.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 818,
+              "summary": "Remove every item.",
+              "doc": "Remove every item. `seq` keeps counting."
+            },
+            {
+              "kind": "method",
+              "name": "drain",
+              "id": "PriorityQueue.drain",
+              "signature": "drain() -> list[Entry]",
+              "declaration": "branch drain() -> list[Entry]",
+              "line": 823,
+              "summary": "Take every item out, in order: the queue is empty afterwards.",
+              "doc": "Take every item out, in order: the queue is empty afterwards."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "PriorityQueue.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 831,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

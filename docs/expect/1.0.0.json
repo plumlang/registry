@@ -1,0 +1,798 @@
+{
+  "format": 1,
+  "package": {
+    "name": "expect",
+    "version": "1.0.0",
+    "description": "Fluent assertions for plum test: equal, contains, close to, throws, matches a regex, with messages that show where values differ",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "expect",
+      "file": "expect.plum",
+      "summary": "expect: fluent assertions with clear failure messages, for `plum test`.",
+      "doc": "expect: fluent assertions with clear failure messages, for `plum test`.\n\n    seed expect\n\n    branch test_user() {\n        expect.that(user_count()).to_equal(3)\n        expect.that(names()).to_contain(\"Ada\").to_have_length(3)\n        expect.calling(() => {\n            parse_age(\"x\")\n        }).to_throw(\"ValueError\", containing: \"not a number\")\n    }\n\nEvery matcher throws an `AssertError` when it fails, so the test fails\nwith a message that shows both values and where they differ. A matcher\nthat passes returns the expectation, so matchers chain.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Expectation",
+          "id": "Expectation",
+          "signature": "Expectation",
+          "declaration": "tree Expectation",
+          "line": 24,
+          "summary": "An expectation about a value: made by `that`, checked by its `to_` matchers.",
+          "doc": "An expectation about a value: made by `that`, checked by its `to_`\nmatchers.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "actual",
+              "id": "Expectation.actual",
+              "signature": "actual: Json",
+              "declaration": "actual: Json",
+              "line": 26,
+              "summary": "The value being checked.",
+              "doc": "The value being checked."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "id": "Expectation.label",
+              "signature": "label: str = \"\"",
+              "declaration": "label: str = \"\"",
+              "line": 28,
+              "summary": "Named in failure messages (\"user count: expected ...\"), if given.",
+              "doc": "Named in failure messages (\"user count: expected ...\"), if given."
+            },
+            {
+              "kind": "method",
+              "name": "fail",
+              "id": "Expectation.fail",
+              "signature": "fail(message: str)",
+              "declaration": "branch fail(message: str)",
+              "line": 31,
+              "summary": "Fail with `message`, prefixed by the label.",
+              "doc": "Fail with `message`, prefixed by the label."
+            },
+            {
+              "kind": "method",
+              "name": "to_equal",
+              "id": "Expectation.to_equal",
+              "signature": "to_equal(expected: Json) -> Expectation",
+              "declaration": "branch to_equal(expected: Json) -> Expectation",
+              "line": 38,
+              "summary": "Equal to `expected`: lists item by item, objects key by key (in any order), numbers by value (`1` equals `1.0`).",
+              "doc": "Equal to `expected`: lists item by item, objects key by key (in any\norder), numbers by value (`1` equals `1.0`)."
+            },
+            {
+              "kind": "method",
+              "name": "not_to_equal",
+              "id": "Expectation.not_to_equal",
+              "signature": "not_to_equal(other: Json) -> Expectation",
+              "declaration": "branch not_to_equal(other: Json) -> Expectation",
+              "line": 46,
+              "summary": "Not equal to `other`.",
+              "doc": "Not equal to `other`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_none",
+              "id": "Expectation.to_be_none",
+              "signature": "to_be_none() -> Expectation",
+              "declaration": "branch to_be_none() -> Expectation",
+              "line": 54,
+              "summary": "`none` (JSON null).",
+              "doc": "`none` (JSON null)."
+            },
+            {
+              "kind": "method",
+              "name": "not_to_be_none",
+              "id": "Expectation.not_to_be_none",
+              "signature": "not_to_be_none() -> Expectation",
+              "declaration": "branch not_to_be_none() -> Expectation",
+              "line": 62,
+              "summary": "Anything but `none`.",
+              "doc": "Anything but `none`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_true",
+              "id": "Expectation.to_be_true",
+              "signature": "to_be_true() -> Expectation",
+              "declaration": "branch to_be_true() -> Expectation",
+              "line": 70,
+              "summary": "The bool `good` (true).",
+              "doc": "The bool `good` (true)."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_false",
+              "id": "Expectation.to_be_false",
+              "signature": "to_be_false() -> Expectation",
+              "declaration": "branch to_be_false() -> Expectation",
+              "line": 78,
+              "summary": "The bool `bad` (false).",
+              "doc": "The bool `bad` (false)."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_a",
+              "id": "Expectation.to_be_a",
+              "signature": "to_be_a(type_name: str) -> Expectation",
+              "declaration": "branch to_be_a(type_name: str) -> Expectation",
+              "line": 87,
+              "summary": "Of the type named: `\"int\"`, `\"float\"`, `\"number\"` (either), `\"str\"`, `\"bool\"`, `\"list\"`, `\"map\"` or `\"none\"`.",
+              "doc": "Of the type named: `\"int\"`, `\"float\"`, `\"number\"` (either), `\"str\"`,\n`\"bool\"`, `\"list\"`, `\"map\"` or `\"none\"`."
+            },
+            {
+              "kind": "method",
+              "name": "number",
+              "id": "Expectation.number",
+              "signature": "number(what: str) -> float",
+              "declaration": "branch number(what: str) -> float",
+              "line": 96,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_be_greater_than",
+              "id": "Expectation.to_be_greater_than",
+              "signature": "to_be_greater_than(limit: float) -> Expectation",
+              "declaration": "branch to_be_greater_than(limit: float) -> Expectation",
+              "line": 105,
+              "summary": "A number greater than `limit`.",
+              "doc": "A number greater than `limit`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_at_least",
+              "id": "Expectation.to_be_at_least",
+              "signature": "to_be_at_least(limit: float) -> Expectation",
+              "declaration": "branch to_be_at_least(limit: float) -> Expectation",
+              "line": 113,
+              "summary": "A number greater than or equal to `limit`.",
+              "doc": "A number greater than or equal to `limit`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_less_than",
+              "id": "Expectation.to_be_less_than",
+              "signature": "to_be_less_than(limit: float) -> Expectation",
+              "declaration": "branch to_be_less_than(limit: float) -> Expectation",
+              "line": 121,
+              "summary": "A number less than `limit`.",
+              "doc": "A number less than `limit`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_at_most",
+              "id": "Expectation.to_be_at_most",
+              "signature": "to_be_at_most(limit: float) -> Expectation",
+              "declaration": "branch to_be_at_most(limit: float) -> Expectation",
+              "line": 129,
+              "summary": "A number less than or equal to `limit`.",
+              "doc": "A number less than or equal to `limit`."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_between",
+              "id": "Expectation.to_be_between",
+              "signature": "to_be_between(low: float, high: float) -> Expectation",
+              "declaration": "branch to_be_between(low: float, high: float) -> Expectation",
+              "line": 137,
+              "summary": "A number from `low` to `high`, both included.",
+              "doc": "A number from `low` to `high`, both included."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_close_to",
+              "id": "Expectation.to_be_close_to",
+              "signature": "to_be_close_to(expected: float, tolerance: float = 0.000000001, relative: float = 0.0) -> Expectation",
+              "declaration": "branch to_be_close_to(expected: float, tolerance: float = 0.000000001, relative: float = 0.0) -> Expectation",
+              "line": 147,
+              "summary": "A number within `tolerance` of `expected` (absolute), or within `relative` times the size of `expected` when that is larger.",
+              "doc": "A number within `tolerance` of `expected` (absolute), or within\n`relative` times the size of `expected` when that is larger."
+            },
+            {
+              "kind": "method",
+              "name": "to_contain",
+              "id": "Expectation.to_contain",
+              "signature": "to_contain(item: Json) -> Expectation",
+              "declaration": "branch to_contain(item: Json) -> Expectation",
+              "line": 159,
+              "summary": "Contains `item`: an item of a list (compared as `to_equal` does), a part of a string, or a key of a map.",
+              "doc": "Contains `item`: an item of a list (compared as `to_equal` does), a\npart of a string, or a key of a map."
+            },
+            {
+              "kind": "method",
+              "name": "not_to_contain",
+              "id": "Expectation.not_to_contain",
+              "signature": "not_to_contain(item: Json) -> Expectation",
+              "declaration": "branch not_to_contain(item: Json) -> Expectation",
+              "line": 167,
+              "summary": "Does not contain `item` (see `to_contain`).",
+              "doc": "Does not contain `item` (see `to_contain`)."
+            },
+            {
+              "kind": "method",
+              "name": "to_have_entry",
+              "id": "Expectation.to_have_entry",
+              "signature": "to_have_entry(key: str, value: Json) -> Expectation",
+              "declaration": "branch to_have_entry(key: str, value: Json) -> Expectation",
+              "line": 175,
+              "summary": "A map with `key`, whose value equals `value`.",
+              "doc": "A map with `key`, whose value equals `value`."
+            },
+            {
+              "kind": "method",
+              "name": "to_have_length",
+              "id": "Expectation.to_have_length",
+              "signature": "to_have_length(count: int) -> Expectation",
+              "declaration": "branch to_have_length(count: int) -> Expectation",
+              "line": 192,
+              "summary": "A list, string or map of `count` items, characters or keys.",
+              "doc": "A list, string or map of `count` items, characters or keys."
+            },
+            {
+              "kind": "method",
+              "name": "to_be_empty",
+              "id": "Expectation.to_be_empty",
+              "signature": "to_be_empty() -> Expectation",
+              "declaration": "branch to_be_empty() -> Expectation",
+              "line": 205,
+              "summary": "An empty list, string or map.",
+              "doc": "An empty list, string or map."
+            },
+            {
+              "kind": "method",
+              "name": "text",
+              "id": "Expectation.text",
+              "signature": "text(what: str) -> str",
+              "declaration": "branch text(what: str) -> str",
+              "line": 213,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_start_with",
+              "id": "Expectation.to_start_with",
+              "signature": "to_start_with(prefix: str) -> Expectation",
+              "declaration": "branch to_start_with(prefix: str) -> Expectation",
+              "line": 222,
+              "summary": "A string starting with `prefix`.",
+              "doc": "A string starting with `prefix`."
+            },
+            {
+              "kind": "method",
+              "name": "to_end_with",
+              "id": "Expectation.to_end_with",
+              "signature": "to_end_with(suffix: str) -> Expectation",
+              "declaration": "branch to_end_with(suffix: str) -> Expectation",
+              "line": 230,
+              "summary": "A string ending with `suffix`.",
+              "doc": "A string ending with `suffix`."
+            },
+            {
+              "kind": "method",
+              "name": "to_match",
+              "id": "Expectation.to_match",
+              "signature": "to_match(regex: str) -> Expectation",
+              "declaration": "branch to_match(regex: str) -> Expectation",
+              "line": 239,
+              "summary": "A string that the regular expression `regex` matches somewhere (use `^` and `$` to match all of it).",
+              "doc": "A string that the regular expression `regex` matches somewhere (use\n`^` and `$` to match all of it). Write `\\{` and `\\}` for braces."
+            },
+            {
+              "kind": "method",
+              "name": "not_to_match",
+              "id": "Expectation.not_to_match",
+              "signature": "not_to_match(regex: str) -> Expectation",
+              "declaration": "branch not_to_match(regex: str) -> Expectation",
+              "line": 248,
+              "summary": "A string that `regex` does not match anywhere.",
+              "doc": "A string that `regex` does not match anywhere."
+            },
+            {
+              "kind": "method",
+              "name": "to_satisfy",
+              "id": "Expectation.to_satisfy",
+              "signature": "to_satisfy(check: (Json) -> bool, description: str = \"the check\") -> Expectation",
+              "declaration": "branch to_satisfy(check: (Json) -> bool, description: str = \"the check\") -> Expectation",
+              "line": 258,
+              "summary": "A value for which `check` gives `good`; `description` names the check in the failure message.",
+              "doc": "A value for which `check` gives `good`; `description` names the\ncheck in the failure message."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Call",
+          "id": "Call",
+          "signature": "Call",
+          "declaration": "tree Call",
+          "line": 268,
+          "summary": "A function to run, made by `calling`; check what it throws with `to_throw` or `not_to_throw`.",
+          "doc": "A function to run, made by `calling`; check what it throws with\n`to_throw` or `not_to_throw`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "f",
+              "id": "Call.f",
+              "signature": "f: () -> none",
+              "declaration": "f: () -> none",
+              "line": 270,
+              "summary": "The function.",
+              "doc": "The function."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "id": "Call.label",
+              "signature": "label: str = \"\"",
+              "declaration": "label: str = \"\"",
+              "line": 272,
+              "summary": "Named in failure messages, if given.",
+              "doc": "Named in failure messages, if given."
+            },
+            {
+              "kind": "method",
+              "name": "fail",
+              "id": "Call.fail",
+              "signature": "fail(message: str)",
+              "declaration": "branch fail(message: str)",
+              "line": 274,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_throw",
+              "id": "Call.to_throw",
+              "signature": "to_throw(type_name: str = \"\", containing: str = \"\") -> Error",
+              "declaration": "branch to_throw(type_name: str = \"\", containing: str = \"\") -> Error",
+              "line": 282,
+              "summary": "Runs the function and expects it to throw: an error whose tree is `type_name` (exactly; `\"Error\"` or `\"\"` accept any), whose message contains `containing`.",
+              "doc": "Runs the function and expects it to throw: an error whose tree is\n`type_name` (exactly; `\"Error\"` or `\"\"` accept any), whose message\ncontains `containing`. Gives the error, for more checks."
+            },
+            {
+              "kind": "method",
+              "name": "not_to_throw",
+              "id": "Call.not_to_throw",
+              "signature": "not_to_throw()",
+              "declaration": "branch not_to_throw()",
+              "line": 305,
+              "summary": "Runs the function and expects it not to throw.",
+              "doc": "Runs the function and expects it not to throw."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "that",
+          "id": "that",
+          "signature": "that(actual: Json, label: str = \"\") -> Expectation",
+          "declaration": "branch that(actual: Json, label: str = \"\") -> Expectation",
+          "line": 317,
+          "summary": "An expectation about `actual`, any data value (int, float, str, bool, none, a list or a map with str keys, nested).",
+          "doc": "An expectation about `actual`, any data value (int, float, str, bool,\nnone, a list or a map with str keys, nested). `label` names it in\nfailure messages."
+        },
+        {
+          "kind": "function",
+          "name": "calling",
+          "id": "calling",
+          "signature": "calling(f: () -> none, label: str = \"\") -> Call",
+          "declaration": "branch calling(f: () -> none, label: str = \"\") -> Call",
+          "line": 320,
+          "summary": "A function to run and check for errors: `expect.calling(f).to_throw()`.",
+          "doc": "A function to run and check for errors: `expect.calling(f).to_throw()`."
+        },
+        {
+          "kind": "function",
+          "name": "fail",
+          "id": "fail",
+          "signature": "fail(message: str)",
+          "declaration": "branch fail(message: str)",
+          "line": 323,
+          "summary": "Fail the test now with `message`.",
+          "doc": "Fail the test now with `message`."
+        },
+        {
+          "kind": "function",
+          "name": "contains",
+          "id": "contains",
+          "signature": "contains(container: Json, item: Json) -> bool",
+          "declaration": "branch contains(container: Json, item: Json) -> bool",
+          "line": 328,
+          "summary": "Does `container` contain `item`? (see `Expectation.to_contain`)",
+          "doc": "Does `container` contain `item`? (see `Expectation.to_contain`)"
+        },
+        {
+          "kind": "function",
+          "name": "equal",
+          "id": "equal",
+          "signature": "equal(a: Json, b: Json) -> bool",
+          "declaration": "branch equal(a: Json, b: Json) -> bool",
+          "line": 354,
+          "summary": "Are `a` and `b` equal, as `to_equal` compares them?",
+          "doc": "Are `a` and `b` equal, as `to_equal` compares them?"
+        },
+        {
+          "kind": "function",
+          "name": "equal_message",
+          "id": "equal_message",
+          "signature": "equal_message(expected: Json, actual: Json, m: diff.Mismatch) -> str",
+          "declaration": "branch equal_message(expected: Json, actual: Json, m: diff.Mismatch) -> str",
+          "line": 357,
+          "summary": "The failure message of `to_equal`.",
+          "doc": "The failure message of `to_equal`."
+        }
+      ]
+    },
+    {
+      "name": "expect.diff",
+      "file": "diff.plum",
+      "summary": "Showing values and the differences between them, for failure messages.",
+      "doc": "Showing values and the differences between them, for failure messages.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "show",
+          "id": "show",
+          "signature": "show(value: Json) -> str",
+          "declaration": "branch show(value: Json) -> str",
+          "line": 7,
+          "summary": "A value as text for a message: JSON, on one line when it is short, indented over several lines when it is long.",
+          "doc": "A value as text for a message: JSON, on one line when it is short,\nindented over several lines when it is long."
+        },
+        {
+          "kind": "function",
+          "name": "article",
+          "id": "article",
+          "signature": "article(word: str) -> str",
+          "declaration": "branch article(word: str) -> str",
+          "line": 19,
+          "summary": "\"a\" or \"an\", as the word needs: `article(\"int\")` is \"an int\".",
+          "doc": "\"a\" or \"an\", as the word needs: `article(\"int\")` is \"an int\"."
+        },
+        {
+          "kind": "tree",
+          "name": "Mismatch",
+          "id": "Mismatch",
+          "signature": "Mismatch",
+          "declaration": "tree Mismatch",
+          "line": 27,
+          "summary": "Where two values first differ.",
+          "doc": "Where two values first differ.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "path",
+              "id": "Mismatch.path",
+              "signature": "path: str",
+              "declaration": "path: str",
+              "line": 29,
+              "summary": "The path from the top: `$`, `$.name`, `$.items[2]`.",
+              "doc": "The path from the top: `$`, `$.name`, `$.items[2]`."
+            },
+            {
+              "kind": "field",
+              "name": "reason",
+              "id": "Mismatch.reason",
+              "signature": "reason: str",
+              "declaration": "reason: str",
+              "line": 31,
+              "summary": "What differs there, as a sentence.",
+              "doc": "What differs there, as a sentence."
+            },
+            {
+              "kind": "field",
+              "name": "expected",
+              "id": "Mismatch.expected",
+              "signature": "expected: Json",
+              "declaration": "expected: Json",
+              "line": 33,
+              "summary": "The expected value there.",
+              "doc": "The expected value there."
+            },
+            {
+              "kind": "field",
+              "name": "actual",
+              "id": "Mismatch.actual",
+              "signature": "actual: Json",
+              "declaration": "actual: Json",
+              "line": 35,
+              "summary": "The actual value there.",
+              "doc": "The actual value there."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "numbers_equal",
+          "id": "numbers_equal",
+          "signature": "numbers_equal(a: Json, b: Json) -> bool",
+          "declaration": "branch numbers_equal(a: Json, b: Json) -> bool",
+          "line": 39,
+          "summary": "Are two numbers equal? Ints are compared exactly; NaN equals NaN.",
+          "doc": "Are two numbers equal? Ints are compared exactly; NaN equals NaN."
+        },
+        {
+          "kind": "function",
+          "name": "first_difference",
+          "id": "first_difference",
+          "signature": "first_difference(expected: Json, actual: Json, path: str = \"$\") -> Mismatch?",
+          "declaration": "branch first_difference(expected: Json, actual: Json, path: str = \"$\") -> Mismatch?",
+          "line": 54,
+          "summary": "The first place where `actual` differs from `expected`, or none if they are equal.",
+          "doc": "The first place where `actual` differs from `expected`, or none if\nthey are equal. Numbers compare by value (1 equals 1.0); object keys\nin any order."
+        },
+        {
+          "kind": "function",
+          "name": "member_path",
+          "id": "member_path",
+          "signature": "member_path(path: str, key: str) -> str",
+          "declaration": "branch member_path(path: str, key: str) -> str",
+          "line": 106,
+          "summary": "`$.name` for a plain key, `$[\"a key\"]` for any other.",
+          "doc": "`$.name` for a plain key, `$[\"a key\"]` for any other."
+        },
+        {
+          "kind": "tree",
+          "name": "Position",
+          "id": "Position",
+          "signature": "Position",
+          "declaration": "tree Position",
+          "line": 121,
+          "summary": "Where two strings first differ: the line and column (from 1), and the number of characters they share at the start.",
+          "doc": "Where two strings first differ: the line and column (from 1), and\nthe number of characters they share at the start.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "line",
+              "id": "Position.line",
+              "signature": "line: int",
+              "declaration": "line: int",
+              "line": 123,
+              "summary": "The line of the first difference.",
+              "doc": "The line of the first difference."
+            },
+            {
+              "kind": "field",
+              "name": "column",
+              "id": "Position.column",
+              "signature": "column: int",
+              "declaration": "column: int",
+              "line": 125,
+              "summary": "The column of the first difference on that line.",
+              "doc": "The column of the first difference on that line."
+            },
+            {
+              "kind": "field",
+              "name": "common",
+              "id": "Position.common",
+              "signature": "common: int",
+              "declaration": "common: int",
+              "line": 127,
+              "summary": "How many characters the strings have in common before it.",
+              "doc": "How many characters the strings have in common before it."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "first_position",
+          "id": "first_position",
+          "signature": "first_position(expected: str, actual: str) -> Position",
+          "declaration": "branch first_position(expected: str, actual: str) -> Position",
+          "line": 131,
+          "summary": "Where `actual` first differs from `expected`.",
+          "doc": "Where `actual` first differs from `expected`."
+        },
+        {
+          "kind": "function",
+          "name": "string_lines",
+          "id": "string_lines",
+          "signature": "string_lines(expected: str, actual: str) -> list[str]",
+          "declaration": "branch string_lines(expected: str, actual: str) -> list[str]",
+          "line": 151,
+          "summary": "Lines for a message about two single-line strings: both, quoted, and a caret under the first difference when they are long.",
+          "doc": "Lines for a message about two single-line strings: both, quoted, and\na caret under the first difference when they are long."
+        },
+        {
+          "kind": "function",
+          "name": "line_diff",
+          "id": "line_diff",
+          "signature": "line_diff(expected: str, actual: str, context: int = 2) -> list[str]",
+          "declaration": "branch line_diff(expected: str, actual: str, context: int = 2) -> list[str]",
+          "line": 164,
+          "summary": "A line diff of two texts: unchanged lines start with two spaces, removed (expected) ones with `- `, added (actual) ones with `+ `.",
+          "doc": "A line diff of two texts: unchanged lines start with two spaces,\nremoved (expected) ones with `- `, added (actual) ones with `+ `.\nLong unchanged runs are cut to `context` lines around each change."
+        }
+      ]
+    },
+    {
+      "name": "expect.pattern",
+      "file": "pattern.plum",
+      "summary": "A small regular-expression engine for `to_match`: backtracking, no captures.",
+      "doc": "A small regular-expression engine for `to_match`: backtracking, no\ncaptures. Supports literals, `.`, classes `[a-z]` and `[^...]`, the\nescapes `\\d \\w \\s \\D \\W \\S \\b \\B \\n \\t \\r` and escaped punctuation,\nanchors `^ $`, groups `( )` and `(?: )`, alternation `|`, and the\nquantifiers `* + ? {n} {n,} {n,m}`, each optionally lazy with `?`. A\n`{` that doesn't start a quantifier is a literal.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Node",
+          "id": "Node",
+          "signature": "Node",
+          "declaration": "tree Node",
+          "line": 11,
+          "summary": "One piece of a compiled pattern.",
+          "doc": "One piece of a compiled pattern.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "op",
+              "id": "Node.op",
+              "signature": "op: str",
+              "declaration": "op: str",
+              "line": 12,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "ch",
+              "id": "Node.ch",
+              "signature": "ch: str = \"\"",
+              "declaration": "ch: str = \"\"",
+              "line": 13,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "ranges",
+              "id": "Node.ranges",
+              "signature": "ranges: list[int] = []",
+              "declaration": "ranges: list[int] = []",
+              "line": 14,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "negated",
+              "id": "Node.negated",
+              "signature": "negated: bool = bad",
+              "declaration": "negated: bool = bad",
+              "line": 15,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "alts",
+              "id": "Node.alts",
+              "signature": "alts: list[list[Node]] = []",
+              "declaration": "alts: list[list[Node]] = []",
+              "line": 16,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "id": "Node.min",
+              "signature": "min: int = 1",
+              "declaration": "min: int = 1",
+              "line": 17,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "id": "Node.max",
+              "signature": "max: int = 1",
+              "declaration": "max: int = 1",
+              "line": 18,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "greedy",
+              "id": "Node.greedy",
+              "signature": "greedy: bool = good",
+              "declaration": "greedy: bool = good",
+              "line": 19,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Pattern",
+          "id": "Pattern",
+          "signature": "Pattern",
+          "declaration": "tree Pattern",
+          "line": 23,
+          "summary": "A compiled pattern; make one with `compile`.",
+          "doc": "A compiled pattern; make one with `compile`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "source",
+              "id": "Pattern.source",
+              "signature": "source: str",
+              "declaration": "source: str",
+              "line": 24,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "alts",
+              "id": "Pattern.alts",
+              "signature": "alts: list[list[Node]]",
+              "declaration": "alts: list[list[Node]]",
+              "line": 25,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "search",
+              "id": "Pattern.search",
+              "signature": "search(text: str) -> bool",
+              "declaration": "branch search(text: str) -> bool",
+              "line": 28,
+              "summary": "Does the pattern match anywhere in `text`?",
+              "doc": "Does the pattern match anywhere in `text`?"
+            },
+            {
+              "kind": "method",
+              "name": "full",
+              "id": "Pattern.full",
+              "signature": "full(text: str) -> bool",
+              "declaration": "branch full(text: str) -> bool",
+              "line": 39,
+              "summary": "Does the pattern match the whole of `text`?",
+              "doc": "Does the pattern match the whole of `text`?"
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Pattern.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 45,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "compile",
+          "id": "compile",
+          "signature": "compile(source: str) -> Pattern",
+          "declaration": "branch compile(source: str) -> Pattern",
+          "line": 49,
+          "summary": "Compile `source`, or throw a `ValueError` saying what is wrong with it.",
+          "doc": "Compile `source`, or throw a `ValueError` saying what is wrong with it."
+        },
+        {
+          "kind": "function",
+          "name": "matches",
+          "id": "matches",
+          "signature": "matches(source: str, text: str) -> bool",
+          "declaration": "branch matches(source: str, text: str) -> bool",
+          "line": 59,
+          "summary": "Does `source` match anywhere in `text`?",
+          "doc": "Does `source` match anywhere in `text`?"
+        }
+      ]
+    }
+  ]
+}

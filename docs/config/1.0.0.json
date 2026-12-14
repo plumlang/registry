@@ -1,0 +1,354 @@
+{
+  "format": 1,
+  "package": {
+    "name": "config",
+    "version": "1.0.0",
+    "description": "Layered configuration: defaults, then a TOML or JSON file, then environment variables with a prefix; typed getters with clear missing-key and wrong-type errors",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "config",
+      "file": "config.plum",
+      "summary": "config: layered configuration.",
+      "doc": "config: layered configuration. Start from defaults, lay a TOML or JSON\nfile over them, then environment variables with a prefix; read values\nback with typed getters that say what is missing or wrong.\n\n```plum\nseed config\nplant c = config.Config()\nc.defaults({\"server\": {\"host\": \"localhost\", \"port\": 8080}})\nc.load_file(\"app.toml\", optional: good)\nc.load_env(\"APP\")                     # APP_SERVER_PORT=9000 wins\ndrop(c.get_int(\"server.port\"))\n```\n\nKeys are dotted paths into nested tables: `server.port` is `port` in\nthe `[server]` table. Lists are values, not tables.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "ConfigError",
+          "id": "ConfigError",
+          "signature": "ConfigError : Error",
+          "declaration": "tree ConfigError : Error",
+          "line": 25,
+          "summary": "A key that is missing, or whose value can't be read as the type asked for.",
+          "doc": "A key that is missing, or whose value can't be read as the type asked\nfor. `key` is the dotted key.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "key",
+              "id": "ConfigError.key",
+              "signature": "key: str",
+              "declaration": "key: str",
+              "line": 27,
+              "summary": "The dotted key the getter was asked for.",
+              "doc": "The dotted key the getter was asked for."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Config",
+          "id": "Config",
+          "signature": "Config",
+          "declaration": "tree Config",
+          "line": 34,
+          "summary": "A layered configuration: each layer (defaults, files, environment, `set`) replaces the keys it has and keeps the rest.",
+          "doc": "A layered configuration: each layer (defaults, files, environment,\n`set`) replaces the keys it has and keeps the rest.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "env",
+              "id": "Config.env",
+              "signature": "env: (str) -> str? = _os_env",
+              "declaration": "env: (str) -> str? = _os_env",
+              "line": 37,
+              "summary": "Where environment variables come from: `os.env` unless a test replaces it.",
+              "doc": "Where environment variables come from: `os.env` unless a test\nreplaces it."
+            },
+            {
+              "kind": "method",
+              "name": "defaults",
+              "id": "Config.defaults",
+              "signature": "defaults(values: Json)",
+              "declaration": "branch defaults(values: Json)",
+              "line": 44,
+              "summary": "Lay `values`, a map of plain data (nested maps are tables), over the configuration, with \"defaults\" as their source.",
+              "doc": "Lay `values`, a map of plain data (nested maps are tables), over the\nconfiguration, with \"defaults\" as their source. Usually the first\nlayer."
+            },
+            {
+              "kind": "method",
+              "name": "merge",
+              "id": "Config.merge",
+              "signature": "merge(values: Json, source: str)",
+              "declaration": "branch merge(values: Json, source: str)",
+              "line": 51,
+              "summary": "Lay `values` (nested maps are tables) over the configuration; each key's `source` becomes `source`.",
+              "doc": "Lay `values` (nested maps are tables) over the configuration; each\nkey's `source` becomes `source`. Throws a `ValueError` if `values`\nisn't a map."
+            },
+            {
+              "kind": "method",
+              "name": "load_file",
+              "id": "Config.load_file",
+              "signature": "load_file(file: str, optional: bool = bad) -> bool",
+              "declaration": "branch load_file(file: str, optional: bool = bad) -> bool",
+              "line": 62,
+              "summary": "Read a TOML or JSON file (by its extension: .toml or .json) and lay it over the configuration.",
+              "doc": "Read a TOML or JSON file (by its extension: .toml or .json) and lay\nit over the configuration. With `optional`, a missing file is\nskipped; otherwise it is an `IOError`. A file that doesn't parse is\na `ParseError` naming the file. Gives whether a file was read."
+            },
+            {
+              "kind": "method",
+              "name": "load_toml",
+              "id": "Config.load_toml",
+              "signature": "load_toml(text: str, source: str = \"toml\")",
+              "declaration": "branch load_toml(text: str, source: str = \"toml\")",
+              "line": 82,
+              "summary": "Lay TOML text over the configuration.",
+              "doc": "Lay TOML text over the configuration."
+            },
+            {
+              "kind": "method",
+              "name": "load_json",
+              "id": "Config.load_json",
+              "signature": "load_json(text: str, source: str = \"json\")",
+              "declaration": "branch load_json(text: str, source: str = \"json\")",
+              "line": 93,
+              "summary": "Lay JSON text (an object) over the configuration.",
+              "doc": "Lay JSON text (an object) over the configuration."
+            },
+            {
+              "kind": "method",
+              "name": "load_env",
+              "id": "Config.load_env",
+              "signature": "load_env(prefix: str, extra: list[str] = []) -> list[str]",
+              "declaration": "branch load_env(prefix: str, extra: list[str] = []) -> list[str]",
+              "line": 111,
+              "summary": "Lay environment variables over the configuration.",
+              "doc": "Lay environment variables over the configuration. For every key\nalready known, and every key in `extra`, it reads PREFIX_KEY, the\nkey in capitals with `.` and `-` as `_` (`server.port` with prefix\n\"APP\" is APP_SERVER_PORT; an empty prefix gives SERVER_PORT). A\nvalue is read as the type the key has now: whole numbers for an\nint, true/false/yes/no/on/off/1/0 for a bool, a JSON array or comma\nseparated items for a list; otherwise it is kept as text. A value\nthat doesn't fit is a `ConfigError`. Gives the keys that were set."
+            },
+            {
+              "kind": "method",
+              "name": "set",
+              "id": "Config.set",
+              "signature": "set(key: str, value: Json)",
+              "declaration": "branch set(key: str, value: Json)",
+              "line": 131,
+              "summary": "Set one key (dotted) to a value, with source \"set\".",
+              "doc": "Set one key (dotted) to a value, with source \"set\"."
+            },
+            {
+              "kind": "method",
+              "name": "has",
+              "id": "Config.has",
+              "signature": "has(key: str) -> bool",
+              "declaration": "branch has(key: str) -> bool",
+              "line": 142,
+              "summary": "Is there a value for `key`? A table counts when it has a value inside (`has(\"server\")` when `server.port` is set).",
+              "doc": "Is there a value for `key`? A table counts when it has a value\ninside (`has(\"server\")` when `server.port` is set)."
+            },
+            {
+              "kind": "method",
+              "name": "keys",
+              "id": "Config.keys",
+              "signature": "keys() -> list[str]",
+              "declaration": "branch keys() -> list[str]",
+              "line": 151,
+              "summary": "Every key with a value, dotted, in the order they were first set.",
+              "doc": "Every key with a value, dotted, in the order they were first set."
+            },
+            {
+              "kind": "method",
+              "name": "source",
+              "id": "Config.source",
+              "signature": "source(key: str) -> str?",
+              "declaration": "branch source(key: str) -> str?",
+              "line": 155,
+              "summary": "Which layer `key`'s value came from (\"defaults\", a file's path, \"env:NAME\" or \"set\"), or `none` if it has no value.",
+              "doc": "Which layer `key`'s value came from (\"defaults\", a file's path,\n\"env:NAME\" or \"set\"), or `none` if it has no value."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Config.get",
+              "signature": "get(key: str) -> Json",
+              "declaration": "branch get(key: str) -> Json",
+              "line": 159,
+              "summary": "The raw value of `key`: a `Json` (null when missing).",
+              "doc": "The raw value of `key`: a `Json` (null when missing). A table gives\na map of what is in it."
+            },
+            {
+              "kind": "method",
+              "name": "get_str",
+              "id": "Config.get_str",
+              "signature": "get_str(key: str) -> str",
+              "declaration": "branch get_str(key: str) -> str",
+              "line": 172,
+              "summary": "The value of `key` as text: text as it is, numbers and bools written out (true/false).",
+              "doc": "The value of `key` as text: text as it is, numbers and bools\nwritten out (true/false). `ConfigError` if it is missing, a list\nor a table."
+            },
+            {
+              "kind": "method",
+              "name": "get_int",
+              "id": "Config.get_int",
+              "signature": "get_int(key: str) -> int",
+              "declaration": "branch get_int(key: str) -> int",
+              "line": 182,
+              "summary": "The value of `key` as an int: a whole number, or text that is one.",
+              "doc": "The value of `key` as an int: a whole number, or text that is one.\n`ConfigError` if it is missing or isn't one."
+            },
+            {
+              "kind": "method",
+              "name": "get_float",
+              "id": "Config.get_float",
+              "signature": "get_float(key: str) -> float",
+              "declaration": "branch get_float(key: str) -> float",
+              "line": 197,
+              "summary": "The value of `key` as a float: a number, or text that is one.",
+              "doc": "The value of `key` as a float: a number, or text that is one.\n`ConfigError` if it is missing or isn't one."
+            },
+            {
+              "kind": "method",
+              "name": "get_bool",
+              "id": "Config.get_bool",
+              "signature": "get_bool(key: str) -> bool",
+              "declaration": "branch get_bool(key: str) -> bool",
+              "line": 213,
+              "summary": "The value of `key` as a bool: a bool, or text true/false, yes/no, on/off or 1/0 (any case).",
+              "doc": "The value of `key` as a bool: a bool, or text true/false, yes/no,\non/off or 1/0 (any case). `ConfigError` if it is missing or isn't\none."
+            },
+            {
+              "kind": "method",
+              "name": "get_strs",
+              "id": "Config.get_strs",
+              "signature": "get_strs(key: str) -> list[str]",
+              "declaration": "branch get_strs(key: str) -> list[str]",
+              "line": 229,
+              "summary": "The value of `key` as a list of text: a list of strings, numbers or bools, or text of comma-separated items.",
+              "doc": "The value of `key` as a list of text: a list of strings, numbers or\nbools, or text of comma-separated items. `ConfigError` if it is\nmissing or a table."
+            },
+            {
+              "kind": "method",
+              "name": "get_ints",
+              "id": "Config.get_ints",
+              "signature": "get_ints(key: str) -> list[int]",
+              "declaration": "branch get_ints(key: str) -> list[int]",
+              "line": 250,
+              "summary": "The value of `key` as a list of ints.",
+              "doc": "The value of `key` as a list of ints. `ConfigError` if it is\nmissing or an item isn't a whole number."
+            },
+            {
+              "kind": "method",
+              "name": "str_or",
+              "id": "Config.str_or",
+              "signature": "str_or(key: str, default: str) -> str",
+              "declaration": "branch str_or(key: str, default: str) -> str",
+              "line": 264,
+              "summary": "`get_str`, or `default` when the key is missing (a wrong type is still a `ConfigError`).",
+              "doc": "`get_str`, or `default` when the key is missing (a wrong type is\nstill a `ConfigError`)."
+            },
+            {
+              "kind": "method",
+              "name": "int_or",
+              "id": "Config.int_or",
+              "signature": "int_or(key: str, default: int) -> int",
+              "declaration": "branch int_or(key: str, default: int) -> int",
+              "line": 267,
+              "summary": "`get_int`, or `default` when the key is missing.",
+              "doc": "`get_int`, or `default` when the key is missing."
+            },
+            {
+              "kind": "method",
+              "name": "float_or",
+              "id": "Config.float_or",
+              "signature": "float_or(key: str, default: float) -> float",
+              "declaration": "branch float_or(key: str, default: float) -> float",
+              "line": 270,
+              "summary": "`get_float`, or `default` when the key is missing.",
+              "doc": "`get_float`, or `default` when the key is missing."
+            },
+            {
+              "kind": "method",
+              "name": "bool_or",
+              "id": "Config.bool_or",
+              "signature": "bool_or(key: str, default: bool) -> bool",
+              "declaration": "branch bool_or(key: str, default: bool) -> bool",
+              "line": 273,
+              "summary": "`get_bool`, or `default` when the key is missing.",
+              "doc": "`get_bool`, or `default` when the key is missing."
+            },
+            {
+              "kind": "method",
+              "name": "require",
+              "id": "Config.require",
+              "signature": "require(keys: list[str])",
+              "declaration": "branch require(keys: list[str])",
+              "line": 277,
+              "summary": "Throw one `ConfigError` naming every key of `keys` that has no value, if any; for checking everything a program needs at start.",
+              "doc": "Throw one `ConfigError` naming every key of `keys` that has no\nvalue, if any; for checking everything a program needs at start."
+            },
+            {
+              "kind": "method",
+              "name": "section",
+              "id": "Config.section",
+              "signature": "section(prefix: str) -> Config",
+              "declaration": "branch section(prefix: str) -> Config",
+              "line": 288,
+              "summary": "The keys under `prefix` (a table's dotted name) as a configuration of their own, without the prefix: `section(\"server\")` has `port` for `server.port`.",
+              "doc": "The keys under `prefix` (a table's dotted name) as a configuration\nof their own, without the prefix: `section(\"server\")` has `port`\nfor `server.port`."
+            },
+            {
+              "kind": "method",
+              "name": "to_json",
+              "id": "Config.to_json",
+              "signature": "to_json() -> Json",
+              "declaration": "branch to_json() -> Json",
+              "line": 302,
+              "summary": "The whole configuration as nested plain data (tables as maps), for `json.stringify` or `toml.stringify`.",
+              "doc": "The whole configuration as nested plain data (tables as maps), for\n`json.stringify` or `toml.stringify`."
+            },
+            {
+              "kind": "method",
+              "name": "describe",
+              "id": "Config.describe",
+              "signature": "describe(hide: list[str] = [\"password\", \"secret\", \"token\", \"key\"]) -> str",
+              "declaration": "branch describe(hide: list[str] = [\"password\", \"secret\", \"token\", \"key\"]) -> str",
+              "line": 307,
+              "summary": "Every key, its value as JSON, and where it came from, one per line: for a `--show-config` option.",
+              "doc": "Every key, its value as JSON, and where it came from, one per line:\nfor a `--show-config` option. Values of keys whose name contains\nany of `hide` (any case) are written as `***`."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Config.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 317,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "env_name",
+          "id": "env_name",
+          "signature": "env_name(prefix: str, key: str) -> str",
+          "declaration": "branch env_name(prefix: str, key: str) -> str",
+          "line": 380,
+          "summary": "The environment variable `load_env` reads for `key`: the prefix and the key in capitals joined by `_`, with `.` and `-` as `_`.",
+          "doc": "The environment variable `load_env` reads for `key`: the prefix and\nthe key in capitals joined by `_`, with `.` and `-` as `_`.\n`env_name(\"APP\", \"server.port\")` is \"APP_SERVER_PORT\"."
+        },
+        {
+          "kind": "function",
+          "name": "parse_bool",
+          "id": "parse_bool",
+          "signature": "parse_bool(text: str) -> bool?",
+          "declaration": "branch parse_bool(text: str) -> bool?",
+          "line": 390,
+          "summary": "true/false, yes/no, on/off or 1/0, in any case and with spaces around, as a bool; `none` for anything else.",
+          "doc": "true/false, yes/no, on/off or 1/0, in any case and with spaces around,\nas a bool; `none` for anything else."
+        },
+        {
+          "kind": "function",
+          "name": "from_defaults",
+          "id": "from_defaults",
+          "signature": "from_defaults(values: Json) -> Config",
+          "declaration": "branch from_defaults(values: Json) -> Config",
+          "line": 402,
+          "summary": "A configuration from defaults alone; add layers with its methods.",
+          "doc": "A configuration from defaults alone; add layers with its methods."
+        }
+      ]
+    }
+  ]
+}

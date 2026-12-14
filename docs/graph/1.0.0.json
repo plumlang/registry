@@ -1,0 +1,456 @@
+{
+  "format": 1,
+  "package": {
+    "name": "graph",
+    "version": "1.0.0",
+    "description": "Directed and undirected graphs: BFS, DFS, shortest and cheapest paths (Dijkstra), topological sort, cycle detection, connected and strongly connected components, DOT output",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "graph",
+      "file": "graph.plum",
+      "summary": "graph: directed and undirected graphs with `str` node names and `float` edge weights, and the classic algorithms on them.",
+      "doc": "graph: directed and undirected graphs with `str` node names and\n`float` edge weights, and the classic algorithms on them.\n\n```plum\nseed graph\nplant g = graph.Graph(directed: good)\ng.add_edge(\"wake\", \"coffee\")\ng.add_edge(\"coffee\", \"work\")\ng.add_edge(\"wake\", \"shower\")\ng.add_edge(\"shower\", \"work\")\ng.topological_sort()          # [\"wake\", \"coffee\", \"shower\", \"work\"]\n```\n\nNodes and each node's neighbours keep the order they were added in, so\nevery result is the same from run to run.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Edge",
+          "id": "Edge",
+          "signature": "Edge",
+          "declaration": "tree Edge",
+          "line": 19,
+          "summary": "An edge: where it starts, where it ends, and its weight.",
+          "doc": "An edge: where it starts, where it ends, and its weight. In an\nundirected graph `from` and `to` are in the order the edge was added.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "from",
+              "id": "Edge.from",
+              "signature": "from: str",
+              "declaration": "from: str",
+              "line": 21,
+              "summary": "The node it starts at.",
+              "doc": "The node it starts at."
+            },
+            {
+              "kind": "field",
+              "name": "to",
+              "id": "Edge.to",
+              "signature": "to: str",
+              "declaration": "to: str",
+              "line": 23,
+              "summary": "The node it ends at.",
+              "doc": "The node it ends at."
+            },
+            {
+              "kind": "field",
+              "name": "weight",
+              "id": "Edge.weight",
+              "signature": "weight: float",
+              "declaration": "weight: float",
+              "line": 25,
+              "summary": "Its weight (1.0 unless given).",
+              "doc": "Its weight (1.0 unless given)."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Edge.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 28,
+              "summary": "Like `a -> b (2.5)`.",
+              "doc": "Like `a -> b (2.5)`."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Path",
+          "id": "Path",
+          "signature": "Path",
+          "declaration": "tree Path",
+          "line": 33,
+          "summary": "A path found by `cheapest_path`: its nodes from start to end, and the sum of its edges' weights.",
+          "doc": "A path found by `cheapest_path`: its nodes from start to end, and the\nsum of its edges' weights.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "nodes",
+              "id": "Path.nodes",
+              "signature": "nodes: list[str]",
+              "declaration": "nodes: list[str]",
+              "line": 35,
+              "summary": "The nodes, from the start to the end.",
+              "doc": "The nodes, from the start to the end."
+            },
+            {
+              "kind": "field",
+              "name": "cost",
+              "id": "Path.cost",
+              "signature": "cost: float",
+              "declaration": "cost: float",
+              "line": 37,
+              "summary": "The sum of the weights of its edges.",
+              "doc": "The sum of the weights of its edges."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Path.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 40,
+              "summary": "Like `a -> b -> c (4.0)`.",
+              "doc": "Like `a -> b -> c (4.0)`."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Graph",
+          "id": "Graph",
+          "signature": "Graph",
+          "declaration": "tree Graph",
+          "line": 46,
+          "summary": "A graph: directed (edges go one way) or undirected (both ways).",
+          "doc": "A graph: directed (edges go one way) or undirected (both ways). At\nmost one edge joins two nodes in each direction; adding it again\nchanges its weight. An edge from a node to itself is allowed.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Graph.init",
+              "signature": "Graph(directed: bool = bad)",
+              "declaration": "Graph(directed: bool = bad)",
+              "line": 53,
+              "summary": "An empty graph, undirected unless `directed` is good.",
+              "doc": "An empty graph, undirected unless `directed` is good."
+            },
+            {
+              "kind": "method",
+              "name": "is_directed",
+              "id": "Graph.is_directed",
+              "signature": "is_directed() -> bool",
+              "declaration": "branch is_directed() -> bool",
+              "line": 58,
+              "summary": "Is it directed?",
+              "doc": "Is it directed?"
+            },
+            {
+              "kind": "method",
+              "name": "add_node",
+              "id": "Graph.add_node",
+              "signature": "add_node(node: str) -> bool",
+              "declaration": "branch add_node(node: str) -> bool",
+              "line": 61,
+              "summary": "Add a node with no edges; good if it is new.",
+              "doc": "Add a node with no edges; good if it is new."
+            },
+            {
+              "kind": "method",
+              "name": "add_edge",
+              "id": "Graph.add_edge",
+              "signature": "add_edge(from: str, to: str, weight: float = 1.0)",
+              "declaration": "branch add_edge(from: str, to: str, weight: float = 1.0)",
+              "line": 72,
+              "summary": "Add an edge (and its nodes, if they are new) with a weight, 1.0 unless given.",
+              "doc": "Add an edge (and its nodes, if they are new) with a weight, 1.0\nunless given. An edge that is already there gets the new weight."
+            },
+            {
+              "kind": "method",
+              "name": "remove_edge",
+              "id": "Graph.remove_edge",
+              "signature": "remove_edge(from: str, to: str) -> bool",
+              "declaration": "branch remove_edge(from: str, to: str) -> bool",
+              "line": 85,
+              "summary": "Take an edge out; good if it was there.",
+              "doc": "Take an edge out; good if it was there. The nodes stay."
+            },
+            {
+              "kind": "method",
+              "name": "remove_node",
+              "id": "Graph.remove_node",
+              "signature": "remove_node(node: str) -> bool",
+              "declaration": "branch remove_node(node: str) -> bool",
+              "line": 98,
+              "summary": "Take a node out with all its edges; good if it was there.",
+              "doc": "Take a node out with all its edges; good if it was there."
+            },
+            {
+              "kind": "method",
+              "name": "has_node",
+              "id": "Graph.has_node",
+              "signature": "has_node(node: str) -> bool",
+              "declaration": "branch has_node(node: str) -> bool",
+              "line": 114,
+              "summary": "Is `node` in the graph?",
+              "doc": "Is `node` in the graph?"
+            },
+            {
+              "kind": "method",
+              "name": "has_edge",
+              "id": "Graph.has_edge",
+              "signature": "has_edge(from: str, to: str) -> bool",
+              "declaration": "branch has_edge(from: str, to: str) -> bool",
+              "line": 117,
+              "summary": "Is there an edge from `from` to `to` (either way, if undirected)?",
+              "doc": "Is there an edge from `from` to `to` (either way, if undirected)?"
+            },
+            {
+              "kind": "method",
+              "name": "weight",
+              "id": "Graph.weight",
+              "signature": "weight(from: str, to: str) -> float?",
+              "declaration": "branch weight(from: str, to: str) -> float?",
+              "line": 126,
+              "summary": "The weight of the edge from `from` to `to`, or `none` if there is no such edge.",
+              "doc": "The weight of the edge from `from` to `to`, or `none` if there is\nno such edge."
+            },
+            {
+              "kind": "method",
+              "name": "nodes",
+              "id": "Graph.nodes",
+              "signature": "nodes() -> list[str]",
+              "declaration": "branch nodes() -> list[str]",
+              "line": 134,
+              "summary": "Every node, in the order they were added.",
+              "doc": "Every node, in the order they were added."
+            },
+            {
+              "kind": "method",
+              "name": "edges",
+              "id": "Graph.edges",
+              "signature": "edges() -> list[Edge]",
+              "declaration": "branch edges() -> list[Edge]",
+              "line": 137,
+              "summary": "Every edge; in an undirected graph each one once.",
+              "doc": "Every edge; in an undirected graph each one once."
+            },
+            {
+              "kind": "method",
+              "name": "node_count",
+              "id": "Graph.node_count",
+              "signature": "node_count() -> int",
+              "declaration": "branch node_count() -> int",
+              "line": 155,
+              "summary": "How many nodes.",
+              "doc": "How many nodes."
+            },
+            {
+              "kind": "method",
+              "name": "edge_count",
+              "id": "Graph.edge_count",
+              "signature": "edge_count() -> int",
+              "declaration": "branch edge_count() -> int",
+              "line": 158,
+              "summary": "How many edges (an undirected edge counts once).",
+              "doc": "How many edges (an undirected edge counts once)."
+            },
+            {
+              "kind": "method",
+              "name": "neighbors",
+              "id": "Graph.neighbors",
+              "signature": "neighbors(node: str) -> list[str]",
+              "declaration": "branch neighbors(node: str) -> list[str]",
+              "line": 162,
+              "summary": "The nodes an edge from `node` leads to (all its neighbours, if undirected).",
+              "doc": "The nodes an edge from `node` leads to (all its neighbours, if\nundirected). `ValueError` if there is no such node."
+            },
+            {
+              "kind": "method",
+              "name": "predecessors",
+              "id": "Graph.predecessors",
+              "signature": "predecessors(node: str) -> list[str]",
+              "declaration": "branch predecessors(node: str) -> list[str]",
+              "line": 168,
+              "summary": "The nodes with an edge to `node` (its neighbours, if undirected).",
+              "doc": "The nodes with an edge to `node` (its neighbours, if undirected)."
+            },
+            {
+              "kind": "method",
+              "name": "out_degree",
+              "id": "Graph.out_degree",
+              "signature": "out_degree(node: str) -> int",
+              "declaration": "branch out_degree(node: str) -> int",
+              "line": 175,
+              "summary": "How many edges leave `node` (for undirected graphs, its degree; a loop to itself counts once).",
+              "doc": "How many edges leave `node` (for undirected graphs, its degree; a\nloop to itself counts once)."
+            },
+            {
+              "kind": "method",
+              "name": "in_degree",
+              "id": "Graph.in_degree",
+              "signature": "in_degree(node: str) -> int",
+              "declaration": "branch in_degree(node: str) -> int",
+              "line": 178,
+              "summary": "How many edges arrive at `node`.",
+              "doc": "How many edges arrive at `node`."
+            },
+            {
+              "kind": "method",
+              "name": "bfs",
+              "id": "Graph.bfs",
+              "signature": "bfs(start: str) -> list[str]",
+              "declaration": "branch bfs(start: str) -> list[str]",
+              "line": 182,
+              "summary": "The nodes reachable from `start`, breadth first: `start`, then its neighbours, then theirs.",
+              "doc": "The nodes reachable from `start`, breadth first: `start`, then its\nneighbours, then theirs."
+            },
+            {
+              "kind": "method",
+              "name": "dfs",
+              "id": "Graph.dfs",
+              "signature": "dfs(start: str) -> list[str]",
+              "declaration": "branch dfs(start: str) -> list[str]",
+              "line": 201,
+              "summary": "The nodes reachable from `start`, depth first, each when it is first reached (pre-order), neighbours in the order they were added.",
+              "doc": "The nodes reachable from `start`, depth first, each when it is\nfirst reached (pre-order), neighbours in the order they were added."
+            },
+            {
+              "kind": "method",
+              "name": "shortest_path",
+              "id": "Graph.shortest_path",
+              "signature": "shortest_path(from: str, to: str) -> list[str]?",
+              "declaration": "branch shortest_path(from: str, to: str) -> list[str]?",
+              "line": 227,
+              "summary": "A path from `from` to `to` with the fewest edges (weights are ignored), as its nodes, or `none` if `to` can't be reached.",
+              "doc": "A path from `from` to `to` with the fewest edges (weights are\nignored), as its nodes, or `none` if `to` can't be reached."
+            },
+            {
+              "kind": "method",
+              "name": "hops",
+              "id": "Graph.hops",
+              "signature": "hops(from: str) -> map[str, int]",
+              "declaration": "branch hops(from: str) -> map[str, int]",
+              "line": 253,
+              "summary": "The number of edges on a shortest path from `from` to every node it reaches (0 for `from` itself).",
+              "doc": "The number of edges on a shortest path from `from` to every node it\nreaches (0 for `from` itself)."
+            },
+            {
+              "kind": "method",
+              "name": "cheapest_path",
+              "id": "Graph.cheapest_path",
+              "signature": "cheapest_path(from: str, to: str) -> Path?",
+              "declaration": "branch cheapest_path(from: str, to: str) -> Path?",
+              "line": 274,
+              "summary": "The path from `from` to `to` whose weights add up to the least (Dijkstra's algorithm), or `none` if `to` can't be reached.",
+              "doc": "The path from `from` to `to` whose weights add up to the least\n(Dijkstra's algorithm), or `none` if `to` can't be reached.\n`ValueError` if the graph has an edge with a negative weight."
+            },
+            {
+              "kind": "method",
+              "name": "distances",
+              "id": "Graph.distances",
+              "signature": "distances(from: str) -> map[str, float]",
+              "declaration": "branch distances(from: str) -> map[str, float]",
+              "line": 286,
+              "summary": "The least total weight from `from` to every node it reaches (0.0 for `from`), by Dijkstra's algorithm; `ValueError` on a negative weight.",
+              "doc": "The least total weight from `from` to every node it reaches (0.0\nfor `from`), by Dijkstra's algorithm; `ValueError` on a negative\nweight."
+            },
+            {
+              "kind": "method",
+              "name": "topological_sort",
+              "id": "Graph.topological_sort",
+              "signature": "topological_sort() -> list[str]",
+              "declaration": "branch topological_sort() -> list[str]",
+              "line": 292,
+              "summary": "The nodes in an order where every edge goes from an earlier node to a later one (Kahn's algorithm; ties keep the order nodes were added).",
+              "doc": "The nodes in an order where every edge goes from an earlier node to\na later one (Kahn's algorithm; ties keep the order nodes were\nadded). Directed graphs only. `ValueError` naming a cycle if there\nis one, like \"the graph has a cycle: a -> b -> a\"."
+            },
+            {
+              "kind": "method",
+              "name": "find_cycle",
+              "id": "Graph.find_cycle",
+              "signature": "find_cycle() -> list[str]?",
+              "declaration": "branch find_cycle() -> list[str]?",
+              "line": 325,
+              "summary": "A cycle, as its nodes with the first repeated at the end (`[\"a\", \"b\", \"a\"]`; a loop is `[\"a\", \"a\"]`), or `none` if there is none.",
+              "doc": "A cycle, as its nodes with the first repeated at the end\n(`[\"a\", \"b\", \"a\"]`; a loop is `[\"a\", \"a\"]`), or `none` if there is\nnone. In an undirected graph an edge doesn't make a cycle by\nitself: a cycle needs three nodes, or a loop."
+            },
+            {
+              "kind": "method",
+              "name": "has_cycle",
+              "id": "Graph.has_cycle",
+              "signature": "has_cycle() -> bool",
+              "declaration": "branch has_cycle() -> bool",
+              "line": 367,
+              "summary": "Does the graph have a cycle (see `find_cycle`)?",
+              "doc": "Does the graph have a cycle (see `find_cycle`)?"
+            },
+            {
+              "kind": "method",
+              "name": "components",
+              "id": "Graph.components",
+              "signature": "components() -> list[list[str]]",
+              "declaration": "branch components() -> list[list[str]]",
+              "line": 372,
+              "summary": "The connected components: groups of nodes joined by paths, ignoring the edges' directions (weakly connected, for a directed graph).",
+              "doc": "The connected components: groups of nodes joined by paths, ignoring\nthe edges' directions (weakly connected, for a directed graph). In\nthe order of their first nodes, each in breadth-first order."
+            },
+            {
+              "kind": "method",
+              "name": "is_connected",
+              "id": "Graph.is_connected",
+              "signature": "is_connected() -> bool",
+              "declaration": "branch is_connected() -> bool",
+              "line": 399,
+              "summary": "Is every node reachable from every other, ignoring directions? (An empty graph counts as connected.)",
+              "doc": "Is every node reachable from every other, ignoring directions?\n(An empty graph counts as connected.)"
+            },
+            {
+              "kind": "method",
+              "name": "strongly_connected",
+              "id": "Graph.strongly_connected",
+              "signature": "strongly_connected() -> list[list[str]]",
+              "declaration": "branch strongly_connected() -> list[list[str]]",
+              "line": 405,
+              "summary": "The strongly connected components of a directed graph: groups where every node reaches every other along the edges' directions (Kosaraju's algorithm).",
+              "doc": "The strongly connected components of a directed graph: groups where\nevery node reaches every other along the edges' directions\n(Kosaraju's algorithm). For an undirected graph, the same as\n`components`."
+            },
+            {
+              "kind": "method",
+              "name": "reversed",
+              "id": "Graph.reversed",
+              "signature": "reversed() -> Graph",
+              "declaration": "branch reversed() -> Graph",
+              "line": 463,
+              "summary": "A directed graph with every edge turned around (a copy, for an undirected graph).",
+              "doc": "A directed graph with every edge turned around (a copy, for an\nundirected graph)."
+            },
+            {
+              "kind": "method",
+              "name": "to_dot",
+              "id": "Graph.to_dot",
+              "signature": "to_dot(name: str = \"G\") -> str",
+              "declaration": "branch to_dot(name: str = \"G\") -> str",
+              "line": 476,
+              "summary": "The graph in Graphviz DOT, for `dot -Tsvg`.",
+              "doc": "The graph in Graphviz DOT, for `dot -Tsvg`. Weights other than 1.0\nbecome edge labels."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Graph.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 493,
+              "summary": "A short description, like `Graph(directed, 3 nodes, 2 edges)`.",
+              "doc": "A short description, like `Graph(directed, 3 nodes, 2 edges)`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "from_edges",
+          "id": "from_edges",
+          "signature": "from_edges(pairs: list[list[str]], directed: bool = bad) -> Graph",
+          "declaration": "branch from_edges(pairs: list[list[str]], directed: bool = bad) -> Graph",
+          "line": 553,
+          "summary": "A graph from a list of `[from, to]` pairs, undirected unless `directed` is good; every edge weighs 1.0.",
+          "doc": "A graph from a list of `[from, to]` pairs, undirected unless\n`directed` is good; every edge weighs 1.0. `ValueError` if a pair\ndoesn't have exactly two names."
+        }
+      ]
+    }
+  ]
+}

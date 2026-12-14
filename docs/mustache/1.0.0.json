@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "package": {
+    "name": "mustache",
+    "version": "1.0.0",
+    "description": "Mustache templates: escaped and raw variables, sections, inverted sections, comments, partials and set delimiters, passing the official spec's cases",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "mustache",
+      "file": "mustache.plum",
+      "summary": "mustache: logic-less Mustache templates.",
+      "doc": "mustache: logic-less Mustache templates.\n\nVariables (HTML-escaped by default), sections, inverted sections,\ncomments, partials and set delimiters, with the whitespace rules of the\nMustache specification (without lambdas or inheritance). The data\nis a `Json` value: maps, lists, strings, numbers, bools and `none`.\n\n```plum\nseed mustache\nplant data: Json = {\"name\": \"Ada\", \"langs\": [\"Plum\", \"C\"]}\ndrop(mustache.render(\"Hi \\{\\{name\\}\\}!\\{\\{#langs\\}\\} \\{\\{.\\}\\}\\{\\{/langs\\}\\}\", data))\n# Hi Ada! Plum C\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "TemplateError",
+          "id": "TemplateError",
+          "signature": "TemplateError : ValueError",
+          "declaration": "tree TemplateError : ValueError",
+          "line": 20,
+          "summary": "A template that can't be read: an unclosed tag or section, a section closed with the wrong name, or a bad set-delimiters tag.",
+          "doc": "A template that can't be read: an unclosed tag or section, a section\nclosed with the wrong name, or a bad set-delimiters tag. `line` is the\nline of the template where the problem is, counting from 1.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "line",
+              "id": "TemplateError.line",
+              "signature": "line: int",
+              "declaration": "line: int",
+              "line": 21,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Template",
+          "id": "Template",
+          "signature": "Template",
+          "declaration": "tree Template",
+          "line": 262,
+          "summary": "A compiled template: parse once with `compile`, render many times.",
+          "doc": "A compiled template: parse once with `compile`, render many times.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "render",
+              "id": "Template.render",
+              "signature": "render(data: Json, partials: map[str, str] = {:}) -> str",
+              "declaration": "branch render(data: Json, partials: map[str, str] = {:}) -> str",
+              "line": 267,
+              "summary": "The template filled in with `data`, with `partials` by name for `{{>name}}` tags (a missing partial renders as nothing).",
+              "doc": "The template filled in with `data`, with `partials` by name for\n`{{>name}}` tags (a missing partial renders as nothing)."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "compile",
+          "id": "compile",
+          "signature": "compile(template: str) -> Template",
+          "declaration": "branch compile(template: str) -> Template",
+          "line": 275,
+          "summary": "Parse `template` into a `Template`.",
+          "doc": "Parse `template` into a `Template`. Throws a `TemplateError` (a\n`ValueError`) for an unclosed tag or section or a mismatched close."
+        },
+        {
+          "kind": "function",
+          "name": "render",
+          "id": "render",
+          "signature": "render(template: str, data: Json, partials: map[str, str] = {:}) -> str",
+          "declaration": "branch render(template: str, data: Json, partials: map[str, str] = {:}) -> str",
+          "line": 279,
+          "summary": "Render `template` with `data` and the `partials`; the same as `compile(template).render(data, partials)`.",
+          "doc": "Render `template` with `data` and the `partials`; the same as\n`compile(template).render(data, partials)`."
+        },
+        {
+          "kind": "function",
+          "name": "escape_html",
+          "id": "escape_html",
+          "signature": "escape_html(text: str) -> str",
+          "declaration": "branch escape_html(text: str) -> str",
+          "line": 283,
+          "summary": "`text` with `&`, `<`, `>`, `\"` and `'` written as HTML entities, as `{{name}}` writes values.",
+          "doc": "`text` with `&`, `<`, `>`, `\"` and `'` written as HTML entities, as\n`{{name}}` writes values."
+        },
+        {
+          "kind": "function",
+          "name": "is_falsey",
+          "id": "is_falsey",
+          "signature": "is_falsey(value: Json) -> bool",
+          "declaration": "branch is_falsey(value: Json) -> bool",
+          "line": 300,
+          "summary": "Is `value` false for a section? `none`, `bad`, `\"\"` and an empty list are; everything else (0 and empty maps included) is true.",
+          "doc": "Is `value` false for a section? `none`, `bad`, `\"\"` and an empty list\nare; everything else (0 and empty maps included) is true."
+        },
+        {
+          "kind": "function",
+          "name": "to_text",
+          "id": "to_text",
+          "signature": "to_text(value: Json) -> str",
+          "declaration": "branch to_text(value: Json) -> str",
+          "line": 320,
+          "summary": "How `{{name}}` writes a value: strings as they are, whole numbers without a point, other numbers as Plumlang prints them, bools as `true` and `false`, `none` as nothing, and lists and maps as JSON.",
+          "doc": "How `{{name}}` writes a value: strings as they are, whole numbers\nwithout a point, other numbers as Plumlang prints them, bools as `true`\nand `false`, `none` as nothing, and lists and maps as JSON."
+        }
+      ]
+    }
+  ]
+}

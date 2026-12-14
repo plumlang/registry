@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "package": {
+    "name": "inflect",
+    "version": "1.0.0",
+    "description": "English inflection: plurals and singulars of nouns, a/an, ordinals (21st, twenty-first), numbers in words, and camelCase, snake_case, kebab-case and Title Case conversions",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "inflect",
+      "file": "inflect.plum",
+      "summary": "inflect: English words that change with number and case.",
+      "doc": "inflect: English words that change with number and case.\n\nPlurals and singulars of nouns, \"a\" or \"an\", ordinals (\"21st\",\n\"twenty-first\"), numbers in words, and conversions between camelCase,\nPascalCase, snake_case, kebab-case and Title Case.\n\n```plum\nseed inflect\ndrop(inflect.plural(\"child\"))           # children\ndrop(inflect.quantity(3, \"box\"))        # 3 boxes\ndrop(inflect.snake_case(\"HTTPServer\"))  # http_server\n```",
+      "items": [
+        {
+          "kind": "function",
+          "name": "plural",
+          "id": "plural",
+          "signature": "plural(word: str) -> str",
+          "declaration": "branch plural(word: str) -> str",
+          "line": 194,
+          "summary": "The plural of an English noun: `plural(\"city\")` is \"cities\", `plural(\"child\")` is \"children\", `plural(\"sheep\")` is \"sheep\".",
+          "doc": "The plural of an English noun: `plural(\"city\")` is \"cities\",\n`plural(\"child\")` is \"children\", `plural(\"sheep\")` is \"sheep\". A capital\nfirst letter or an all-capitals word is kept. In a phrase of several\nwords, only the last changes (\"ice cream\" gives \"ice creams\")."
+        },
+        {
+          "kind": "function",
+          "name": "singular",
+          "id": "singular",
+          "signature": "singular(word: str) -> str",
+          "declaration": "branch singular(word: str) -> str",
+          "line": 201,
+          "summary": "The singular of an English noun: `singular(\"cities\")` is \"city\", `singular(\"children\")` is \"child\".",
+          "doc": "The singular of an English noun: `singular(\"cities\")` is \"city\",\n`singular(\"children\")` is \"child\". A word that is already singular is\ngiven back unchanged. Case is kept as in `plural`."
+        },
+        {
+          "kind": "function",
+          "name": "is_uncountable",
+          "id": "is_uncountable",
+          "signature": "is_uncountable(word: str) -> bool",
+          "declaration": "branch is_uncountable(word: str) -> bool",
+          "line": 207,
+          "summary": "Is `word` an uncountable noun (\"sheep\", \"information\"), the same in the singular and the plural?",
+          "doc": "Is `word` an uncountable noun (\"sheep\", \"information\"), the same in the\nsingular and the plural?"
+        },
+        {
+          "kind": "function",
+          "name": "pluralize",
+          "id": "pluralize",
+          "signature": "pluralize(word: str, count: int) -> str",
+          "declaration": "branch pluralize(word: str, count: int) -> str",
+          "line": 211,
+          "summary": "`word` as it goes with `count`: singular when `count` is 1 or -1, plural otherwise (`pluralize(\"file\", 0)` is \"files\").",
+          "doc": "`word` as it goes with `count`: singular when `count` is 1 or -1,\nplural otherwise (`pluralize(\"file\", 0)` is \"files\")."
+        },
+        {
+          "kind": "function",
+          "name": "quantity",
+          "id": "quantity",
+          "signature": "quantity(count: int, word: str) -> str",
+          "declaration": "branch quantity(count: int, word: str) -> str",
+          "line": 220,
+          "summary": "The count and the word that goes with it: `quantity(1, \"file\")` is \"1 file\", `quantity(3, \"box\")` is \"3 boxes\".",
+          "doc": "The count and the word that goes with it: `quantity(1, \"file\")` is\n\"1 file\", `quantity(3, \"box\")` is \"3 boxes\"."
+        },
+        {
+          "kind": "function",
+          "name": "article",
+          "id": "article",
+          "signature": "article(word: str) -> str",
+          "declaration": "branch article(word: str) -> str",
+          "line": 324,
+          "summary": "\"a\" or \"an\" for the word that follows: \"an\" before a vowel sound (\"an apple\", \"an hour\", \"an FBI agent\"), \"a\" before a consonant sound (\"a user\", \"a one-off\", \"a European\").",
+          "doc": "\"a\" or \"an\" for the word that follows: \"an\" before a vowel sound\n(\"an apple\", \"an hour\", \"an FBI agent\"), \"a\" before a consonant sound\n(\"a user\", \"a one-off\", \"a European\")."
+        },
+        {
+          "kind": "function",
+          "name": "with_article",
+          "id": "with_article",
+          "signature": "with_article(word: str) -> str",
+          "declaration": "branch with_article(word: str) -> str",
+          "line": 356,
+          "summary": "The word with its article: `with_article(\"apple\")` is \"an apple\".",
+          "doc": "The word with its article: `with_article(\"apple\")` is \"an apple\"."
+        },
+        {
+          "kind": "function",
+          "name": "ordinal_suffix",
+          "id": "ordinal_suffix",
+          "signature": "ordinal_suffix(n: int) -> str",
+          "declaration": "branch ordinal_suffix(n: int) -> str",
+          "line": 362,
+          "summary": "The suffix of an ordinal number: \"st\", \"nd\", \"rd\" or \"th\" (`ordinal_suffix(11)` is \"th\", `ordinal_suffix(22)` is \"nd\").",
+          "doc": "The suffix of an ordinal number: \"st\", \"nd\", \"rd\" or \"th\"\n(`ordinal_suffix(11)` is \"th\", `ordinal_suffix(22)` is \"nd\")."
+        },
+        {
+          "kind": "function",
+          "name": "ordinal",
+          "id": "ordinal",
+          "signature": "ordinal(n: int) -> str",
+          "declaration": "branch ordinal(n: int) -> str",
+          "line": 382,
+          "summary": "The number with its ordinal suffix: `ordinal(21)` is \"21st\".",
+          "doc": "The number with its ordinal suffix: `ordinal(21)` is \"21st\"."
+        },
+        {
+          "kind": "function",
+          "name": "number_to_words",
+          "id": "number_to_words",
+          "signature": "number_to_words(n: int) -> str",
+          "declaration": "branch number_to_words(n: int) -> str",
+          "line": 409,
+          "summary": "The number in English words, without \"and\": `number_to_words(1234)` is \"one thousand two hundred thirty-four\", `number_to_words(-5)` is \"minus five\".",
+          "doc": "The number in English words, without \"and\": `number_to_words(1234)` is\n\"one thousand two hundred thirty-four\", `number_to_words(-5)` is\n\"minus five\". Every int works, up to the quintillions."
+        },
+        {
+          "kind": "function",
+          "name": "ordinal_words",
+          "id": "ordinal_words",
+          "signature": "ordinal_words(n: int) -> str",
+          "declaration": "branch ordinal_words(n: int) -> str",
+          "line": 449,
+          "summary": "The ordinal number in words: `ordinal_words(1)` is \"first\", `ordinal_words(42)` is \"forty-second\", `ordinal_words(100)` is \"one hundredth\".",
+          "doc": "The ordinal number in words: `ordinal_words(1)` is \"first\",\n`ordinal_words(42)` is \"forty-second\", `ordinal_words(100)` is\n\"one hundredth\"."
+        },
+        {
+          "kind": "function",
+          "name": "words",
+          "id": "words",
+          "signature": "words(text: str) -> list[str]",
+          "declaration": "branch words(text: str) -> list[str]",
+          "line": 479,
+          "summary": "The words in an identifier or phrase, as they were written: split at spaces, punctuation, `_` and `-`, and where case changes (`words(\"parseHTTPResponse2\")` is [\"parse\", \"HTTP\", \"Response2\"]).",
+          "doc": "The words in an identifier or phrase, as they were written: split at\nspaces, punctuation, `_` and `-`, and where case changes\n(`words(\"parseHTTPResponse2\")` is [\"parse\", \"HTTP\", \"Response2\"]).\nDigits stay with the word before them."
+        },
+        {
+          "kind": "function",
+          "name": "capitalize",
+          "id": "capitalize",
+          "signature": "capitalize(text: str) -> str",
+          "declaration": "branch capitalize(text: str) -> str",
+          "line": 510,
+          "summary": "The text with its first character a capital and the rest small: `capitalize(\"hELLO\")` is \"Hello\".",
+          "doc": "The text with its first character a capital and the rest small:\n`capitalize(\"hELLO\")` is \"Hello\"."
+        },
+        {
+          "kind": "function",
+          "name": "camel_case",
+          "id": "camel_case",
+          "signature": "camel_case(text: str) -> str",
+          "declaration": "branch camel_case(text: str) -> str",
+          "line": 519,
+          "summary": "camelCase: `camel_case(\"user id\")` is \"userId\", `camel_case(\"HTTPServer\")` is \"httpServer\".",
+          "doc": "camelCase: `camel_case(\"user id\")` is \"userId\", `camel_case(\"HTTPServer\")`\nis \"httpServer\"."
+        },
+        {
+          "kind": "function",
+          "name": "pascal_case",
+          "id": "pascal_case",
+          "signature": "pascal_case(text: str) -> str",
+          "declaration": "branch pascal_case(text: str) -> str",
+          "line": 528,
+          "summary": "PascalCase: `pascal_case(\"user_id\")` is \"UserId\".",
+          "doc": "PascalCase: `pascal_case(\"user_id\")` is \"UserId\"."
+        },
+        {
+          "kind": "function",
+          "name": "snake_case",
+          "id": "snake_case",
+          "signature": "snake_case(text: str) -> str",
+          "declaration": "branch snake_case(text: str) -> str",
+          "line": 531,
+          "summary": "snake_case: `snake_case(\"userId\")` is \"user_id\".",
+          "doc": "snake_case: `snake_case(\"userId\")` is \"user_id\"."
+        },
+        {
+          "kind": "function",
+          "name": "kebab_case",
+          "id": "kebab_case",
+          "signature": "kebab_case(text: str) -> str",
+          "declaration": "branch kebab_case(text: str) -> str",
+          "line": 534,
+          "summary": "kebab-case: `kebab_case(\"UserId\")` is \"user-id\".",
+          "doc": "kebab-case: `kebab_case(\"UserId\")` is \"user-id\"."
+        },
+        {
+          "kind": "function",
+          "name": "constant_case",
+          "id": "constant_case",
+          "signature": "constant_case(text: str) -> str",
+          "declaration": "branch constant_case(text: str) -> str",
+          "line": 537,
+          "summary": "CONSTANT_CASE: `constant_case(\"userId\")` is \"USER_ID\".",
+          "doc": "CONSTANT_CASE: `constant_case(\"userId\")` is \"USER_ID\"."
+        },
+        {
+          "kind": "function",
+          "name": "title_case",
+          "id": "title_case",
+          "signature": "title_case(text: str) -> str",
+          "declaration": "branch title_case(text: str) -> str",
+          "line": 541,
+          "summary": "Title Case, every word capitalized and separated by a space: `title_case(\"the_user-id\")` is \"The User Id\".",
+          "doc": "Title Case, every word capitalized and separated by a space:\n`title_case(\"the_user-id\")` is \"The User Id\"."
+        },
+        {
+          "kind": "function",
+          "name": "sentence_case",
+          "id": "sentence_case",
+          "signature": "sentence_case(text: str) -> str",
+          "declaration": "branch sentence_case(text: str) -> str",
+          "line": 545,
+          "summary": "Sentence case, the first word capitalized and the rest small: `sentence_case(\"userAccountId\")` is \"User account id\".",
+          "doc": "Sentence case, the first word capitalized and the rest small:\n`sentence_case(\"userAccountId\")` is \"User account id\"."
+        }
+      ]
+    }
+  ]
+}

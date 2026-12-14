@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "package": {
+    "name": "qrcode",
+    "version": "1.0.0",
+    "description": "QR codes in byte mode: all four error-correction levels, versions 1 to 40, standard mask selection, rendered as terminal text or SVG",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "qrcode",
+      "file": "qrcode.plum",
+      "summary": "qrcode: QR codes (ISO/IEC 18004) in byte mode, as text or SVG.",
+      "doc": "qrcode: QR codes (ISO/IEC 18004) in byte mode, as text or SVG.\n\nText is encoded as its UTF-8 bytes in byte mode, at any of the four\nerror-correction levels, in the smallest version (1 to 40) that holds\nit. The mask is chosen by the standard's penalty rules, or forced.\n\n```plum\nseed qrcode\nplant code = qrcode.encode(\"https://plum.elixpo.com\")\ndrop(code.to_text())                 # blocks for a terminal\nfs.write(\"plum.svg\", code.to_svg())  # an SVG image\n```",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "Ecc",
+          "id": "Ecc",
+          "signature": "Ecc",
+          "declaration": "kind Ecc",
+          "line": 18,
+          "summary": "The error-correction level: about 7% (L), 15% (M), 25% (Q) or 30% (H) of the code can be damaged and still be read.",
+          "doc": "The error-correction level: about 7% (L), 15% (M), 25% (Q) or 30% (H)\nof the code can be damaged and still be read.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "L",
+              "id": "Ecc.L",
+              "signature": "L",
+              "declaration": "L",
+              "line": 18,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "M",
+              "id": "Ecc.M",
+              "signature": "M",
+              "declaration": "M",
+              "line": 18,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Q",
+              "id": "Ecc.Q",
+              "signature": "Q",
+              "declaration": "Q",
+              "line": 18,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "H",
+              "id": "Ecc.H",
+              "signature": "H",
+              "declaration": "H",
+              "line": 18,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "constant",
+          "name": "MIN_VERSION",
+          "id": "MIN_VERSION",
+          "signature": "MIN_VERSION: int = 1",
+          "declaration": "root MIN_VERSION: int = 1",
+          "line": 21,
+          "summary": "The smallest version, 21 by 21 modules.",
+          "doc": "The smallest version, 21 by 21 modules."
+        },
+        {
+          "kind": "constant",
+          "name": "MAX_VERSION",
+          "id": "MAX_VERSION",
+          "signature": "MAX_VERSION: int = 40",
+          "declaration": "root MAX_VERSION: int = 40",
+          "line": 24,
+          "summary": "The largest version, 177 by 177 modules.",
+          "doc": "The largest version, 177 by 177 modules."
+        },
+        {
+          "kind": "function",
+          "name": "data_codewords",
+          "id": "data_codewords",
+          "signature": "data_codewords(version: int, ecc: Ecc) -> int",
+          "declaration": "branch data_codewords(version: int, ecc: Ecc) -> int",
+          "line": 91,
+          "summary": "How many data bytes (codewords) a version holds at a level, before the byte-mode header: the version's capacity for data and padding.",
+          "doc": "How many data bytes (codewords) a version holds at a level, before the\nbyte-mode header: the version's capacity for data and padding."
+        },
+        {
+          "kind": "function",
+          "name": "capacity",
+          "id": "capacity",
+          "signature": "capacity(version: int, ecc: Ecc) -> int",
+          "declaration": "branch capacity(version: int, ecc: Ecc) -> int",
+          "line": 98,
+          "summary": "The most bytes of text a version holds in byte mode at a level.",
+          "doc": "The most bytes of text a version holds in byte mode at a level."
+        },
+        {
+          "kind": "function",
+          "name": "utf8_bytes",
+          "id": "utf8_bytes",
+          "signature": "utf8_bytes(text: str) -> list[int]",
+          "declaration": "branch utf8_bytes(text: str) -> list[int]",
+          "line": 189,
+          "summary": "The UTF-8 bytes of `text`, each 0 to 255.",
+          "doc": "The UTF-8 bytes of `text`, each 0 to 255."
+        },
+        {
+          "kind": "tree",
+          "name": "QrCode",
+          "id": "QrCode",
+          "signature": "QrCode",
+          "declaration": "tree QrCode",
+          "line": 201,
+          "summary": "A QR code: a square of dark and light modules, `size` on each side, without the quiet zone (the light border a reader needs, which the renderers add).",
+          "doc": "A QR code: a square of dark and light modules, `size` on each side,\nwithout the quiet zone (the light border a reader needs, which the\nrenderers add).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "version",
+              "id": "QrCode.version",
+              "signature": "version: int",
+              "declaration": "version: int",
+              "line": 203,
+              "summary": "The version, 1 to 40: the size is 17 + 4 * version.",
+              "doc": "The version, 1 to 40: the size is 17 + 4 * version."
+            },
+            {
+              "kind": "field",
+              "name": "ecc",
+              "id": "QrCode.ecc",
+              "signature": "ecc: Ecc",
+              "declaration": "ecc: Ecc",
+              "line": 205,
+              "summary": "The error-correction level it was made with.",
+              "doc": "The error-correction level it was made with."
+            },
+            {
+              "kind": "field",
+              "name": "mask",
+              "id": "QrCode.mask",
+              "signature": "mask: int",
+              "declaration": "mask: int",
+              "line": 207,
+              "summary": "The mask pattern applied, 0 to 7.",
+              "doc": "The mask pattern applied, 0 to 7."
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "id": "QrCode.size",
+              "signature": "size: int",
+              "declaration": "size: int",
+              "line": 209,
+              "summary": "The modules on a side.",
+              "doc": "The modules on a side."
+            },
+            {
+              "kind": "field",
+              "name": "modules",
+              "id": "QrCode.modules",
+              "signature": "modules: list[list[bool]]",
+              "declaration": "modules: list[list[bool]]",
+              "line": 211,
+              "summary": "The modules, row by row from the top: `good` is dark.",
+              "doc": "The modules, row by row from the top: `good` is dark."
+            },
+            {
+              "kind": "method",
+              "name": "is_dark",
+              "id": "QrCode.is_dark",
+              "signature": "is_dark(x: int, y: int) -> bool",
+              "declaration": "branch is_dark(x: int, y: int) -> bool",
+              "line": 215,
+              "summary": "Is the module at column `x`, row `y` dark? Outside the code (in the quiet zone) every module is light.",
+              "doc": "Is the module at column `x`, row `y` dark? Outside the code (in the\nquiet zone) every module is light."
+            },
+            {
+              "kind": "method",
+              "name": "rows",
+              "id": "QrCode.rows",
+              "signature": "rows() -> list[str]",
+              "declaration": "branch rows() -> list[str]",
+              "line": 224,
+              "summary": "The modules as text, a line per row: \"1\" dark, \"0\" light, without the quiet zone.",
+              "doc": "The modules as text, a line per row: \"1\" dark, \"0\" light, without\nthe quiet zone."
+            },
+            {
+              "kind": "method",
+              "name": "to_text",
+              "id": "QrCode.to_text",
+              "signature": "to_text(border: int = 4, invert: bool = bad) -> str",
+              "declaration": "branch to_text(border: int = 4, invert: bool = bad) -> str",
+              "line": 240,
+              "summary": "The code as text, two characters per module: \"██\" for a dark module and two spaces for a light one, with `border` light modules around it (4 is the standard's quiet zone).",
+              "doc": "The code as text, two characters per module: \"██\" for a dark\nmodule and two spaces for a light one, with `border` light modules\naround it (4 is the standard's quiet zone). On a terminal with a\ndark background, set `invert` so the light modules are the blocks."
+            },
+            {
+              "kind": "method",
+              "name": "to_half_blocks",
+              "id": "QrCode.to_half_blocks",
+              "signature": "to_half_blocks(border: int = 4, invert: bool = bad) -> str",
+              "declaration": "branch to_half_blocks(border: int = 4, invert: bool = bad) -> str",
+              "line": 255,
+              "summary": "The code as text with two rows of modules per line, using the half blocks \"▀\" and \"▄\", so it is about square on a terminal and half the height of `to_text`.",
+              "doc": "The code as text with two rows of modules per line, using the\nhalf blocks \"▀\" and \"▄\", so it is about square on a terminal and\nhalf the height of `to_text`. `border` and `invert` are as there."
+            },
+            {
+              "kind": "method",
+              "name": "to_svg",
+              "id": "QrCode.to_svg",
+              "signature": "to_svg(scale: int = 8, border: int = 4, dark: str = \"#000000\", light: str = \"#ffffff\") -> str",
+              "declaration": "branch to_svg(scale: int = 8, border: int = 4, dark: str = \"#000000\", light: str = \"#ffffff\") -> str",
+              "line": 283,
+              "summary": "The code as an SVG document: `scale` pixels per module, `border` modules of quiet zone, dark modules in `dark` and the background in `light` (an empty `light` leaves the background transparent).",
+              "doc": "The code as an SVG document: `scale` pixels per module, `border`\nmodules of quiet zone, dark modules in `dark` and the background in\n`light` (an empty `light` leaves the background transparent). The\ncolours are any SVG colour, like \"#000\" or \"navy\"."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "QrCode.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 316,
+              "summary": "A short description: version, size, level and mask.",
+              "doc": "A short description: version, size, level and mask."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "encode",
+          "id": "encode",
+          "signature": "encode(text: str, ecc: Ecc = Ecc.M, min_version: int = 1, max_version: int = 40, mask: int = -1, boost_ecc: bool = bad) -> QrCode",
+          "declaration": "branch encode(text: str, ecc: Ecc = Ecc.M, min_version: int = 1, max_version: int = 40, mask: int = -1, boost_ecc: bool = bad) -> QrCode",
+          "line": 334,
+          "summary": "The QR code of `text`'s UTF-8 bytes; see `encode_bytes`.",
+          "doc": "The QR code of `text`'s UTF-8 bytes; see `encode_bytes`."
+        },
+        {
+          "kind": "function",
+          "name": "encode_bytes",
+          "id": "encode_bytes",
+          "signature": "encode_bytes(data: list[int], ecc: Ecc = Ecc.M, min_version: int = 1, max_version: int = 40, mask: int = -1, boost_ecc: bool = bad) -> QrCode",
+          "declaration": "branch encode_bytes(data: list[int], ecc: Ecc = Ecc.M, min_version: int = 1, max_version: int = 40, mask: int = -1, boost_ecc: bool = bad) -> QrCode",
+          "line": 345,
+          "summary": "The QR code of `data` (bytes, each 0 to 255) in byte mode, at level `ecc`, in the smallest version from `min_version` to `max_version` that holds it.",
+          "doc": "The QR code of `data` (bytes, each 0 to 255) in byte mode, at level\n`ecc`, in the smallest version from `min_version` to `max_version` that\nholds it. `mask` forces a mask pattern (0 to 7); the default, -1,\nchooses the one with the lowest penalty, as the standard says. With\n`boost_ecc`, the level is raised as far as it goes without a larger\nversion. A `ValueError` when the data doesn't fit in `max_version` or\nan argument is out of range."
+        },
+        {
+          "kind": "function",
+          "name": "penalty",
+          "id": "penalty",
+          "signature": "penalty(code: QrCode) -> int",
+          "declaration": "branch penalty(code: QrCode) -> int",
+          "line": 442,
+          "summary": "The penalty score of a code's modules by the standard's four rules (runs, 2x2 blocks, finder-like patterns, dark/light balance): the mask chosen by `encode` is the one with the lowest.",
+          "doc": "The penalty score of a code's modules by the standard's four rules\n(runs, 2x2 blocks, finder-like patterns, dark/light balance): the mask\nchosen by `encode` is the one with the lowest."
+        },
+        {
+          "kind": "function",
+          "name": "alignment_positions",
+          "id": "alignment_positions",
+          "signature": "alignment_positions(version: int) -> list[int]",
+          "declaration": "branch alignment_positions(version: int) -> list[int]",
+          "line": 680,
+          "summary": "The centres of the alignment patterns along each axis of a version (empty for version 1).",
+          "doc": "The centres of the alignment patterns along each axis of a version\n(empty for version 1)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "format": 1,
+  "package": {
+    "name": "validate",
+    "version": "1.0.0",
+    "description": "Check emails, URLs, IPv4 and IPv6 addresses, host names, UUIDs and ISO 8601 dates and times, with the reason when one is wrong",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "validate",
+      "file": "validate.plum",
+      "summary": "validate: check common text formats and say what is wrong.",
+      "doc": "validate: check common text formats and say what is wrong.\n\nEvery format has two functions: `NAME_problem(text) -> str?` gives the\nreason the text isn't valid (or `none` when it is), and\n`is_NAME(text) -> bool` gives only the answer.\n\n```plum\nseed validate\ndrop(validate.is_email(\"ada@example.com\"))   # good\ndrop(validate.ipv4_problem(\"10.0.0.256\"))    # part 4, '256', is more than 255\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "FORMATS",
+          "id": "FORMATS",
+          "signature": "FORMATS",
+          "declaration": "root FORMATS",
+          "line": 20,
+          "summary": "The formats `problem` and `is_valid` know, by name.",
+          "doc": "The formats `problem` and `is_valid` know, by name."
+        },
+        {
+          "kind": "function",
+          "name": "ipv4_problem",
+          "id": "ipv4_problem",
+          "signature": "ipv4_problem(text: str) -> str?",
+          "declaration": "branch ipv4_problem(text: str) -> str?",
+          "line": 35,
+          "summary": "Why `text` isn't an IPv4 address in dotted-decimal form (four numbers from 0 to 255, like `192.168.0.1`), or `none` if it is one.",
+          "doc": "Why `text` isn't an IPv4 address in dotted-decimal form (four numbers\nfrom 0 to 255, like `192.168.0.1`), or `none` if it is one. Leading\nzeros (`010`) are refused, since some systems read them as octal."
+        },
+        {
+          "kind": "function",
+          "name": "is_ipv4",
+          "id": "is_ipv4",
+          "signature": "is_ipv4(text: str) -> bool",
+          "declaration": "branch is_ipv4(text: str) -> bool",
+          "line": 61,
+          "summary": "Is `text` an IPv4 address (see `ipv4_problem`)?",
+          "doc": "Is `text` an IPv4 address (see `ipv4_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "ipv6_problem",
+          "id": "ipv6_problem",
+          "signature": "ipv6_problem(text: str) -> str?",
+          "declaration": "branch ipv6_problem(text: str) -> str?",
+          "line": 87,
+          "summary": "Why `text` isn't an IPv6 address in the text forms of RFC 4291 (eight groups of up to four hex digits, `::` for one run of zero groups, and an IPv4 address as the last 32 bits, like `::ffff:192.0.2.1`), or `none` if it is one.",
+          "doc": "Why `text` isn't an IPv6 address in the text forms of RFC 4291 (eight\ngroups of up to four hex digits, `::` for one run of zero groups, and\nan IPv4 address as the last 32 bits, like `::ffff:192.0.2.1`), or\n`none` if it is one. Brackets, prefix lengths (`/64`) and zone ids\n(`%eth0`) are not part of an address and are refused."
+        },
+        {
+          "kind": "function",
+          "name": "is_ipv6",
+          "id": "is_ipv6",
+          "signature": "is_ipv6(text: str) -> bool",
+          "declaration": "branch is_ipv6(text: str) -> bool",
+          "line": 152,
+          "summary": "Is `text` an IPv6 address (see `ipv6_problem`)?",
+          "doc": "Is `text` an IPv6 address (see `ipv6_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "ip_problem",
+          "id": "ip_problem",
+          "signature": "ip_problem(text: str) -> str?",
+          "declaration": "branch ip_problem(text: str) -> str?",
+          "line": 156,
+          "summary": "Why `text` is neither an IPv4 nor an IPv6 address, or `none` if it is one of them.",
+          "doc": "Why `text` is neither an IPv4 nor an IPv6 address, or `none` if it is\none of them."
+        },
+        {
+          "kind": "function",
+          "name": "is_ip",
+          "id": "is_ip",
+          "signature": "is_ip(text: str) -> bool",
+          "declaration": "branch is_ip(text: str) -> bool",
+          "line": 170,
+          "summary": "Is `text` an IPv4 or IPv6 address?",
+          "doc": "Is `text` an IPv4 or IPv6 address?"
+        },
+        {
+          "kind": "function",
+          "name": "hostname_problem",
+          "id": "hostname_problem",
+          "signature": "hostname_problem(text: str) -> str?",
+          "declaration": "branch hostname_problem(text: str) -> str?",
+          "line": 191,
+          "summary": "Why `text` isn't a host name by RFC 1123 (labels of 1 to 63 ASCII letters, digits and hyphens, not starting or ending with a hyphen, separated by dots, at most 253 characters; one final dot is allowed), or `none` if it is one.",
+          "doc": "Why `text` isn't a host name by RFC 1123 (labels of 1 to 63 ASCII\nletters, digits and hyphens, not starting or ending with a hyphen,\nseparated by dots, at most 253 characters; one final dot is allowed),\nor `none` if it is one. Internationalized names must be given in\nPunycode (`xn--...`)."
+        },
+        {
+          "kind": "function",
+          "name": "is_hostname",
+          "id": "is_hostname",
+          "signature": "is_hostname(text: str) -> bool",
+          "declaration": "branch is_hostname(text: str) -> bool",
+          "line": 225,
+          "summary": "Is `text` a host name (see `hostname_problem`)?",
+          "doc": "Is `text` a host name (see `hostname_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "email_problem",
+          "id": "email_problem",
+          "signature": "email_problem(text: str, require_tld: bool = good) -> str?",
+          "declaration": "branch email_problem(text: str, require_tld: bool = good) -> str?",
+          "line": 285,
+          "summary": "Why `text` isn't an email address, or `none` if it is one.",
+          "doc": "Why `text` isn't an email address, or `none` if it is one. The check\nis a practical subset of RFC 5321 and 5322: a local part of at most 64\ncharacters (a dot-atom, or a quoted string), `@`, and a domain that is\na host name (see `hostname_problem`) or an address literal\n(`[192.0.2.1]`, `[IPv6:2001:db8::1]`); 254 characters in all. Unless\n`require_tld` is bad, the domain needs at least two labels and a\ntop-level label that isn't all digits (so `ada@localhost` is refused).\nComments, folding white space and non-ASCII (RFC 6531) addresses are\nrefused."
+        },
+        {
+          "kind": "function",
+          "name": "is_email",
+          "id": "is_email",
+          "signature": "is_email(text: str, require_tld: bool = good) -> bool",
+          "declaration": "branch is_email(text: str, require_tld: bool = good) -> bool",
+          "line": 339,
+          "summary": "Is `text` an email address (see `email_problem`)?",
+          "doc": "Is `text` an email address (see `email_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "url_problem",
+          "id": "url_problem",
+          "signature": "url_problem(text: str, schemes: list[str] = [\"http\", \"https\"]) -> str?",
+          "declaration": "branch url_problem(text: str, schemes: list[str] = [\"http\", \"https\"]) -> str?",
+          "line": 351,
+          "summary": "Why `text` isn't an absolute URL with one of `schemes` (by default http and https), or `none` if it is one.",
+          "doc": "Why `text` isn't an absolute URL with one of `schemes` (by default\nhttp and https), or `none` if it is one. The scheme must be followed\nby `//` and a host: a host name (see `hostname_problem`), an IPv4\naddress, or an IPv6 address in brackets; a port, if given, is 1 to\n65535. Spaces, control characters and backslashes are refused, and\nthe host is checked as written (`http://1.2.3/` is refused, though\nbrowsers read it as 1.2.0.3). Pass `schemes: []`\nto accept any scheme that has a `//` host."
+        },
+        {
+          "kind": "function",
+          "name": "is_url",
+          "id": "is_url",
+          "signature": "is_url(text: str, schemes: list[str] = [\"http\", \"https\"]) -> bool",
+          "declaration": "branch is_url(text: str, schemes: list[str] = [\"http\", \"https\"]) -> bool",
+          "line": 445,
+          "summary": "Is `text` an absolute URL (see `url_problem`)?",
+          "doc": "Is `text` an absolute URL (see `url_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "uuid_problem",
+          "id": "uuid_problem",
+          "signature": "uuid_problem(text: str) -> str?",
+          "declaration": "branch uuid_problem(text: str) -> str?",
+          "line": 453,
+          "summary": "Why `text` isn't a UUID in its standard form, 8-4-4-4-12 hex digits like `123e4567-e89b-12d3-a456-426614174000` (either case), or `none` if it is one.",
+          "doc": "Why `text` isn't a UUID in its standard form, 8-4-4-4-12 hex digits\nlike `123e4567-e89b-12d3-a456-426614174000` (either case), or `none`\nif it is one. Any version and variant is accepted; braces, `urn:uuid:`\nand the form without hyphens are refused."
+        },
+        {
+          "kind": "function",
+          "name": "is_uuid",
+          "id": "is_uuid",
+          "signature": "is_uuid(text: str) -> bool",
+          "declaration": "branch is_uuid(text: str) -> bool",
+          "line": 470,
+          "summary": "Is `text` a UUID (see `uuid_problem`)?",
+          "doc": "Is `text` a UUID (see `uuid_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "is_leap_year",
+          "id": "is_leap_year",
+          "signature": "is_leap_year(year: int) -> bool",
+          "declaration": "branch is_leap_year(year: int) -> bool",
+          "line": 475,
+          "summary": "Is `year` a leap year in the Gregorian calendar?",
+          "doc": "Is `year` a leap year in the Gregorian calendar?"
+        },
+        {
+          "kind": "function",
+          "name": "days_in_month",
+          "id": "days_in_month",
+          "signature": "days_in_month(year: int, month: int) -> int",
+          "declaration": "branch days_in_month(year: int, month: int) -> int",
+          "line": 478,
+          "summary": "The number of days in a month (1 to 12) of a year.",
+          "doc": "The number of days in a month (1 to 12) of a year."
+        },
+        {
+          "kind": "function",
+          "name": "date_problem",
+          "id": "date_problem",
+          "signature": "date_problem(text: str) -> str?",
+          "declaration": "branch date_problem(text: str) -> str?",
+          "line": 502,
+          "summary": "Why `text` isn't a calendar date in ISO 8601 extended form, `YYYY-MM-DD` (like `2024-02-29`), or `none` if it is one.",
+          "doc": "Why `text` isn't a calendar date in ISO 8601 extended form,\n`YYYY-MM-DD` (like `2024-02-29`), or `none` if it is one. The day must\nexist: `2023-02-29` is refused, since 2023 isn't a leap year."
+        },
+        {
+          "kind": "function",
+          "name": "is_date",
+          "id": "is_date",
+          "signature": "is_date(text: str) -> bool",
+          "declaration": "branch is_date(text: str) -> bool",
+          "line": 521,
+          "summary": "Is `text` an ISO 8601 date (see `date_problem`)?",
+          "doc": "Is `text` an ISO 8601 date (see `date_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "time_problem",
+          "id": "time_problem",
+          "signature": "time_problem(text: str, require_offset: bool = bad) -> str?",
+          "declaration": "branch time_problem(text: str, require_offset: bool = bad) -> str?",
+          "line": 550,
+          "summary": "Why `text` isn't a time of day in ISO 8601 extended form, or `none` if it is one: `HH:MM`, `HH:MM:SS` or `HH:MM:SS.fraction`, optionally followed by `Z` or an offset `±HH:MM`.",
+          "doc": "Why `text` isn't a time of day in ISO 8601 extended form, or `none`\nif it is one: `HH:MM`, `HH:MM:SS` or `HH:MM:SS.fraction`, optionally\nfollowed by `Z` or an offset `±HH:MM`. Hours are 00 to 23; a second\nof 60 is accepted only at 23:59 (a leap second). With `require_offset`\nthe offset must be there (as RFC 3339 requires)."
+        },
+        {
+          "kind": "function",
+          "name": "is_time",
+          "id": "is_time",
+          "signature": "is_time(text: str, require_offset: bool = bad) -> bool",
+          "declaration": "branch is_time(text: str, require_offset: bool = bad) -> bool",
+          "line": 590,
+          "summary": "Is `text` an ISO 8601 time (see `time_problem`)?",
+          "doc": "Is `text` an ISO 8601 time (see `time_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "datetime_problem",
+          "id": "datetime_problem",
+          "signature": "datetime_problem(text: str, require_offset: bool = bad) -> str?",
+          "declaration": "branch datetime_problem(text: str, require_offset: bool = bad) -> str?",
+          "line": 597,
+          "summary": "Why `text` isn't an ISO 8601 date and time, `YYYY-MM-DDTHH:MM:SS` with the time as `time_problem` reads it (like `2024-02-29T13:45:00.5+01:00`), or `none` if it is one.",
+          "doc": "Why `text` isn't an ISO 8601 date and time, `YYYY-MM-DDTHH:MM:SS`\nwith the time as `time_problem` reads it (like\n`2024-02-29T13:45:00.5+01:00`), or `none` if it is one. A small `t`\nor a space may stand for the `T`, as RFC 3339 allows. With\n`require_offset` the offset must be there."
+        },
+        {
+          "kind": "function",
+          "name": "is_datetime",
+          "id": "is_datetime",
+          "signature": "is_datetime(text: str, require_offset: bool = bad) -> bool",
+          "declaration": "branch is_datetime(text: str, require_offset: bool = bad) -> bool",
+          "line": 615,
+          "summary": "Is `text` an ISO 8601 date and time (see `datetime_problem`)?",
+          "doc": "Is `text` an ISO 8601 date and time (see `datetime_problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "problem",
+          "id": "problem",
+          "signature": "problem(format: str, text: str) -> str?",
+          "declaration": "branch problem(format: str, text: str) -> str?",
+          "line": 623,
+          "summary": "Why `text` isn't in `format`, one of `FORMATS` (\"email\", \"url\", \"ipv4\", \"ipv6\", \"ip\", \"hostname\", \"uuid\", \"date\", \"time\", \"datetime\"), with each format's defaults; `none` if it is.",
+          "doc": "Why `text` isn't in `format`, one of `FORMATS` (\"email\", \"url\",\n\"ipv4\", \"ipv6\", \"ip\", \"hostname\", \"uuid\", \"date\", \"time\",\n\"datetime\"), with each format's defaults; `none` if it is. Throws a\n`ValueError` for an unknown format."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(format: str, text: str) -> bool",
+          "declaration": "branch is_valid(format: str, text: str) -> bool",
+          "line": 662,
+          "summary": "Is `text` in `format` (see `problem`)?",
+          "doc": "Is `text` in `format` (see `problem`)?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "package": {
+    "name": "hello-orchard",
+    "version": "1.0.0",
+    "description": "A friendly greeting: the example package of Orchard",
+    "license": "MIT",
+    "repository": "https://github.com/plumlang/registry"
+  },
+  "modules": [
+    {
+      "name": "hello_orchard",
+      "file": "lib.plum",
+      "summary": null,
+      "doc": null,
+      "items": [
+        {
+          "kind": "function",
+          "name": "greet",
+          "id": "greet",
+          "signature": "greet(name: str) -> str",
+          "declaration": "branch greet(name: str) -> str",
+          "line": 8,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "cheer",
+          "id": "cheer",
+          "signature": "cheer(name: str) -> str",
+          "declaration": "branch cheer(name: str) -> str",
+          "line": 10,
+          "summary": null,
+          "doc": null
+        }
+      ]
+    },
+    {
+      "name": "hello_orchard.text.shout",
+      "file": "text/shout.plum",
+      "summary": null,
+      "doc": null,
+      "items": [
+        {
+          "kind": "function",
+          "name": "loud",
+          "id": "loud",
+          "signature": "loud(text: str) -> str",
+          "declaration": "branch loud(text: str) -> str",
+          "line": 3,
+          "summary": null,
+          "doc": null
+        }
+      ]
+    }
+  ]
+}

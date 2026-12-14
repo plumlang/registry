@@ -1,0 +1,282 @@
+{
+  "format": 1,
+  "package": {
+    "name": "lru-cache",
+    "version": "1.0.0",
+    "description": "A bounded least-recently-used cache from str keys to Json values, with constant-time operations and hit, miss and eviction counts",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "lru_cache",
+      "file": "lru_cache.plum",
+      "summary": "lru-cache: a bounded map from `str` keys to `Json` values that forgets the least recently used entry when it is full, and counts its hits, misses and evictions.",
+      "doc": "lru-cache: a bounded map from `str` keys to `Json` values that forgets\nthe least recently used entry when it is full, and counts its hits,\nmisses and evictions.\n\n```plum\nseed lru_cache\nplant cache = lru_cache.LruCache(2)\ncache.put(\"a\", 1)\ncache.put(\"b\", 2)\ncache.get(\"a\")          # 1, and \"a\" is now the most recent\ncache.put(\"c\", 3)       # evicts \"b\"\n```\n\nEvery operation but `keys`, `values` and `resize` takes constant time.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "LruCache",
+          "id": "LruCache",
+          "signature": "LruCache",
+          "declaration": "tree LruCache",
+          "line": 26,
+          "summary": "A least-recently-used cache holding at most `capacity()` entries.",
+          "doc": "A least-recently-used cache holding at most `capacity()` entries.\nValues are `Json`, so anything made of plain data fits: numbers,\nstrings, bools, lists and `map[str, ...]` (see the `json` module).",
+          "members": [
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "LruCache.init",
+              "signature": "LruCache(capacity: int)",
+              "declaration": "LruCache(capacity: int)",
+              "line": 37,
+              "summary": "A cache for at most `capacity` entries; `ValueError` if it is less than 1.",
+              "doc": "A cache for at most `capacity` entries; `ValueError` if it is\nless than 1."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "LruCache.get",
+              "signature": "get(key: str) -> Json?",
+              "declaration": "branch get(key: str) -> Json?",
+              "line": 47,
+              "summary": "The value for `key`, which becomes the most recently used, or `none` if it isn't there.",
+              "doc": "The value for `key`, which becomes the most recently used, or `none`\nif it isn't there. Counts a hit or a miss. A stored JSON null also\nreads as `none`; `contains` tells the two apart."
+            },
+            {
+              "kind": "method",
+              "name": "get_str",
+              "id": "LruCache.get_str",
+              "signature": "get_str(key: str) -> str?",
+              "declaration": "branch get_str(key: str) -> str?",
+              "line": 58,
+              "summary": "`get(key)` as a `str`, or `none` if it is missing or not a string.",
+              "doc": "`get(key)` as a `str`, or `none` if it is missing or not a string."
+            },
+            {
+              "kind": "method",
+              "name": "get_int",
+              "id": "LruCache.get_int",
+              "signature": "get_int(key: str) -> int?",
+              "declaration": "branch get_int(key: str) -> int?",
+              "line": 61,
+              "summary": "`get(key)` as an `int`, or `none` if it is missing or not a whole number.",
+              "doc": "`get(key)` as an `int`, or `none` if it is missing or not a whole number."
+            },
+            {
+              "kind": "method",
+              "name": "get_float",
+              "id": "LruCache.get_float",
+              "signature": "get_float(key: str) -> float?",
+              "declaration": "branch get_float(key: str) -> float?",
+              "line": 64,
+              "summary": "`get(key)` as a `float`, or `none` if it is missing or not a number.",
+              "doc": "`get(key)` as a `float`, or `none` if it is missing or not a number."
+            },
+            {
+              "kind": "method",
+              "name": "get_bool",
+              "id": "LruCache.get_bool",
+              "signature": "get_bool(key: str) -> bool?",
+              "declaration": "branch get_bool(key: str) -> bool?",
+              "line": 67,
+              "summary": "`get(key)` as a `bool`, or `none` if it is missing or not a bool.",
+              "doc": "`get(key)` as a `bool`, or `none` if it is missing or not a bool."
+            },
+            {
+              "kind": "method",
+              "name": "peek",
+              "id": "LruCache.peek",
+              "signature": "peek(key: str) -> Json?",
+              "declaration": "branch peek(key: str) -> Json?",
+              "line": 71,
+              "summary": "The value for `key` without making it recent or counting a hit or a miss; `none` if it isn't there.",
+              "doc": "The value for `key` without making it recent or counting a hit or\na miss; `none` if it isn't there."
+            },
+            {
+              "kind": "method",
+              "name": "put",
+              "id": "LruCache.put",
+              "signature": "put(key: str, value: Json) -> str?",
+              "declaration": "branch put(key: str, value: Json) -> str?",
+              "line": 82,
+              "summary": "Store `value` under `key` as the most recently used entry, replacing any value it had.",
+              "doc": "Store `value` under `key` as the most recently used entry, replacing\nany value it had. When that makes the cache too full, the least\nrecently used entry is dropped and its key returned; otherwise\nthe result is `none`."
+            },
+            {
+              "kind": "method",
+              "name": "get_or_put",
+              "id": "LruCache.get_or_put",
+              "signature": "get_or_put(key: str, make: () -> Json) -> Json",
+              "declaration": "branch get_or_put(key: str, make: () -> Json) -> Json",
+              "line": 99,
+              "summary": "The value for `key` if it is there (a hit, made recent), else `make()`'s value, which is stored (a miss).",
+              "doc": "The value for `key` if it is there (a hit, made recent), else\n`make()`'s value, which is stored (a miss)."
+            },
+            {
+              "kind": "method",
+              "name": "contains",
+              "id": "LruCache.contains",
+              "signature": "contains(key: str) -> bool",
+              "declaration": "branch contains(key: str) -> bool",
+              "line": 112,
+              "summary": "Is `key` in the cache? Doesn't make it recent or count anything.",
+              "doc": "Is `key` in the cache? Doesn't make it recent or count anything."
+            },
+            {
+              "kind": "method",
+              "name": "remove",
+              "id": "LruCache.remove",
+              "signature": "remove(key: str) -> bool",
+              "declaration": "branch remove(key: str) -> bool",
+              "line": 115,
+              "summary": "Take `key` out; good if it was there.",
+              "doc": "Take `key` out; good if it was there."
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "LruCache.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 125,
+              "summary": "How many entries the cache holds.",
+              "doc": "How many entries the cache holds."
+            },
+            {
+              "kind": "method",
+              "name": "capacity",
+              "id": "LruCache.capacity",
+              "signature": "capacity() -> int",
+              "declaration": "branch capacity() -> int",
+              "line": 128,
+              "summary": "The most entries the cache holds.",
+              "doc": "The most entries the cache holds."
+            },
+            {
+              "kind": "method",
+              "name": "resize",
+              "id": "LruCache.resize",
+              "signature": "resize(capacity: int) -> list[str]",
+              "declaration": "branch resize(capacity: int) -> list[str]",
+              "line": 132,
+              "summary": "Change the capacity (at least 1), evicting the least recently used entries that no longer fit.",
+              "doc": "Change the capacity (at least 1), evicting the least recently used\nentries that no longer fit. Returns the evicted keys, oldest first."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "LruCache.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 147,
+              "summary": "Empty the cache.",
+              "doc": "Empty the cache. The statistics are kept; `reset_stats` clears them."
+            },
+            {
+              "kind": "method",
+              "name": "keys",
+              "id": "LruCache.keys",
+              "signature": "keys() -> list[str]",
+              "declaration": "branch keys() -> list[str]",
+              "line": 154,
+              "summary": "The keys, most recently used first.",
+              "doc": "The keys, most recently used first."
+            },
+            {
+              "kind": "method",
+              "name": "values",
+              "id": "LruCache.values",
+              "signature": "values() -> list[Json]",
+              "declaration": "branch values() -> list[Json]",
+              "line": 167,
+              "summary": "The values, most recently used first (in the order of `keys`).",
+              "doc": "The values, most recently used first (in the order of `keys`)."
+            },
+            {
+              "kind": "method",
+              "name": "oldest",
+              "id": "LruCache.oldest",
+              "signature": "oldest() -> str?",
+              "declaration": "branch oldest() -> str?",
+              "line": 181,
+              "summary": "The least recently used key, the next to be evicted, or `none` when the cache is empty.",
+              "doc": "The least recently used key, the next to be evicted, or `none` when\nthe cache is empty."
+            },
+            {
+              "kind": "method",
+              "name": "newest",
+              "id": "LruCache.newest",
+              "signature": "newest() -> str?",
+              "declaration": "branch newest() -> str?",
+              "line": 184,
+              "summary": "The most recently used key, or `none` when the cache is empty.",
+              "doc": "The most recently used key, or `none` when the cache is empty."
+            },
+            {
+              "kind": "method",
+              "name": "hits",
+              "id": "LruCache.hits",
+              "signature": "hits() -> int",
+              "declaration": "branch hits() -> int",
+              "line": 187,
+              "summary": "How many `get` (and `get_or_put`) calls found their key.",
+              "doc": "How many `get` (and `get_or_put`) calls found their key."
+            },
+            {
+              "kind": "method",
+              "name": "misses",
+              "id": "LruCache.misses",
+              "signature": "misses() -> int",
+              "declaration": "branch misses() -> int",
+              "line": 190,
+              "summary": "How many `get` (and `get_or_put`) calls didn't find their key.",
+              "doc": "How many `get` (and `get_or_put`) calls didn't find their key."
+            },
+            {
+              "kind": "method",
+              "name": "evictions",
+              "id": "LruCache.evictions",
+              "signature": "evictions() -> int",
+              "declaration": "branch evictions() -> int",
+              "line": 193,
+              "summary": "How many entries were dropped to make room.",
+              "doc": "How many entries were dropped to make room."
+            },
+            {
+              "kind": "method",
+              "name": "hit_rate",
+              "id": "LruCache.hit_rate",
+              "signature": "hit_rate() -> float",
+              "declaration": "branch hit_rate() -> float",
+              "line": 196,
+              "summary": "hits / (hits + misses), or 0.0 before any lookup.",
+              "doc": "hits / (hits + misses), or 0.0 before any lookup."
+            },
+            {
+              "kind": "method",
+              "name": "reset_stats",
+              "id": "LruCache.reset_stats",
+              "signature": "reset_stats()",
+              "declaration": "branch reset_stats()",
+              "line": 205,
+              "summary": "Set hits, misses and evictions back to 0.",
+              "doc": "Set hits, misses and evictions back to 0."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "LruCache.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 212,
+              "summary": "A short description: size, capacity and statistics.",
+              "doc": "A short description: size, capacity and statistics."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

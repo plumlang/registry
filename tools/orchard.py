@@ -27,11 +27,12 @@
     python3 tools/orchard.py add-docs NAME VERSION DOC_JSON
         Record the API docs of a published version: what
         `plum doc DIR --format json` wrote for its unpacked bundle, checked,
-        as docs/NAME/VERSION.json.
+        as docs/NAME/VERSION.json. A signature whose brackets don't balance
+        was cut short (plum 2.5.0 does that) and is refused.
     python3 tools/orchard.py docs PLUM
         Make the docs/NAME/VERSION.json that are missing, with the plum at
-        PLUM: unpack each bundle and run `plum doc` on it. A version whose
-        docs can't be made is reported and left without.
+        PLUM (2.6.0 or later): unpack each bundle and run `plum doc` on it.
+        A version whose docs can't be made is reported and left without.
     python3 tools/orchard.py yank NAME VERSION --owner LOGIN
         Mark a version yanked.
     python3 tools/orchard.py search
@@ -55,6 +56,8 @@ import tomllib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_BUNDLE = 1048576
 MAX_DOCS = 4194304  # docs/NAME/VERSION.json, from plum doc
+# The first plum whose `plum doc` writes every signature whole.
+DOC_PLUM = "2.6.0"
 
 # Names a package can't have: the first part of every standard module of
 # plum (`plum stdlib`), and reserved words. plum package refuses them too;
@@ -313,7 +316,41 @@ def check_docs(raw, name, version):
         raise Refused(f"the docs are of another package or version than {name} {version}")
     if not isinstance(data.get("modules"), list):
         raise Refused("the docs have no list of modules")
+    for item in doc_items(data["modules"]):
+        sig = item.get("signature")
+        if isinstance(sig, str) and not brackets_balance(sig):
+            raise Refused(f"the signature {sig[:200]!r} was cut short: make the docs "
+                          f"with plum {DOC_PLUM} or later")
     return data
+
+
+def doc_items(items):
+    """Every module, item and member in plum doc's JSON, nested ones too."""
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict):
+            yield item
+            yield from doc_items(item.get("items"))
+            yield from doc_items(item.get("members"))
+
+
+def brackets_balance(text):
+    """Whether every ( and [ outside a string in text is closed, in order.
+    plum doc before 2.6.0 cut some signatures short: `f(a: int) -> int => (`
+    for a function whose body starts with a bracket, and `(int) -> int)?` for
+    a bracketed type. Both leave a bracket unmatched."""
+    want = []
+    quoted = False
+    for i, c in enumerate(text):
+        if c == '"' and (i == 0 or text[i - 1] != "\\"):
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif c in "([":
+            want.append(")" if c == "(" else "]")
+        elif c in ")]":
+            if not want or want.pop() != c:
+                return False
+    return not want and not quoted
 
 
 # ------------------------------------------------------------------

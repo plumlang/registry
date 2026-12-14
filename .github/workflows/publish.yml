@@ -90,7 +90,9 @@ jobs:
       # The API docs, from exactly the files in the bundle. A plum without
       # `plum doc` (before 2.5.0), or docs that can't be made, leave the
       # version without docs: it is published all the same, and
-      # `python3 tools/orchard.py docs PLUM` can make them later.
+      # `python3 tools/orchard.py docs PLUM` can make them later. plum 2.5.0
+      # cuts some signatures short (`f(a: int) -> int => (`); add-docs
+      # refuses those, so its docs are only kept for packages it gets right.
       - name: Document it
         env:
           PLUM_HOME: ${{ runner.temp }}/plum-home

@@ -169,8 +169,11 @@ What the maintainers set up, in the repository's settings:
 No secrets are needed: the workflows use the token GitHub gives each run.
 
 Versions published with a `plum` that has no `plum doc` (before 2.5.0)
-have no docs. Make the missing ones with any `plum` 2.5.0 or later, then
-open a pull request with the new `docs/` files:
+have no docs. Neither do versions whose docs plum 2.5.0 got wrong: it cuts
+some signatures short, such as `weekday(days: int) -> int => (` for a
+function whose body starts with a bracket, and `add-docs` and `validate`
+refuse a signature whose brackets don't balance. Make the missing docs with
+`plum` 2.6.0 or later, then open a pull request with the new `docs/` files:
 
 ```sh
 python3 tools/orchard.py docs "$(command -v plum)"

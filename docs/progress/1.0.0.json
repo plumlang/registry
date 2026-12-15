@@ -1,0 +1,556 @@
+{
+  "format": 1,
+  "package": {
+    "name": "progress",
+    "version": "1.0.0",
+    "description": "Progress bars and spinners for terminals, with rate and time left; plain milestone lines when the output isn't a terminal",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "progress",
+      "file": "progress.plum",
+      "summary": "progress: progress bars and spinners for the terminal.",
+      "doc": "progress: progress bars and spinners for the terminal.\n\n    seed progress\n    plant bar = progress.bar(120, label: \"Downloading\")\n    for i in 0..120 {\n        bar.tick()\n    }\n    bar.finish()\n\nOn a terminal, the line is redrawn in place (on standard error). When\nstandard error isn't a terminal (a pipe, a log file, CI), it prints a\nplain line at every 10% instead, so logs stay readable.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "DOTS",
+          "id": "DOTS",
+          "signature": "DOTS",
+          "declaration": "root DOTS",
+          "line": 22,
+          "summary": "The spinner animations: each a list of frames.",
+          "doc": "The spinner animations: each a list of frames."
+        },
+        {
+          "kind": "constant",
+          "name": "LINE",
+          "id": "LINE",
+          "signature": "LINE",
+          "declaration": "root LINE",
+          "line": 24,
+          "summary": "A spinner of ASCII characters only.",
+          "doc": "A spinner of ASCII characters only."
+        },
+        {
+          "kind": "constant",
+          "name": "ELLIPSIS",
+          "id": "ELLIPSIS",
+          "signature": "ELLIPSIS",
+          "declaration": "root ELLIPSIS",
+          "line": 26,
+          "summary": "A spinner of growing and shrinking dots.",
+          "doc": "A spinner of growing and shrinking dots."
+        },
+        {
+          "kind": "function",
+          "name": "frames",
+          "id": "frames",
+          "signature": "frames(name: str) -> list[str]",
+          "declaration": "branch frames(name: str) -> list[str]",
+          "line": 30,
+          "summary": "The frames of a spinner by name: \"dots\", \"line\" or \"ellipsis\" (a ValueError otherwise); for a `--spinner` option, say.",
+          "doc": "The frames of a spinner by name: \"dots\", \"line\" or \"ellipsis\" (a\nValueError otherwise); for a `--spinner` option, say."
+        },
+        {
+          "kind": "tree",
+          "name": "BarStyle",
+          "id": "BarStyle",
+          "signature": "BarStyle",
+          "declaration": "tree BarStyle",
+          "line": 45,
+          "summary": "The characters a bar is drawn with: done, the edge of what's done (\"\" for none), and not done.",
+          "doc": "The characters a bar is drawn with: done, the edge of what's done\n(\"\" for none), and not done.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "done",
+              "id": "BarStyle.done",
+              "signature": "done: str = \"█\"",
+              "declaration": "done: str = \"█\"",
+              "line": 47,
+              "summary": "A cell that's done.",
+              "doc": "A cell that's done."
+            },
+            {
+              "kind": "field",
+              "name": "head",
+              "id": "BarStyle.head",
+              "signature": "head: str = \"\"",
+              "declaration": "head: str = \"\"",
+              "line": 49,
+              "summary": "The cell at the edge, when the bar is partway (\"\" for none).",
+              "doc": "The cell at the edge, when the bar is partway (\"\" for none)."
+            },
+            {
+              "kind": "field",
+              "name": "todo",
+              "id": "BarStyle.todo",
+              "signature": "todo: str = \"░\"",
+              "declaration": "todo: str = \"░\"",
+              "line": 51,
+              "summary": "A cell not done yet.",
+              "doc": "A cell not done yet."
+            },
+            {
+              "kind": "field",
+              "name": "left",
+              "id": "BarStyle.left",
+              "signature": "left: str = \"\"",
+              "declaration": "left: str = \"\"",
+              "line": 53,
+              "summary": "Drawn before the bar.",
+              "doc": "Drawn before the bar."
+            },
+            {
+              "kind": "field",
+              "name": "right",
+              "id": "BarStyle.right",
+              "signature": "right: str = \"\"",
+              "declaration": "right: str = \"\"",
+              "line": 55,
+              "summary": "Drawn after the bar.",
+              "doc": "Drawn after the bar."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "blocks",
+          "id": "blocks",
+          "signature": "blocks() -> BarStyle",
+          "declaration": "branch blocks() -> BarStyle",
+          "line": 59,
+          "summary": "Block characters: `██████░░░░`.",
+          "doc": "Block characters: `██████░░░░`."
+        },
+        {
+          "kind": "function",
+          "name": "ascii",
+          "id": "ascii",
+          "signature": "ascii() -> BarStyle",
+          "declaration": "branch ascii() -> BarStyle",
+          "line": 62,
+          "summary": "ASCII only: `[=====>    ]`.",
+          "doc": "ASCII only: `[=====>    ]`."
+        },
+        {
+          "kind": "function",
+          "name": "is_tty",
+          "id": "is_tty",
+          "signature": "is_tty() -> bool",
+          "declaration": "branch is_tty() -> bool",
+          "line": 80,
+          "summary": "Is standard error a terminal, where bars redraw in place? Decided once: `PROGRESS=plain` or `PROGRESS=tty` says so; else `CI` set or `TERM=dumb` means plain; else the shell is asked (`[ -t 2 ]`).",
+          "doc": "Is standard error a terminal, where bars redraw in place? Decided once:\n`PROGRESS=plain` or `PROGRESS=tty` says so; else `CI` set or\n`TERM=dumb` means plain; else the shell is asked (`[ -t 2 ]`). On\nWindows, only Windows Terminal and ConEmu count as terminals."
+        },
+        {
+          "kind": "function",
+          "name": "set_tty",
+          "id": "set_tty",
+          "signature": "set_tty(on: bool)",
+          "declaration": "branch set_tty(on: bool)",
+          "line": 89,
+          "summary": "Decide for the rest of the program whether new bars and spinners redraw in place (`good`) or print plain lines (`bad`).",
+          "doc": "Decide for the rest of the program whether new bars and spinners\nredraw in place (`good`) or print plain lines (`bad`)."
+        },
+        {
+          "kind": "function",
+          "name": "format_duration",
+          "id": "format_duration",
+          "signature": "format_duration(seconds: float) -> str",
+          "declaration": "branch format_duration(seconds: float) -> str",
+          "line": 115,
+          "summary": "A duration as short text: \"0.4s\", \"42s\", \"3m05s\", \"2h01m\".",
+          "doc": "A duration as short text: \"0.4s\", \"42s\", \"3m05s\", \"2h01m\"."
+        },
+        {
+          "kind": "function",
+          "name": "format_rate",
+          "id": "format_rate",
+          "signature": "format_rate(per_second: float) -> str",
+          "declaration": "branch format_rate(per_second: float) -> str",
+          "line": 133,
+          "summary": "A rate as short text: \"12.5/s\", \"3.2k/s\", \"0.5/s\".",
+          "doc": "A rate as short text: \"12.5/s\", \"3.2k/s\", \"0.5/s\"."
+        },
+        {
+          "kind": "function",
+          "name": "render_bar",
+          "id": "render_bar",
+          "signature": "render_bar(current: int, total: int, width: int, style: BarStyle = BarStyle()) -> str",
+          "declaration": "branch render_bar(current: int, total: int, width: int, style: BarStyle = BarStyle()) -> str",
+          "line": 146,
+          "summary": "The bar alone, `width` cells for `current` of `total`, in `style` (`blocks()` by default).",
+          "doc": "The bar alone, `width` cells for `current` of `total`, in `style`\n(`blocks()` by default). Out-of-range values are clamped; a total of 0\nor less draws an empty bar."
+        },
+        {
+          "kind": "tree",
+          "name": "Bar",
+          "id": "Bar",
+          "signature": "Bar",
+          "declaration": "tree Bar",
+          "line": 164,
+          "summary": "A progress bar.",
+          "doc": "A progress bar. Make one with `progress.bar`, move it with `tick` or\n`set`, and end it with `finish`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "total",
+              "id": "Bar.total",
+              "signature": "total: int",
+              "declaration": "total: int",
+              "line": 167,
+              "summary": "How many steps make 100%; 0 or less for an unknown total (then it counts, with a rate, and no bar).",
+              "doc": "How many steps make 100%; 0 or less for an unknown total (then it\ncounts, with a rate, and no bar)."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "id": "Bar.label",
+              "signature": "label: str = \"\"",
+              "declaration": "label: str = \"\"",
+              "line": 169,
+              "summary": "Text before the bar.",
+              "doc": "Text before the bar."
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "id": "Bar.width",
+              "signature": "width: int = 30",
+              "declaration": "width: int = 30",
+              "line": 171,
+              "summary": "The bar's width in cells.",
+              "doc": "The bar's width in cells."
+            },
+            {
+              "kind": "field",
+              "name": "style",
+              "id": "Bar.style",
+              "signature": "style: BarStyle = BarStyle()",
+              "declaration": "style: BarStyle = BarStyle()",
+              "line": 173,
+              "summary": "The characters it's drawn with.",
+              "doc": "The characters it's drawn with."
+            },
+            {
+              "kind": "field",
+              "name": "show_rate",
+              "id": "Bar.show_rate",
+              "signature": "show_rate: bool = good",
+              "declaration": "show_rate: bool = good",
+              "line": 175,
+              "summary": "Show the rate (steps a second).",
+              "doc": "Show the rate (steps a second)."
+            },
+            {
+              "kind": "field",
+              "name": "show_eta",
+              "id": "Bar.show_eta",
+              "signature": "show_eta: bool = good",
+              "declaration": "show_eta: bool = good",
+              "line": 177,
+              "summary": "Show the time left (or, when finished, the time taken).",
+              "doc": "Show the time left (or, when finished, the time taken)."
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "id": "Bar.current",
+              "signature": "current: int = 0",
+              "declaration": "current: int = 0",
+              "line": 179,
+              "summary": "Steps done.",
+              "doc": "Steps done."
+            },
+            {
+              "kind": "field",
+              "name": "tty",
+              "id": "Bar.tty",
+              "signature": "tty: bool = good",
+              "declaration": "tty: bool = good",
+              "line": 181,
+              "summary": "Redraw in place (a terminal), or print plain milestone lines.",
+              "doc": "Redraw in place (a terminal), or print plain milestone lines."
+            },
+            {
+              "kind": "field",
+              "name": "out",
+              "id": "Bar.out",
+              "signature": "out: (str) -> none = _write_err",
+              "declaration": "out: (str) -> none = _write_err",
+              "line": 183,
+              "summary": "Where the text goes: standard error by default.",
+              "doc": "Where the text goes: standard error by default."
+            },
+            {
+              "kind": "field",
+              "name": "clock",
+              "id": "Bar.clock",
+              "signature": "clock: () -> float = _clock",
+              "declaration": "clock: () -> float = _clock",
+              "line": 185,
+              "summary": "The clock, in seconds; `time.clock` by default (for tests, a fake).",
+              "doc": "The clock, in seconds; `time.clock` by default (for tests, a fake)."
+            },
+            {
+              "kind": "field",
+              "name": "interval",
+              "id": "Bar.interval",
+              "signature": "interval: float = 0.05",
+              "declaration": "interval: float = 0.05",
+              "line": 187,
+              "summary": "The least time between two redraws, in seconds.",
+              "doc": "The least time between two redraws, in seconds."
+            },
+            {
+              "kind": "method",
+              "name": "tick",
+              "id": "Bar.tick",
+              "signature": "tick(n: int = 1)",
+              "declaration": "branch tick(n: int = 1)",
+              "line": 195,
+              "summary": "Move on `n` steps (1 by default).",
+              "doc": "Move on `n` steps (1 by default)."
+            },
+            {
+              "kind": "method",
+              "name": "set",
+              "id": "Bar.set",
+              "signature": "set(n: int)",
+              "declaration": "branch set(n: int)",
+              "line": 200,
+              "summary": "Set the steps done to `n`, and redraw if it's time.",
+              "doc": "Set the steps done to `n`, and redraw if it's time."
+            },
+            {
+              "kind": "method",
+              "name": "set_label",
+              "id": "Bar.set_label",
+              "signature": "set_label(label: str)",
+              "declaration": "branch set_label(label: str)",
+              "line": 212,
+              "summary": "Set the label (a step's name, say) and redraw.",
+              "doc": "Set the label (a step's name, say) and redraw."
+            },
+            {
+              "kind": "method",
+              "name": "fraction",
+              "id": "Bar.fraction",
+              "signature": "fraction() -> float",
+              "declaration": "branch fraction() -> float",
+              "line": 223,
+              "summary": "The fraction done, 0.0 to 1.0 (0.0 for an unknown total).",
+              "doc": "The fraction done, 0.0 to 1.0 (0.0 for an unknown total)."
+            },
+            {
+              "kind": "method",
+              "name": "elapsed",
+              "id": "Bar.elapsed",
+              "signature": "elapsed() -> float",
+              "declaration": "branch elapsed() -> float",
+              "line": 232,
+              "summary": "Seconds since the first step.",
+              "doc": "Seconds since the first step."
+            },
+            {
+              "kind": "method",
+              "name": "rate",
+              "id": "Bar.rate",
+              "signature": "rate() -> float",
+              "declaration": "branch rate() -> float",
+              "line": 235,
+              "summary": "Steps a second so far (0.0 before any time has passed).",
+              "doc": "Steps a second so far (0.0 before any time has passed)."
+            },
+            {
+              "kind": "method",
+              "name": "eta",
+              "id": "Bar.eta",
+              "signature": "eta() -> float?",
+              "declaration": "branch eta() -> float?",
+              "line": 242,
+              "summary": "Seconds left at the rate so far, or none when it can't be told yet (an unknown total, or less than a fifth of a second gone).",
+              "doc": "Seconds left at the rate so far, or none when it can't be told yet\n(an unknown total, or less than a fifth of a second gone)."
+            },
+            {
+              "kind": "method",
+              "name": "render",
+              "id": "Bar.render",
+              "signature": "render() -> str",
+              "declaration": "branch render() -> str",
+              "line": 253,
+              "summary": "The line as it would be drawn now, without escape codes: `label [bar] 42% 42/100 12.0/s ETA 4.8s`.",
+              "doc": "The line as it would be drawn now, without escape codes:\n`label [bar] 42% 42/100 12.0/s ETA 4.8s`."
+            },
+            {
+              "kind": "method",
+              "name": "finish",
+              "id": "Bar.finish",
+              "signature": "finish(message: str = \"\")",
+              "declaration": "branch finish(message: str = \"\")",
+              "line": 281,
+              "summary": "End the bar: draw it one last time (with `message` after it, if any) and move to the next line.",
+              "doc": "End the bar: draw it one last time (with `message` after it, if\nany) and move to the next line. Later ticks do nothing."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "bar",
+          "id": "bar",
+          "signature": "bar(total: int, label: str = \"\", width: int = 30) -> Bar",
+          "declaration": "branch bar(total: int, label: str = \"\", width: int = 30) -> Bar",
+          "line": 334,
+          "summary": "A progress bar for `total` steps (0 or less if unknown), drawn on standard error, in place on a terminal (see `is_tty`).",
+          "doc": "A progress bar for `total` steps (0 or less if unknown), drawn on\nstandard error, in place on a terminal (see `is_tty`)."
+        },
+        {
+          "kind": "tree",
+          "name": "Spinner",
+          "id": "Spinner",
+          "signature": "Spinner",
+          "declaration": "tree Spinner",
+          "line": 342,
+          "summary": "A spinner: an animation that shows something is happening when there's no total to count to.",
+          "doc": "A spinner: an animation that shows something is happening when there's\nno total to count to.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "id": "Spinner.label",
+              "signature": "label: str = \"\"",
+              "declaration": "label: str = \"\"",
+              "line": 344,
+              "summary": "The text after the animation.",
+              "doc": "The text after the animation."
+            },
+            {
+              "kind": "field",
+              "name": "frames",
+              "id": "Spinner.frames",
+              "signature": "frames: list[str] = DOTS",
+              "declaration": "frames: list[str] = DOTS",
+              "line": 346,
+              "summary": "The animation's frames.",
+              "doc": "The animation's frames."
+            },
+            {
+              "kind": "field",
+              "name": "tty",
+              "id": "Spinner.tty",
+              "signature": "tty: bool = good",
+              "declaration": "tty: bool = good",
+              "line": 348,
+              "summary": "Redraw in place (a terminal), or print plain lines.",
+              "doc": "Redraw in place (a terminal), or print plain lines."
+            },
+            {
+              "kind": "field",
+              "name": "out",
+              "id": "Spinner.out",
+              "signature": "out: (str) -> none = _write_err",
+              "declaration": "out: (str) -> none = _write_err",
+              "line": 350,
+              "summary": "Where the text goes: standard error by default.",
+              "doc": "Where the text goes: standard error by default."
+            },
+            {
+              "kind": "field",
+              "name": "interval",
+              "id": "Spinner.interval",
+              "signature": "interval: float = 0.08",
+              "declaration": "interval: float = 0.08",
+              "line": 352,
+              "summary": "Seconds between frames when it runs by itself (`start`).",
+              "doc": "Seconds between frames when it runs by itself (`start`)."
+            },
+            {
+              "kind": "field",
+              "name": "frame",
+              "id": "Spinner.frame",
+              "signature": "frame: int = 0",
+              "declaration": "frame: int = 0",
+              "line": 354,
+              "summary": "Which frame is next.",
+              "doc": "Which frame is next."
+            },
+            {
+              "kind": "method",
+              "name": "render",
+              "id": "Spinner.render",
+              "signature": "render() -> str",
+              "declaration": "branch render() -> str",
+              "line": 360,
+              "summary": "The line as it would be drawn now: the frame and the label.",
+              "doc": "The line as it would be drawn now: the frame and the label."
+            },
+            {
+              "kind": "method",
+              "name": "tick",
+              "id": "Spinner.tick",
+              "signature": "tick(label: str? = none)",
+              "declaration": "branch tick(label: str? = none)",
+              "line": 367,
+              "summary": "Show the next frame (and a new label, when given).",
+              "doc": "Show the next frame (and a new label, when given). On a plain\noutput, the label is printed once, and again each time it changes."
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "id": "Spinner.start",
+              "signature": "start()",
+              "declaration": "branch start()",
+              "line": 388,
+              "summary": "Animate by itself, in a task of its own, until `stop` or `finish`.",
+              "doc": "Animate by itself, in a task of its own, until `stop` or `finish`.\nThe animation moves while the program waits (for the network, a\nfile, `time.sleep`); a long computation without waits holds it up."
+            },
+            {
+              "kind": "method",
+              "name": "finish",
+              "id": "Spinner.finish",
+              "signature": "finish(message: str = \"\", symbol: str = \"✔\")",
+              "declaration": "branch finish(message: str = \"\", symbol: str = \"✔\")",
+              "line": 406,
+              "summary": "End the spinner: replace it with `symbol message` (by default \"✔\" and the label) and move to the next line.",
+              "doc": "End the spinner: replace it with `symbol message` (by default \"✔\"\nand the label) and move to the next line."
+            },
+            {
+              "kind": "method",
+              "name": "fail",
+              "id": "Spinner.fail",
+              "signature": "fail(message: str = \"\")",
+              "declaration": "branch fail(message: str = \"\")",
+              "line": 422,
+              "summary": "End the spinner with a failure mark: \"✘ message\".",
+              "doc": "End the spinner with a failure mark: \"✘ message\"."
+            },
+            {
+              "kind": "method",
+              "name": "stop",
+              "id": "Spinner.stop",
+              "signature": "stop()",
+              "declaration": "branch stop()",
+              "line": 427,
+              "summary": "Stop and erase the spinner, leaving nothing behind.",
+              "doc": "Stop and erase the spinner, leaving nothing behind."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "spinner",
+          "id": "spinner",
+          "signature": "spinner(label: str = \"\", frames: list[str] = DOTS) -> Spinner",
+          "declaration": "branch spinner(label: str = \"\", frames: list[str] = DOTS) -> Spinner",
+          "line": 440,
+          "summary": "A spinner with this label, drawn on standard error (see `is_tty`).",
+          "doc": "A spinner with this label, drawn on standard error (see `is_tty`)."
+        }
+      ]
+    }
+  ]
+}

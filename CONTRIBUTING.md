@@ -13,10 +13,11 @@ Use the issue forms, not pull requests:
 - **Yank a version**: the "Yank a version" form, as an owner of the
   package.
 
-Pull requests that edit `index/`, `packages/` or `search.json` by hand are
-closed: the index changes only through the workflows, so every bundle is one
+Pull requests that edit `index/`, `packages/`, `docs/` or `search.json` by
+hand are closed: the index changes only through the workflows, so every bundle is one
 Orchard built from a tag. The exception is a fix by the maintainers, such as
-removing a package that breaks the rules.
+removing a package that breaks the rules, or the `docs/` files that
+`python3 tools/orchard.py docs` makes for versions published without them.
 
 ## Changing the tools, workflows or docs
 

@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "package": {
+    "name": "cors",
+    "version": "1.0.0",
+    "description": "Cross-origin resource sharing (CORS) middleware for net.http: allowed origins with wildcards, preflight requests, credentials, exposed headers and max age",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "cors",
+      "file": "cors.plum",
+      "summary": "cors: cross-origin resource sharing for `net.http` servers.",
+      "doc": "cors: cross-origin resource sharing for `net.http` servers.\n\nA browser lets a page on one origin read a response from another only\nif the response says so with `Access-Control-Allow-*` headers, and asks\nfirst (a \"preflight\" `OPTIONS` request) before anything but simple\nrequests. This middleware answers preflights and adds the headers.\n\n    seed net.http\n    seed cors\n    plant app = http.server()\n    app.use(cors.middleware(cors.Options(origins: [\"https://app.example.com\"])))",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Options",
+          "id": "Options",
+          "signature": "Options",
+          "declaration": "tree Options",
+          "line": 16,
+          "summary": "What the middleware allows.",
+          "doc": "What the middleware allows.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "origins",
+              "id": "Options.origins",
+              "signature": "origins: list[str] = [\"*\"]",
+              "declaration": "origins: list[str] = [\"*\"]",
+              "line": 20,
+              "summary": "The origins that may read responses: exact origins (`\"https://app.example.com\"`), `\"*\"` for any, or a wildcard for the subdomains of a site (`\"https://*.example.com\"`).",
+              "doc": "The origins that may read responses: exact origins\n(`\"https://app.example.com\"`), `\"*\"` for any, or a wildcard for the\nsubdomains of a site (`\"https://*.example.com\"`)."
+            },
+            {
+              "kind": "field",
+              "name": "allow_origin",
+              "id": "Options.allow_origin",
+              "signature": "allow_origin: (str) -> bool = _deny_origin",
+              "declaration": "allow_origin: (str) -> bool = _deny_origin",
+              "line": 22,
+              "summary": "Called for an origin that `origins` doesn't list: `good` allows it.",
+              "doc": "Called for an origin that `origins` doesn't list: `good` allows it."
+            },
+            {
+              "kind": "field",
+              "name": "methods",
+              "id": "Options.methods",
+              "signature": "methods: list[str] = [\"GET\", \"HEAD\", \"PUT\", \"PATCH\", \"POST\", \"DELETE\"]",
+              "declaration": "methods: list[str] = [\"GET\", \"HEAD\", \"PUT\", \"PATCH\", \"POST\", \"DELETE\"]",
+              "line": 24,
+              "summary": "The methods a cross-origin request may use (for preflights).",
+              "doc": "The methods a cross-origin request may use (for preflights)."
+            },
+            {
+              "kind": "field",
+              "name": "allow_headers",
+              "id": "Options.allow_headers",
+              "signature": "allow_headers: list[str] = []",
+              "declaration": "allow_headers: list[str] = []",
+              "line": 27,
+              "summary": "The request headers it may send; empty allows whatever the preflight asks for.",
+              "doc": "The request headers it may send; empty allows whatever the\npreflight asks for."
+            },
+            {
+              "kind": "field",
+              "name": "expose_headers",
+              "id": "Options.expose_headers",
+              "signature": "expose_headers: list[str] = []",
+              "declaration": "expose_headers: list[str] = []",
+              "line": 29,
+              "summary": "The response headers its page may read, besides the simple ones.",
+              "doc": "The response headers its page may read, besides the simple ones."
+            },
+            {
+              "kind": "field",
+              "name": "credentials",
+              "id": "Options.credentials",
+              "signature": "credentials: bool = bad",
+              "declaration": "credentials: bool = bad",
+              "line": 32,
+              "summary": "Allow cookies and HTTP authentication (`Access-Control-Allow-Credentials`).",
+              "doc": "Allow cookies and HTTP authentication (`Access-Control-Allow-Credentials`).\nNeeds `origins` without `\"*\"`."
+            },
+            {
+              "kind": "field",
+              "name": "max_age",
+              "id": "Options.max_age",
+              "signature": "max_age: int = -1",
+              "declaration": "max_age: int = -1",
+              "line": 34,
+              "summary": "How many seconds a browser may keep a preflight's answer; below 0 leaves it to the browser.",
+              "doc": "How many seconds a browser may keep a preflight's answer; below 0 leaves it to the browser."
+            },
+            {
+              "kind": "field",
+              "name": "private_network",
+              "id": "Options.private_network",
+              "signature": "private_network: bool = bad",
+              "declaration": "private_network: bool = bad",
+              "line": 36,
+              "summary": "Answer `Access-Control-Request-Private-Network` preflights with yes.",
+              "doc": "Answer `Access-Control-Request-Private-Network` preflights with yes."
+            },
+            {
+              "kind": "field",
+              "name": "preflight_status",
+              "id": "Options.preflight_status",
+              "signature": "preflight_status: int = 204",
+              "declaration": "preflight_status: int = 204",
+              "line": 38,
+              "summary": "The status of a preflight answer.",
+              "doc": "The status of a preflight answer."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "check",
+          "id": "check",
+          "signature": "check(options: Options)",
+          "declaration": "branch check(options: Options)",
+          "line": 45,
+          "summary": "Check options before they are used: a `ValueError` for `credentials` with `\"*\"`, which browsers refuse, and for malformed origins.",
+          "doc": "Check options before they are used: a `ValueError` for `credentials`\nwith `\"*\"`, which browsers refuse, and for malformed origins."
+        },
+        {
+          "kind": "function",
+          "name": "is_allowed",
+          "id": "is_allowed",
+          "signature": "is_allowed(origin: str, options: Options) -> bool",
+          "declaration": "branch is_allowed(origin: str, options: Options) -> bool",
+          "line": 60,
+          "summary": "Is `origin` (the request's `Origin` header) allowed by `options`?",
+          "doc": "Is `origin` (the request's `Origin` header) allowed by `options`?"
+        },
+        {
+          "kind": "function",
+          "name": "add_to_list",
+          "id": "add_to_list",
+          "signature": "add_to_list(header: str?, value: str) -> str",
+          "declaration": "branch add_to_list(header: str?, value: str) -> str",
+          "line": 89,
+          "summary": "`value` added to a comma-separated header such as `Vary`, unless it is already there.",
+          "doc": "`value` added to a comma-separated header such as `Vary`, unless it is\nalready there."
+        },
+        {
+          "kind": "function",
+          "name": "is_preflight",
+          "id": "is_preflight",
+          "signature": "is_preflight(req: http.Request) -> bool",
+          "declaration": "branch is_preflight(req: http.Request) -> bool",
+          "line": 107,
+          "summary": "Is the request a CORS preflight: `OPTIONS` with `Origin` and `Access-Control-Request-Method`?",
+          "doc": "Is the request a CORS preflight: `OPTIONS` with `Origin` and\n`Access-Control-Request-Method`?"
+        },
+        {
+          "kind": "function",
+          "name": "preflight",
+          "id": "preflight",
+          "signature": "preflight(req: http.Request, options: Options) -> http.Response",
+          "declaration": "branch preflight(req: http.Request, options: Options) -> http.Response",
+          "line": 112,
+          "summary": "The answer to a preflight request.",
+          "doc": "The answer to a preflight request."
+        },
+        {
+          "kind": "function",
+          "name": "apply",
+          "id": "apply",
+          "signature": "apply(req: http.Request, res: http.Response, options: Options) -> http.Response",
+          "declaration": "branch apply(req: http.Request, res: http.Response, options: Options) -> http.Response",
+          "line": 144,
+          "summary": "Add the CORS headers for `req` to an ordinary response `res`, and return `res`.",
+          "doc": "Add the CORS headers for `req` to an ordinary response `res`, and\nreturn `res`."
+        },
+        {
+          "kind": "function",
+          "name": "middleware",
+          "id": "middleware",
+          "signature": "middleware(options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "declaration": "branch middleware(options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "line": 165,
+          "summary": "Middleware for `app.use`: answers preflights itself, and adds the CORS headers to every other response.",
+          "doc": "Middleware for `app.use`: answers preflights itself, and adds the CORS\nheaders to every other response. Throws a `ValueError` for options\n`check` refuses."
+        }
+      ]
+    }
+  ]
+}

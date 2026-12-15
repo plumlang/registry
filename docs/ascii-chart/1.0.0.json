@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "package": {
+    "name": "ascii-chart",
+    "version": "1.0.0",
+    "description": "Line charts and sparklines in the terminal from lists of numbers: y-axis labels, several series, gaps for NAN",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "ascii_chart",
+      "file": "ascii_chart.plum",
+      "summary": "ascii_chart: line charts and sparklines for the terminal.",
+      "doc": "ascii_chart: line charts and sparklines for the terminal.\n\n```plum\nseed ascii_chart\ndrop(ascii_chart.sparkline([1.0, 5.0, 22.0, 13.0, 5.0]))   # ▁▂█▅▂\ndrop(ascii_chart.line([1.0, 3.0, 2.0, 5.0, 4.0], height: 4))\n```\n\nValues are floats; `from_ints` turns a `list[int]` into one. A NAN in\na series is a gap: nothing is drawn for it.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "BARS",
+          "id": "BARS",
+          "signature": "BARS",
+          "declaration": "root BARS",
+          "line": 15,
+          "summary": "The bars of a sparkline, lowest first.",
+          "doc": "The bars of a sparkline, lowest first."
+        },
+        {
+          "kind": "function",
+          "name": "from_ints",
+          "id": "from_ints",
+          "signature": "from_ints(values: list[int]) -> list[float]",
+          "declaration": "branch from_ints(values: list[int]) -> list[float]",
+          "line": 18,
+          "summary": "A `list[int]` as a `list[float]`, for the charts.",
+          "doc": "A `list[int]` as a `list[float]`, for the charts."
+        },
+        {
+          "kind": "function",
+          "name": "sparkline",
+          "id": "sparkline",
+          "signature": "sparkline(values: list[float], low: float? = none, high: float? = none) -> str",
+          "declaration": "branch sparkline(values: list[float], low: float? = none, high: float? = none) -> str",
+          "line": 58,
+          "summary": "A sparkline: one bar character per value, from \"▁\" for the lowest to \"█\" for the highest.",
+          "doc": "A sparkline: one bar character per value, from \"▁\" for the lowest to\n\"█\" for the highest. Equal values all give the middle bar \"▄\"; a NAN\ngives a space. `low` and `high` fix the scale (say 0 to 100), so\nsparklines of different data compare; values outside it are clamped.\nA `ValueError` for an empty list, one with no numbers, or an infinite\nvalue."
+        },
+        {
+          "kind": "function",
+          "name": "line",
+          "id": "line",
+          "signature": "line(series: list[float], height: int = 10, decimals: int = 2, low: float? = none, high: float? = none) -> str",
+          "declaration": "branch line(series: list[float], height: int = 10, decimals: int = 2, low: float? = none, high: float? = none) -> str",
+          "line": 92,
+          "summary": "A line chart of `series`, one column per value, `height` rows of text for the span from the lowest to the highest value (and one more), with the values on a y axis at the left, written with `decimals` decimals.",
+          "doc": "A line chart of `series`, one column per value, `height` rows of text\nfor the span from the lowest to the highest value (and one more), with\nthe values on a y axis at the left, written with `decimals` decimals.\n`low` and `high` widen the axis to include them (to start it at 0,\nsay). A flat series is drawn as one line. A `ValueError` for an empty\nseries, one with no numbers, an infinite value, or a height below 1."
+        },
+        {
+          "kind": "function",
+          "name": "lines",
+          "id": "lines",
+          "signature": "lines(series: list[list[float]], height: int = 10, decimals: int = 2, low: float? = none, high: float? = none) -> str",
+          "declaration": "branch lines(series: list[list[float]], height: int = 10, decimals: int = 2, low: float? = none, high: float? = none) -> str",
+          "line": 99,
+          "summary": "A line chart of several series on the same axes (see `line`), drawn in order, so a later series is on top where they cross.",
+          "doc": "A line chart of several series on the same axes (see `line`), drawn in\norder, so a later series is on top where they cross. They may differ\nin length."
+        }
+      ]
+    }
+  ]
+}

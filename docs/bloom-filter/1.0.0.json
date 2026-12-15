@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "package": {
+    "name": "bloom-filter",
+    "version": "1.0.0",
+    "description": "Bloom filters: sized from expected items and false-positive rate, SHA-256 double hashing, union and intersection, and a text form to save and load",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "bloom_filter",
+      "file": "bloom_filter.plum",
+      "summary": "bloom_filter: Bloom filters, a compact set that may say \"maybe\".",
+      "doc": "bloom_filter: Bloom filters, a compact set that may say \"maybe\".\n\nA Bloom filter answers \"have I seen this string?\" with either \"no\"\n(certainly not) or \"probably\", using a fixed number of bits however\nmany items go in. Size one from the number of items you expect and the\nfalse-positive rate you accept:\n\n```plum\nseed bloom_filter\nplant seen = bloom_filter.create(10_000, 0.01)\nseen.add(\"alice@example.com\")\ndrop(seen.contains(\"alice@example.com\"))   # good\ndrop(seen.contains(\"bob@example.com\"))     # bad (or, 1% of the time, good)\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "MAX_BITS",
+          "id": "MAX_BITS",
+          "signature": "MAX_BITS: int = 4294967296",
+          "declaration": "root MAX_BITS: int = 4294967296",
+          "line": 25,
+          "summary": "The most bits a filter may have: 2^32, half a gigabyte of bits.",
+          "doc": "The most bits a filter may have: 2^32, half a gigabyte of bits. The\nhashes are 32 bits, so a larger filter couldn't use its extra bits."
+        },
+        {
+          "kind": "constant",
+          "name": "MAX_HASHES",
+          "id": "MAX_HASHES",
+          "signature": "MAX_HASHES: int = 64",
+          "declaration": "root MAX_HASHES: int = 64",
+          "line": 28,
+          "summary": "The most hash functions a filter may use.",
+          "doc": "The most hash functions a filter may use."
+        },
+        {
+          "kind": "function",
+          "name": "optimal_bits",
+          "id": "optimal_bits",
+          "signature": "optimal_bits(expected: int, rate: float) -> int",
+          "declaration": "branch optimal_bits(expected: int, rate: float) -> int",
+          "line": 33,
+          "summary": "The bits needed for `expected` items at false-positive rate `rate`: m = -n ln(p) / (ln 2)^2, rounded up.",
+          "doc": "The bits needed for `expected` items at false-positive rate `rate`:\nm = -n ln(p) / (ln 2)^2, rounded up. Throws a `ValueError` unless\n`expected` is at least 1 and `rate` is between 0 and 1 (exclusive)."
+        },
+        {
+          "kind": "function",
+          "name": "optimal_hashes",
+          "id": "optimal_hashes",
+          "signature": "optimal_hashes(bits: int, expected: int) -> int",
+          "declaration": "branch optimal_hashes(bits: int, expected: int) -> int",
+          "line": 42,
+          "summary": "The number of hash functions that gives the fewest false positives for `bits` bits holding `expected` items: k = (m / n) ln 2, rounded, from 1 to `MAX_HASHES`.",
+          "doc": "The number of hash functions that gives the fewest false positives\nfor `bits` bits holding `expected` items: k = (m / n) ln 2, rounded,\nfrom 1 to `MAX_HASHES`."
+        },
+        {
+          "kind": "function",
+          "name": "rate_for",
+          "id": "rate_for",
+          "signature": "rate_for(bits: int, hashes: int, items: int) -> float",
+          "declaration": "branch rate_for(bits: int, hashes: int, items: int) -> float",
+          "line": 52,
+          "summary": "The false-positive rate of a filter of `bits` bits and `hashes` hash functions holding `items` distinct items: (1 - e^(-kn/m))^k.",
+          "doc": "The false-positive rate of a filter of `bits` bits and `hashes` hash\nfunctions holding `items` distinct items: (1 - e^(-kn/m))^k."
+        },
+        {
+          "kind": "function",
+          "name": "create",
+          "id": "create",
+          "signature": "create(expected: int, rate: float) -> BloomFilter",
+          "declaration": "branch create(expected: int, rate: float) -> BloomFilter",
+          "line": 63,
+          "summary": "A new, empty filter for about `expected` items with a false-positive rate of about `rate` (0.01 is 1%) once they are in: `optimal_bits` bits and `optimal_hashes` hash functions.",
+          "doc": "A new, empty filter for about `expected` items with a false-positive\nrate of about `rate` (0.01 is 1%) once they are in: `optimal_bits` bits\nand `optimal_hashes` hash functions. Throws a `ValueError` on sizes\nout of range."
+        },
+        {
+          "kind": "function",
+          "name": "with_size",
+          "id": "with_size",
+          "signature": "with_size(bits: int, hashes: int) -> BloomFilter",
+          "declaration": "branch with_size(bits: int, hashes: int) -> BloomFilter",
+          "line": 70,
+          "summary": "A new, empty filter with exactly `bits` bits (1 to `MAX_BITS`) and `hashes` hash functions (1 to `MAX_HASHES`).",
+          "doc": "A new, empty filter with exactly `bits` bits (1 to `MAX_BITS`) and\n`hashes` hash functions (1 to `MAX_HASHES`)."
+        },
+        {
+          "kind": "function",
+          "name": "load",
+          "id": "load",
+          "signature": "load(text: str) -> BloomFilter",
+          "declaration": "branch load(text: str) -> BloomFilter",
+          "line": 86,
+          "summary": "A filter from the text `export` gave.",
+          "doc": "A filter from the text `export` gave. Throws a `ValueError` when the\ntext isn't one."
+        },
+        {
+          "kind": "tree",
+          "name": "BloomFilter",
+          "id": "BloomFilter",
+          "signature": "BloomFilter",
+          "declaration": "tree BloomFilter",
+          "line": 123,
+          "summary": "A Bloom filter of strings.",
+          "doc": "A Bloom filter of strings. Make one with `create` or `with_size`.\n`bits` and `hashes` are its shape; two filters of the same shape can be\ncombined.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "bits",
+              "id": "BloomFilter.bits",
+              "signature": "bits: int",
+              "declaration": "bits: int",
+              "line": 124,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "hashes",
+              "id": "BloomFilter.hashes",
+              "signature": "hashes: int",
+              "declaration": "hashes: int",
+              "line": 125,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "add",
+              "id": "BloomFilter.add",
+              "signature": "add(item: str)",
+              "declaration": "branch add(item: str)",
+              "line": 130,
+              "summary": "Adds `item`.",
+              "doc": "Adds `item`. Afterwards `contains(item)` is always good."
+            },
+            {
+              "kind": "method",
+              "name": "add_all",
+              "id": "BloomFilter.add_all",
+              "signature": "add_all(items: list[str])",
+              "declaration": "branch add_all(items: list[str])",
+              "line": 138,
+              "summary": "Adds every item of `items`.",
+              "doc": "Adds every item of `items`."
+            },
+            {
+              "kind": "method",
+              "name": "check_and_add",
+              "id": "BloomFilter.check_and_add",
+              "signature": "check_and_add(item: str) -> bool",
+              "declaration": "branch check_and_add(item: str) -> bool",
+              "line": 146,
+              "summary": "Adds `item` and says whether it might have been there already: bad means it certainly wasn't.",
+              "doc": "Adds `item` and says whether it might have been there already:\nbad means it certainly wasn't."
+            },
+            {
+              "kind": "method",
+              "name": "contains",
+              "id": "BloomFilter.contains",
+              "signature": "contains(item: str) -> bool",
+              "declaration": "branch contains(item: str) -> bool",
+              "line": 154,
+              "summary": "Bad if `item` was certainly never added; good if it probably was (wrongly so at about the false-positive rate).",
+              "doc": "Bad if `item` was certainly never added; good if it probably was\n(wrongly so at about the false-positive rate)."
+            },
+            {
+              "kind": "method",
+              "name": "added",
+              "id": "BloomFilter.added",
+              "signature": "added() -> int",
+              "declaration": "branch added() -> int",
+              "line": 164,
+              "summary": "How many times `add` was called (duplicates count each time).",
+              "doc": "How many times `add` was called (duplicates count each time)."
+            },
+            {
+              "kind": "method",
+              "name": "set_bits",
+              "id": "BloomFilter.set_bits",
+              "signature": "set_bits() -> int",
+              "declaration": "branch set_bits() -> int",
+              "line": 167,
+              "summary": "How many bits are set.",
+              "doc": "How many bits are set."
+            },
+            {
+              "kind": "method",
+              "name": "fill_ratio",
+              "id": "BloomFilter.fill_ratio",
+              "signature": "fill_ratio() -> float",
+              "declaration": "branch fill_ratio() -> float",
+              "line": 180,
+              "summary": "The share of bits set, from 0.0 to 1.0.",
+              "doc": "The share of bits set, from 0.0 to 1.0."
+            },
+            {
+              "kind": "method",
+              "name": "estimate_count",
+              "id": "BloomFilter.estimate_count",
+              "signature": "estimate_count() -> int",
+              "declaration": "branch estimate_count() -> int",
+              "line": 185,
+              "summary": "About how many distinct items are in the filter, worked out from the bits set: -(m / k) ln(1 - X / m).",
+              "doc": "About how many distinct items are in the filter, worked out from the\nbits set: -(m / k) ln(1 - X / m). Duplicates don't count, so this can\nbe below `added()`. A full filter gives `bits`."
+            },
+            {
+              "kind": "method",
+              "name": "false_positive_rate",
+              "id": "BloomFilter.false_positive_rate",
+              "signature": "false_positive_rate() -> float",
+              "declaration": "branch false_positive_rate() -> float",
+              "line": 196,
+              "summary": "The false-positive rate to expect now, from the share of bits set: fill_ratio ^ k.",
+              "doc": "The false-positive rate to expect now, from the share of bits set:\nfill_ratio ^ k."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "BloomFilter.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 199,
+              "summary": "Is nothing in the filter?",
+              "doc": "Is nothing in the filter?"
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "BloomFilter.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 202,
+              "summary": "Empties the filter.",
+              "doc": "Empties the filter."
+            },
+            {
+              "kind": "method",
+              "name": "union",
+              "id": "BloomFilter.union",
+              "signature": "union(other: BloomFilter) -> BloomFilter",
+              "declaration": "branch union(other: BloomFilter) -> BloomFilter",
+              "line": 212,
+              "summary": "A new filter holding everything in this one or in `other`, exactly as if every item had been added to one filter.",
+              "doc": "A new filter holding everything in this one or in `other`, exactly\nas if every item had been added to one filter. Throws a `ValueError`\nif the two have different shapes."
+            },
+            {
+              "kind": "method",
+              "name": "intersection",
+              "id": "BloomFilter.intersection",
+              "signature": "intersection(other: BloomFilter) -> BloomFilter",
+              "declaration": "branch intersection(other: BloomFilter) -> BloomFilter",
+              "line": 226,
+              "summary": "A new filter that says \"probably\" only where both this one and `other` do.",
+              "doc": "A new filter that says \"probably\" only where both this one and\n`other` do. It may give more false positives than a filter built\nfrom the common items alone. Throws a `ValueError` if the two have\ndifferent shapes."
+            },
+            {
+              "kind": "method",
+              "name": "copy",
+              "id": "BloomFilter.copy",
+              "signature": "copy() -> BloomFilter",
+              "declaration": "branch copy() -> BloomFilter",
+              "line": 237,
+              "summary": "A copy that changes on its own.",
+              "doc": "A copy that changes on its own."
+            },
+            {
+              "kind": "method",
+              "name": "export",
+              "id": "BloomFilter.export",
+              "signature": "export() -> str",
+              "declaration": "branch export() -> str",
+              "line": 246,
+              "summary": "The filter as text, `bloom1:BITS:HASHES:ADDED:HEX`, for `load`.",
+              "doc": "The filter as text, `bloom1:BITS:HASHES:ADDED:HEX`, for `load`.\nThe hex is 8 digits for each 32 bits."
+            },
+            {
+              "kind": "method",
+              "name": "equals",
+              "id": "BloomFilter.equals",
+              "signature": "equals(other: BloomFilter) -> bool",
+              "declaration": "branch equals(other: BloomFilter) -> bool",
+              "line": 255,
+              "summary": "Do both filters have the same bits and the same items' bits set?",
+              "doc": "Do both filters have the same bits and the same items' bits set?"
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "BloomFilter.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 258,
+              "summary": "A summary for printing.",
+              "doc": "A summary for printing."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

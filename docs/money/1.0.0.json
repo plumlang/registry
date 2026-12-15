@@ -1,0 +1,538 @@
+{
+  "format": 1,
+  "package": {
+    "name": "money",
+    "version": "1.0.0",
+    "description": "Exact money in minor units with ISO 4217 currencies: add, scale with explicit rounding, allocate and split without losing a cent, and format as each currency is written",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "money",
+      "file": "money.plum",
+      "summary": "money: exact amounts of money in minor units, with currencies.",
+      "doc": "money: exact amounts of money in minor units, with currencies.\n\nA `Money` is a whole number of a currency's minor units (cents for USD,\nyen for JPY, fils for KWD) and the currency's ISO 4217 code. Adding,\nsubtracting, scaling and splitting never lose or invent a minor unit,\nand formatting follows each currency's usual symbol and separators.\n\n```plum\nseed money\nplant price = money.of(\"19.99\", \"USD\")\ndrop((price * 3).format())                         # $59.97\ndrop(money.of(\"100\", \"EUR\").split(3))               # [33.34 EUR, 33.33 EUR, 33.33 EUR]\n```",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "Rounding",
+          "id": "Rounding",
+          "signature": "Rounding",
+          "declaration": "kind Rounding",
+          "line": 18,
+          "summary": "How to round a result that falls between two minor units.",
+          "doc": "How to round a result that falls between two minor units.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "HalfEven",
+              "id": "Rounding.HalfEven",
+              "signature": "HalfEven",
+              "declaration": "HalfEven",
+              "line": 20,
+              "summary": "to the nearest; a half goes to the even neighbour (banker's rounding)",
+              "doc": "to the nearest; a half goes to the even neighbour (banker's rounding)"
+            },
+            {
+              "kind": "case",
+              "name": "HalfUp",
+              "id": "Rounding.HalfUp",
+              "signature": "HalfUp",
+              "declaration": "HalfUp",
+              "line": 22,
+              "summary": "to the nearest; a half goes away from zero",
+              "doc": "to the nearest; a half goes away from zero"
+            },
+            {
+              "kind": "case",
+              "name": "HalfDown",
+              "id": "Rounding.HalfDown",
+              "signature": "HalfDown",
+              "declaration": "HalfDown",
+              "line": 24,
+              "summary": "to the nearest; a half goes toward zero",
+              "doc": "to the nearest; a half goes toward zero"
+            },
+            {
+              "kind": "case",
+              "name": "Down",
+              "id": "Rounding.Down",
+              "signature": "Down",
+              "declaration": "Down",
+              "line": 26,
+              "summary": "toward zero (truncate)",
+              "doc": "toward zero (truncate)"
+            },
+            {
+              "kind": "case",
+              "name": "Up",
+              "id": "Rounding.Up",
+              "signature": "Up",
+              "declaration": "Up",
+              "line": 28,
+              "summary": "away from zero",
+              "doc": "away from zero"
+            },
+            {
+              "kind": "case",
+              "name": "Floor",
+              "id": "Rounding.Floor",
+              "signature": "Floor",
+              "declaration": "Floor",
+              "line": 30,
+              "summary": "toward negative infinity",
+              "doc": "toward negative infinity"
+            },
+            {
+              "kind": "case",
+              "name": "Ceiling",
+              "id": "Rounding.Ceiling",
+              "signature": "Ceiling",
+              "declaration": "Ceiling",
+              "line": 32,
+              "summary": "toward positive infinity",
+              "doc": "toward positive infinity"
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "CurrencyMismatchError",
+          "id": "CurrencyMismatchError",
+          "signature": "CurrencyMismatchError : ValueError",
+          "declaration": "tree CurrencyMismatchError : ValueError",
+          "line": 37,
+          "summary": "Thrown when two amounts in different currencies are added, subtracted or compared.",
+          "doc": "Thrown when two amounts in different currencies are added, subtracted\nor compared. `left` and `right` are the two codes.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "left",
+              "id": "CurrencyMismatchError.left",
+              "signature": "left: str",
+              "declaration": "left: str",
+              "line": 38,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "right",
+              "id": "CurrencyMismatchError.right",
+              "signature": "right: str",
+              "declaration": "right: str",
+              "line": 39,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Currency",
+          "id": "Currency",
+          "signature": "Currency",
+          "declaration": "tree Currency",
+          "line": 47,
+          "summary": "A currency: its ISO 4217 `code`, how many `digits` its minor unit has (2 for cents, 0 for JPY, 3 for KWD), and how amounts are written: the `symbol`, whether it goes before the number (`symbol_first`) and with a space between (`space`), the `thousands` and `decimal` separators, and `indian` grouping (1,23,45,678.00) instead of threes.",
+          "doc": "A currency: its ISO 4217 `code`, how many `digits` its minor unit has\n(2 for cents, 0 for JPY, 3 for KWD), and how amounts are written:\nthe `symbol`, whether it goes before the number (`symbol_first`) and\nwith a space between (`space`), the `thousands` and `decimal`\nseparators, and `indian` grouping (1,23,45,678.00) instead of threes.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "code",
+              "id": "Currency.code",
+              "signature": "code: str",
+              "declaration": "code: str",
+              "line": 48,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "digits",
+              "id": "Currency.digits",
+              "signature": "digits: int",
+              "declaration": "digits: int",
+              "line": 49,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "symbol",
+              "id": "Currency.symbol",
+              "signature": "symbol: str",
+              "declaration": "symbol: str",
+              "line": 50,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "symbol_first",
+              "id": "Currency.symbol_first",
+              "signature": "symbol_first: bool = good",
+              "declaration": "symbol_first: bool = good",
+              "line": 51,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "space",
+              "id": "Currency.space",
+              "signature": "space: bool = bad",
+              "declaration": "space: bool = bad",
+              "line": 52,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "thousands",
+              "id": "Currency.thousands",
+              "signature": "thousands: str = \",\"",
+              "declaration": "thousands: str = \",\"",
+              "line": 53,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "decimal",
+              "id": "Currency.decimal",
+              "signature": "decimal: str = \".\"",
+              "declaration": "decimal: str = \".\"",
+              "line": 54,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "indian",
+              "id": "Currency.indian",
+              "signature": "indian: bool = bad",
+              "declaration": "indian: bool = bad",
+              "line": 55,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Currency.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 57,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "currency",
+          "id": "currency",
+          "signature": "currency(code: str) -> Currency",
+          "declaration": "branch currency(code: str) -> Currency",
+          "line": 109,
+          "summary": "The currency with ISO 4217 code `code` (either case).",
+          "doc": "The currency with ISO 4217 code `code` (either case). Throws a\n`ValueError` for a code that isn't known; add your own with `define`."
+        },
+        {
+          "kind": "function",
+          "name": "is_known",
+          "id": "is_known",
+          "signature": "is_known(code: str) -> bool",
+          "declaration": "branch is_known(code: str) -> bool",
+          "line": 117,
+          "summary": "Is `code` (either case) a currency this module knows?",
+          "doc": "Is `code` (either case) a currency this module knows?"
+        },
+        {
+          "kind": "function",
+          "name": "codes",
+          "id": "codes",
+          "signature": "codes() -> list[str]",
+          "declaration": "branch codes() -> list[str]",
+          "line": 120,
+          "summary": "The codes of every known currency, in the order they were defined.",
+          "doc": "The codes of every known currency, in the order they were defined."
+        },
+        {
+          "kind": "function",
+          "name": "define",
+          "id": "define",
+          "signature": "define(c: Currency)",
+          "declaration": "branch define(c: Currency)",
+          "line": 124,
+          "summary": "Add a currency, or replace how a known one is written.",
+          "doc": "Add a currency, or replace how a known one is written. Its code must\nbe three letters A to Z, and `digits` from 0 to 6."
+        },
+        {
+          "kind": "tree",
+          "name": "Money",
+          "id": "Money",
+          "signature": "Money",
+          "declaration": "tree Money",
+          "line": 224,
+          "summary": "An amount of money: `minor` units of the currency `code` (1999 USD cents is $19.99).",
+          "doc": "An amount of money: `minor` units of the currency `code` (1999 USD\ncents is $19.99). Amounts are values in spirit: every operation gives\na new `Money`. Make one with `Money(1999, \"USD\")`, or from text with\n`money.of(\"19.99\", \"USD\")`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "minor",
+              "id": "Money.minor",
+              "signature": "minor: int",
+              "declaration": "minor: int",
+              "line": 225,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "code",
+              "id": "Money.code",
+              "signature": "code: str",
+              "declaration": "code: str",
+              "line": 226,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Money.init",
+              "signature": "Money(minor: int, code: str)",
+              "declaration": "Money(minor: int, code: str)",
+              "line": 230,
+              "summary": "`minor` units of the currency `code` (either case).",
+              "doc": "`minor` units of the currency `code` (either case). Throws a\n`ValueError` for an unknown currency."
+            },
+            {
+              "kind": "method",
+              "name": "currency",
+              "id": "Money.currency",
+              "signature": "currency() -> Currency",
+              "declaration": "branch currency() -> Currency",
+              "line": 236,
+              "summary": "The currency's details.",
+              "doc": "The currency's details."
+            },
+            {
+              "kind": "method",
+              "name": "plus",
+              "id": "Money.plus",
+              "signature": "plus(other: Money) -> Money",
+              "declaration": "branch plus(other: Money) -> Money",
+              "line": 245,
+              "summary": "`a + b`: the sum; both in the same currency, or a `CurrencyMismatchError`.",
+              "doc": "`a + b`: the sum; both in the same currency, or a `CurrencyMismatchError`."
+            },
+            {
+              "kind": "method",
+              "name": "minus",
+              "id": "Money.minus",
+              "signature": "minus(other: Money) -> Money",
+              "declaration": "branch minus(other: Money) -> Money",
+              "line": 251,
+              "summary": "`a - b`: the difference; both in the same currency.",
+              "doc": "`a - b`: the difference; both in the same currency."
+            },
+            {
+              "kind": "method",
+              "name": "negate",
+              "id": "Money.negate",
+              "signature": "negate() -> Money",
+              "declaration": "branch negate() -> Money",
+              "line": 257,
+              "summary": "`-a`: the amount with its sign changed.",
+              "doc": "`-a`: the amount with its sign changed."
+            },
+            {
+              "kind": "method",
+              "name": "times",
+              "id": "Money.times",
+              "signature": "times(n: int) -> Money",
+              "declaration": "branch times(n: int) -> Money",
+              "line": 260,
+              "summary": "`a * n`: the amount `n` times over (exact).",
+              "doc": "`a * n`: the amount `n` times over (exact)."
+            },
+            {
+              "kind": "method",
+              "name": "multiply",
+              "id": "Money.multiply",
+              "signature": "multiply(factor: float, rounding: Rounding = Rounding.HalfEven) -> Money",
+              "declaration": "branch multiply(factor: float, rounding: Rounding = Rounding.HalfEven) -> Money",
+              "line": 266,
+              "summary": "The amount times `factor`, rounded to a minor unit.",
+              "doc": "The amount times `factor`, rounded to a minor unit. The factor is\ntaken as the decimal it prints as (`1.1` is exactly 11/10, not the\nbinary float nearest it), so `of(\"10.00\", \"USD\").multiply(1.1)` is\nexactly $11.00."
+            },
+            {
+              "kind": "method",
+              "name": "multiply_fraction",
+              "id": "Money.multiply_fraction",
+              "signature": "multiply_fraction(numerator: int, denominator: int, rounding: Rounding = Rounding.HalfEven) -> Money",
+              "declaration": "branch multiply_fraction(numerator: int, denominator: int, rounding: Rounding = Rounding.HalfEven) -> Money",
+              "line": 276,
+              "summary": "The amount times `numerator / denominator`, rounded to a minor unit: exact rational scaling, for rates such as 7/100 or 1/3.",
+              "doc": "The amount times `numerator / denominator`, rounded to a minor unit:\nexact rational scaling, for rates such as 7/100 or 1/3."
+            },
+            {
+              "kind": "method",
+              "name": "allocate",
+              "id": "Money.allocate",
+              "signature": "allocate(ratios: list[int]) -> list[Money]",
+              "declaration": "branch allocate(ratios: list[int]) -> list[Money]",
+              "line": 293,
+              "summary": "The amount shared out in proportion to `ratios` (each 0 or more, not all 0), without losing a minor unit: the parts always add up to the amount.",
+              "doc": "The amount shared out in proportion to `ratios` (each 0 or more,\nnot all 0), without losing a minor unit: the parts always add up to\nthe amount. Units left over after the exact shares go one each to\nthe parts with the largest remainders, earlier parts first on a tie."
+            },
+            {
+              "kind": "method",
+              "name": "split",
+              "id": "Money.split",
+              "signature": "split(n: int) -> list[Money]",
+              "declaration": "branch split(n: int) -> list[Money]",
+              "line": 331,
+              "summary": "The amount split into `n` parts as equal as they can be; the first parts get the leftover minor units.",
+              "doc": "The amount split into `n` parts as equal as they can be; the first\nparts get the leftover minor units."
+            },
+            {
+              "kind": "method",
+              "name": "compare",
+              "id": "Money.compare",
+              "signature": "compare(other: Money) -> int",
+              "declaration": "branch compare(other: Money) -> int",
+              "line": 344,
+              "summary": "Negative, zero or positive as the amount is less than, equal to or more than `other` (same currency only): what `<` and `sorted` use.",
+              "doc": "Negative, zero or positive as the amount is less than, equal to or\nmore than `other` (same currency only): what `<` and `sorted` use."
+            },
+            {
+              "kind": "method",
+              "name": "equals",
+              "id": "Money.equals",
+              "signature": "equals(other: Money) -> bool",
+              "declaration": "branch equals(other: Money) -> bool",
+              "line": 356,
+              "summary": "`a == b`: the same currency and the same amount.",
+              "doc": "`a == b`: the same currency and the same amount."
+            },
+            {
+              "kind": "method",
+              "name": "is_zero",
+              "id": "Money.is_zero",
+              "signature": "is_zero() -> bool",
+              "declaration": "branch is_zero() -> bool",
+              "line": 359,
+              "summary": "Is the amount zero?",
+              "doc": "Is the amount zero?"
+            },
+            {
+              "kind": "method",
+              "name": "is_negative",
+              "id": "Money.is_negative",
+              "signature": "is_negative() -> bool",
+              "declaration": "branch is_negative() -> bool",
+              "line": 362,
+              "summary": "Is the amount below zero?",
+              "doc": "Is the amount below zero?"
+            },
+            {
+              "kind": "method",
+              "name": "is_positive",
+              "id": "Money.is_positive",
+              "signature": "is_positive() -> bool",
+              "declaration": "branch is_positive() -> bool",
+              "line": 365,
+              "summary": "Is the amount above zero?",
+              "doc": "Is the amount above zero?"
+            },
+            {
+              "kind": "method",
+              "name": "abs",
+              "id": "Money.abs",
+              "signature": "abs() -> Money",
+              "declaration": "branch abs() -> Money",
+              "line": 368,
+              "summary": "The amount without its sign.",
+              "doc": "The amount without its sign."
+            },
+            {
+              "kind": "method",
+              "name": "amount",
+              "id": "Money.amount",
+              "signature": "amount() -> str",
+              "declaration": "branch amount() -> str",
+              "line": 372,
+              "summary": "The amount as plain decimal text with all its minor digits and no grouping or symbol: `\"-1234.50\"`, `\"1235\"` for JPY.",
+              "doc": "The amount as plain decimal text with all its minor digits and no\ngrouping or symbol: `\"-1234.50\"`, `\"1235\"` for JPY."
+            },
+            {
+              "kind": "method",
+              "name": "format",
+              "id": "Money.format",
+              "signature": "format(symbol: bool = good, accounting: bool = bad) -> str",
+              "declaration": "branch format(symbol: bool = good, accounting: bool = bad) -> str",
+              "line": 388,
+              "summary": "The amount the way its currency is usually written: `$1,234.56`, `1.234,56 €`, `¥1,235`, `₹12,34,567.00`, with a minus sign before a negative amount (`-$5.00`), or in brackets with `accounting` (`($5.00)`).",
+              "doc": "The amount the way its currency is usually written: `$1,234.56`,\n`1.234,56 €`, `¥1,235`, `₹12,34,567.00`, with a minus sign before a\nnegative amount (`-$5.00`), or in brackets with `accounting`\n(`($5.00)`). Without `symbol`, only the number: `1,234.56`."
+            },
+            {
+              "kind": "method",
+              "name": "format_code",
+              "id": "Money.format_code",
+              "signature": "format_code() -> str",
+              "declaration": "branch format_code() -> str",
+              "line": 407,
+              "summary": "The amount with its ISO code instead of a symbol, the same in every currency: `USD 1,234.56`, `EUR -0.50`.",
+              "doc": "The amount with its ISO code instead of a symbol, the same in\nevery currency: `USD 1,234.56`, `EUR -0.50`."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Money.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 415,
+              "summary": "`amount()` and the code: `12.34 USD`.",
+              "doc": "`amount()` and the code: `12.34 USD`. This is how a `Money` prints."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "of",
+          "id": "of",
+          "signature": "of(text: str, code: str, rounding: Rounding? = none) -> Money",
+          "declaration": "branch of(text: str, code: str, rounding: Rounding? = none) -> Money",
+          "line": 463,
+          "summary": "The amount written in `text` in currency `code`, read exactly: `of(\"19.99\", \"USD\")`, `of(\"-0.5\", \"EUR\")`, `of(\"1200\", \"JPY\")`.",
+          "doc": "The amount written in `text` in currency `code`, read exactly:\n`of(\"19.99\", \"USD\")`, `of(\"-0.5\", \"EUR\")`, `of(\"1200\", \"JPY\")`. Text\nhas an optional sign, digits and an optional decimal point and\nfraction; no symbol or grouping. More decimals than the currency has\nis a `ValueError` unless a `rounding` is given."
+        },
+        {
+          "kind": "function",
+          "name": "zero",
+          "id": "zero",
+          "signature": "zero(code: str) -> Money",
+          "declaration": "branch zero(code: str) -> Money",
+          "line": 479,
+          "summary": "Nothing, in currency `code`.",
+          "doc": "Nothing, in currency `code`."
+        },
+        {
+          "kind": "function",
+          "name": "sum",
+          "id": "sum",
+          "signature": "sum(amounts: list[Money], code: str) -> Money",
+          "declaration": "branch sum(amounts: list[Money], code: str) -> Money",
+          "line": 482,
+          "summary": "The total of `amounts`, all in currency `code` (zero for an empty list).",
+          "doc": "The total of `amounts`, all in currency `code` (zero for an empty list)."
+        }
+      ]
+    }
+  ]
+}

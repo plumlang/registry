@@ -1,0 +1,776 @@
+{
+  "format": 1,
+  "package": {
+    "name": "quickcheck",
+    "version": "1.0.0",
+    "description": "Property-based testing for plum test: generators for ints, floats, strings, lists and records, shrinking of failing cases, reproducible seeds",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "quickcheck",
+      "file": "quickcheck.plum",
+      "summary": "quickcheck: property-based testing for `plum test`.",
+      "doc": "quickcheck: property-based testing for `plum test`. Say what must hold\nfor every input; quickcheck tries many random inputs, and when one\nfails it shrinks it to a small counterexample and reports the seed\nthat makes it again.\n\n    seed quickcheck as qc\n\n    branch test_reverse_twice() {\n        qc.for_all_ints((xs) => xs.reversed_twice() == xs)\n    }\n\nGenerators make `Json` values (ints, floats, strings, bools, lists and\nmaps of them), so they combine freely: `qc.lists(qc.integers(0, 9))`.\nThe `for_all_*` functions hand typed values to the property.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "rng",
+          "id": "rng",
+          "signature": "rng(value: int) -> random.Random",
+          "declaration": "branch rng(value: int) -> random.Random",
+          "line": 23,
+          "summary": "The random numbers generators draw from (see `random.Random`).",
+          "doc": "The random numbers generators draw from (see `random.Random`).\nRe-exported so custom generators can name the type."
+        },
+        {
+          "kind": "tree",
+          "name": "Gen",
+          "id": "Gen",
+          "signature": "Gen",
+          "declaration": "tree Gen",
+          "line": 28,
+          "summary": "A generator of values: `make` draws one from the random numbers at a size (which grows over a run, from 0 to `max_size`), and `shrink` gives smaller values to try in place of a failing one, simplest first.",
+          "doc": "A generator of values: `make` draws one from the random numbers at a\nsize (which grows over a run, from 0 to `max_size`), and `shrink`\ngives smaller values to try in place of a failing one, simplest first.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Gen.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 30,
+              "summary": "Named in failure messages.",
+              "doc": "Named in failure messages."
+            },
+            {
+              "kind": "field",
+              "name": "make",
+              "id": "Gen.make",
+              "signature": "make: (random.Random, int) -> Json",
+              "declaration": "make: (random.Random, int) -> Json",
+              "line": 32,
+              "summary": "Makes a value: `(random numbers, size) -> value`.",
+              "doc": "Makes a value: `(random numbers, size) -> value`."
+            },
+            {
+              "kind": "field",
+              "name": "shrink",
+              "id": "Gen.shrink",
+              "signature": "shrink: (Json) -> list[Json]",
+              "declaration": "shrink: (Json) -> list[Json]",
+              "line": 34,
+              "summary": "Smaller candidates for a value, simplest first; `[]` if none.",
+              "doc": "Smaller candidates for a value, simplest first; `[]` if none."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Gen.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 36,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "from_fn",
+          "id": "from_fn",
+          "signature": "from_fn(name: str, make: (random.Random, int) -> Json) -> Gen",
+          "declaration": "branch from_fn(name: str, make: (random.Random, int) -> Json) -> Gen",
+          "line": 40,
+          "summary": "A generator from a function, without shrinking.",
+          "doc": "A generator from a function, without shrinking."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_int_toward",
+          "id": "shrink_int_toward",
+          "signature": "shrink_int_toward(x: int, target: int) -> list[Json]",
+          "declaration": "branch shrink_int_toward(x: int, target: int) -> list[Json]",
+          "line": 50,
+          "summary": "Ints between `target` and `x`, nearest `target` first: `target`, then halfway, and so on down to `x` moved by one.",
+          "doc": "Ints between `target` and `x`, nearest `target` first: `target`, then\nhalfway, and so on down to `x` moved by one."
+        },
+        {
+          "kind": "function",
+          "name": "nearest_zero",
+          "id": "nearest_zero",
+          "signature": "nearest_zero(low: int, high: int) -> int",
+          "declaration": "branch nearest_zero(low: int, high: int) -> int",
+          "line": 76,
+          "summary": "The int nearest 0 from `low` to `high`.",
+          "doc": "The int nearest 0 from `low` to `high`."
+        },
+        {
+          "kind": "function",
+          "name": "integers",
+          "id": "integers",
+          "signature": "integers(low: int = -1000, high: int = 1000) -> Gen",
+          "declaration": "branch integers(low: int = -1000, high: int = 1000) -> Gen",
+          "line": 92,
+          "summary": "Ints from `low` to `high`, both included; shrinks toward the one nearest 0.",
+          "doc": "Ints from `low` to `high`, both included; shrinks toward the one\nnearest 0. A `ValueError` if `high < low`."
+        },
+        {
+          "kind": "function",
+          "name": "small_integers",
+          "id": "small_integers",
+          "signature": "small_integers() -> Gen",
+          "declaration": "branch small_integers() -> Gen",
+          "line": 107,
+          "summary": "Ints that grow with the size: from `-size` to `size`.",
+          "doc": "Ints that grow with the size: from `-size` to `size`."
+        },
+        {
+          "kind": "function",
+          "name": "any_integer",
+          "id": "any_integer",
+          "signature": "any_integer() -> Gen",
+          "declaration": "branch any_integer() -> Gen",
+          "line": 119,
+          "summary": "Ints over a quarter of the int range (about ±2.3e18), with small ones, 0 and the extremes of that range more often than chance.",
+          "doc": "Ints over a quarter of the int range (about ±2.3e18), with small ones,\n0 and the extremes of that range more often than chance."
+        },
+        {
+          "kind": "function",
+          "name": "floats",
+          "id": "floats",
+          "signature": "floats(low: float = -1000.0, high: float = 1000.0) -> Gen",
+          "declaration": "branch floats(low: float = -1000.0, high: float = 1000.0) -> Gen",
+          "line": 139,
+          "summary": "Floats from `low` up to `high`; shrinks toward the one nearest 0, then toward whole numbers.",
+          "doc": "Floats from `low` up to `high`; shrinks toward the one nearest 0,\nthen toward whole numbers."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_float",
+          "id": "shrink_float",
+          "signature": "shrink_float(x: float, target: float, low: float, high: float) -> list[Json]",
+          "declaration": "branch shrink_float(x: float, target: float, low: float, high: float) -> list[Json]",
+          "line": 155,
+          "summary": "Simpler floats than `x`, all from `low` to `high`: `target`, whole numbers toward it, then `x` moved toward it by halves.",
+          "doc": "Simpler floats than `x`, all from `low` to `high`: `target`, whole\nnumbers toward it, then `x` moved toward it by halves."
+        },
+        {
+          "kind": "function",
+          "name": "math_abs",
+          "id": "math_abs",
+          "signature": "math_abs(x: float) -> float",
+          "declaration": "branch math_abs(x: float) -> float",
+          "line": 184,
+          "summary": null,
+          "doc": null
+        },
+        {
+          "kind": "function",
+          "name": "booleans",
+          "id": "booleans",
+          "signature": "booleans() -> Gen",
+          "declaration": "branch booleans() -> Gen",
+          "line": 187,
+          "summary": "good or bad; shrinks to bad.",
+          "doc": "good or bad; shrinks to bad."
+        },
+        {
+          "kind": "constant",
+          "name": "PRINTABLE",
+          "id": "PRINTABLE",
+          "signature": "PRINTABLE: str",
+          "declaration": "root PRINTABLE: str",
+          "line": 198,
+          "summary": "The letters, digits and punctuation of ASCII, and the space.",
+          "doc": "The letters, digits and punctuation of ASCII, and the space."
+        },
+        {
+          "kind": "constant",
+          "name": "LOWERCASE",
+          "id": "LOWERCASE",
+          "signature": "LOWERCASE: str = \"abcdefghijklmnopqrstuvwxyz\"",
+          "declaration": "root LOWERCASE: str = \"abcdefghijklmnopqrstuvwxyz\"",
+          "line": 201,
+          "summary": "Lowercase ASCII letters.",
+          "doc": "Lowercase ASCII letters."
+        },
+        {
+          "kind": "constant",
+          "name": "UNICODE_SAMPLE",
+          "id": "UNICODE_SAMPLE",
+          "signature": "UNICODE_SAMPLE: str = \"aZ09 éüßñçøΩλжкא中文日本語한🙂🍑\\t\\n\"",
+          "declaration": "root UNICODE_SAMPLE: str = \"aZ09 éüßñçøΩλжкא中文日本語한🙂🍑\\t\\n\"",
+          "line": 204,
+          "summary": "Some characters beyond ASCII, for testing text handling.",
+          "doc": "Some characters beyond ASCII, for testing text handling."
+        },
+        {
+          "kind": "function",
+          "name": "alphabet",
+          "id": "alphabet",
+          "signature": "alphabet(name: str) -> str",
+          "declaration": "branch alphabet(name: str) -> str",
+          "line": 209,
+          "summary": "An alphabet by name: \"printable\" (`PRINTABLE`), \"lowercase\" (`LOWERCASE`), \"digits\" or \"unicode\" (`UNICODE_SAMPLE`); a `ValueError` for any other.",
+          "doc": "An alphabet by name: \"printable\" (`PRINTABLE`), \"lowercase\"\n(`LOWERCASE`), \"digits\" or \"unicode\" (`UNICODE_SAMPLE`); a `ValueError`\nfor any other."
+        },
+        {
+          "kind": "function",
+          "name": "text",
+          "id": "text",
+          "signature": "text(alphabet: str = PRINTABLE, min_len: int = 0, max_len: int = 100) -> Gen",
+          "declaration": "branch text(alphabet: str = PRINTABLE, min_len: int = 0, max_len: int = 100) -> Gen",
+          "line": 226,
+          "summary": "Strings of up to `max_len` characters (and at most the size) from `alphabet`; shrinks by removing characters, then by making them the alphabet's first.",
+          "doc": "Strings of up to `max_len` characters (and at most the size) from\n`alphabet`; shrinks by removing characters, then by making them the\nalphabet's first. A `ValueError` for an empty alphabet."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_str",
+          "id": "shrink_str",
+          "signature": "shrink_str(s: str, simplest: str, min_len: int) -> list[Json]",
+          "declaration": "branch shrink_str(s: str, simplest: str, min_len: int) -> list[Json]",
+          "line": 255,
+          "summary": "Shorter and simpler strings than `s`, keeping at least `min_len` characters.",
+          "doc": "Shorter and simpler strings than `s`, keeping at least `min_len`\ncharacters."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_lengths",
+          "id": "shrink_lengths",
+          "signature": "shrink_lengths(n: int, min_len: int) -> list[list[int]]",
+          "declaration": "branch shrink_lengths(n: int, min_len: int) -> list[list[int]]",
+          "line": 278,
+          "summary": "For a sequence of `n` items, the index lists of shorter ones to try: empty (or the first `min_len`), then halves and quarters removed, then each single item removed.",
+          "doc": "For a sequence of `n` items, the index lists of shorter ones to try:\nempty (or the first `min_len`), then halves and quarters removed, then\neach single item removed."
+        },
+        {
+          "kind": "function",
+          "name": "lists",
+          "id": "lists",
+          "signature": "lists(item: Gen, min_len: int = 0, max_len: int = 100) -> Gen",
+          "declaration": "branch lists(item: Gen, min_len: int = 0, max_len: int = 100) -> Gen",
+          "line": 312,
+          "summary": "Lists of up to `max_len` items (and at most the size) from `item`; shrinks by removing items, then by shrinking each.",
+          "doc": "Lists of up to `max_len` items (and at most the size) from `item`;\nshrinks by removing items, then by shrinking each."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_list",
+          "id": "shrink_list",
+          "signature": "shrink_list(xs: list[Json], item: Gen, min_len: int) -> list[Json]",
+          "declaration": "branch shrink_list(xs: list[Json], item: Gen, min_len: int) -> list[Json]",
+          "line": 335,
+          "summary": "Smaller lists than `xs`: fewer items, then each item shrunk.",
+          "doc": "Smaller lists than `xs`: fewer items, then each item shrunk."
+        },
+        {
+          "kind": "function",
+          "name": "tuple",
+          "id": "tuple",
+          "signature": "tuple(items: list[Gen]) -> Gen",
+          "declaration": "branch tuple(items: list[Gen]) -> Gen",
+          "line": 356,
+          "summary": "A list with one value from each generator, in order (a fixed-size tuple); shrinks each position.",
+          "doc": "A list with one value from each generator, in order (a fixed-size\ntuple); shrinks each position."
+        },
+        {
+          "kind": "function",
+          "name": "record",
+          "id": "record",
+          "signature": "record(fields: map[str, Gen]) -> Gen",
+          "declaration": "branch record(fields: map[str, Gen]) -> Gen",
+          "line": 389,
+          "summary": "A map with a value from each field's generator: `record({\"name\": qc.text(), \"age\": qc.integers(0, 120)})`; shrinks each field.",
+          "doc": "A map with a value from each field's generator: `record({\"name\":\nqc.text(), \"age\": qc.integers(0, 120)})`; shrinks each field."
+        },
+        {
+          "kind": "function",
+          "name": "one_of",
+          "id": "one_of",
+          "signature": "one_of(values: list[Json]) -> Gen",
+          "declaration": "branch one_of(values: list[Json]) -> Gen",
+          "line": 418,
+          "summary": "One of `values`, chosen at random; shrinks toward the first.",
+          "doc": "One of `values`, chosen at random; shrinks toward the first. A\n`ValueError` if there are none."
+        },
+        {
+          "kind": "function",
+          "name": "any_of",
+          "id": "any_of",
+          "signature": "any_of(gens: list[Gen]) -> Gen",
+          "declaration": "branch any_of(gens: list[Gen]) -> Gen",
+          "line": 440,
+          "summary": "A value from one of the generators, chosen at random; shrinks with each of them that accepts the value's type.",
+          "doc": "A value from one of the generators, chosen at random; shrinks with\neach of them that accepts the value's type."
+        },
+        {
+          "kind": "function",
+          "name": "constant",
+          "id": "constant",
+          "signature": "constant(value: Json) -> Gen",
+          "declaration": "branch constant(value: Json) -> Gen",
+          "line": 463,
+          "summary": "Always `value`.",
+          "doc": "Always `value`."
+        },
+        {
+          "kind": "function",
+          "name": "such_that",
+          "id": "such_that",
+          "signature": "such_that(gen: Gen, keep: (Json) -> bool) -> Gen",
+          "declaration": "branch such_that(gen: Gen, keep: (Json) -> bool) -> Gen",
+          "line": 469,
+          "summary": "Values of `gen` for which `keep` is good (tried up to 100 times for each; then a `ValueError`).",
+          "doc": "Values of `gen` for which `keep` is good (tried up to 100 times for\neach; then a `ValueError`). Shrinks only to values that are kept."
+        },
+        {
+          "kind": "constant",
+          "name": "SEED_VARIABLE",
+          "id": "SEED_VARIABLE",
+          "signature": "SEED_VARIABLE: str = \"QUICKCHECK_SEED\"",
+          "declaration": "root SEED_VARIABLE: str = \"QUICKCHECK_SEED\"",
+          "line": 490,
+          "summary": "The environment variable that sets the seed, to make a failure again.",
+          "doc": "The environment variable that sets the seed, to make a failure again."
+        },
+        {
+          "kind": "constant",
+          "name": "RUNS_VARIABLE",
+          "id": "RUNS_VARIABLE",
+          "signature": "RUNS_VARIABLE: str = \"QUICKCHECK_RUNS\"",
+          "declaration": "root RUNS_VARIABLE: str = \"QUICKCHECK_RUNS\"",
+          "line": 493,
+          "summary": "The environment variable that sets the number of runs.",
+          "doc": "The environment variable that sets the number of runs."
+        },
+        {
+          "kind": "function",
+          "name": "os_env_set",
+          "id": "os_env_set",
+          "signature": "os_env_set(name: str) -> bool",
+          "declaration": "branch os_env_set(name: str) -> bool",
+          "line": 496,
+          "summary": "Is the environment variable `name` set (to anything but \"\")?",
+          "doc": "Is the environment variable `name` set (to anything but \"\")?"
+        },
+        {
+          "kind": "function",
+          "name": "default_seed",
+          "id": "default_seed",
+          "signature": "default_seed() -> int",
+          "declaration": "branch default_seed() -> int",
+          "line": 499,
+          "summary": "A seed: `QUICKCHECK_SEED` if it is set, else a fresh random one.",
+          "doc": "A seed: `QUICKCHECK_SEED` if it is set, else a fresh random one."
+        },
+        {
+          "kind": "function",
+          "name": "default_runs",
+          "id": "default_runs",
+          "signature": "default_runs(runs: int) -> int",
+          "declaration": "branch default_runs(runs: int) -> int",
+          "line": 516,
+          "summary": "The number of runs: `QUICKCHECK_RUNS` if it is set, else `runs`.",
+          "doc": "The number of runs: `QUICKCHECK_RUNS` if it is set, else `runs`."
+        },
+        {
+          "kind": "tree",
+          "name": "Outcome",
+          "id": "Outcome",
+          "signature": "Outcome",
+          "declaration": "tree Outcome",
+          "line": 528,
+          "summary": "What a run of a property found.",
+          "doc": "What a run of a property found.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "passed",
+              "id": "Outcome.passed",
+              "signature": "passed: bool",
+              "declaration": "passed: bool",
+              "line": 530,
+              "summary": "Did every case pass?",
+              "doc": "Did every case pass?"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Outcome.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 532,
+              "summary": "The property's name.",
+              "doc": "The property's name."
+            },
+            {
+              "kind": "field",
+              "name": "seed_value",
+              "id": "Outcome.seed_value",
+              "signature": "seed_value: int",
+              "declaration": "seed_value: int",
+              "line": 534,
+              "summary": "The seed the cases came from.",
+              "doc": "The seed the cases came from."
+            },
+            {
+              "kind": "field",
+              "name": "runs",
+              "id": "Outcome.runs",
+              "signature": "runs: int",
+              "declaration": "runs: int",
+              "line": 536,
+              "summary": "How many cases ran (the last one failed, if any did).",
+              "doc": "How many cases ran (the last one failed, if any did)."
+            },
+            {
+              "kind": "field",
+              "name": "counterexample",
+              "id": "Outcome.counterexample",
+              "signature": "counterexample: Json = none",
+              "declaration": "counterexample: Json = none",
+              "line": 538,
+              "summary": "The smallest failing value found, if a case failed.",
+              "doc": "The smallest failing value found, if a case failed."
+            },
+            {
+              "kind": "field",
+              "name": "original",
+              "id": "Outcome.original",
+              "signature": "original: Json = none",
+              "declaration": "original: Json = none",
+              "line": 540,
+              "summary": "The failing value as first generated.",
+              "doc": "The failing value as first generated."
+            },
+            {
+              "kind": "field",
+              "name": "shrinks",
+              "id": "Outcome.shrinks",
+              "signature": "shrinks: int = 0",
+              "declaration": "shrinks: int = 0",
+              "line": 542,
+              "summary": "How many shrinking steps made `original` into `counterexample`.",
+              "doc": "How many shrinking steps made `original` into `counterexample`."
+            },
+            {
+              "kind": "field",
+              "name": "reason",
+              "id": "Outcome.reason",
+              "signature": "reason: str = \"\"",
+              "declaration": "reason: str = \"\"",
+              "line": 544,
+              "summary": "Why the counterexample fails: \"returned bad\", or the error it threw.",
+              "doc": "Why the counterexample fails: \"returned bad\", or the error it threw."
+            },
+            {
+              "kind": "method",
+              "name": "report",
+              "id": "Outcome.report",
+              "signature": "report() -> str",
+              "declaration": "branch report() -> str",
+              "line": 547,
+              "summary": "A report of a failure, for a test's message.",
+              "doc": "A report of a failure, for a test's message."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Outcome.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 563,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "show",
+          "id": "show",
+          "signature": "show(value: Json) -> str",
+          "declaration": "branch show(value: Json) -> str",
+          "line": 567,
+          "summary": "A value as JSON text, or as plum prints it when JSON can't hold it.",
+          "doc": "A value as JSON text, or as plum prints it when JSON can't hold it."
+        },
+        {
+          "kind": "tree",
+          "name": "Config",
+          "id": "Config",
+          "signature": "Config",
+          "declaration": "tree Config",
+          "line": 574,
+          "summary": "The settings of a run: `qc.Config(runs: 500)`, `qc.Config(seed_value: 42)`.",
+          "doc": "The settings of a run: `qc.Config(runs: 500)`, `qc.Config(seed_value:\n42)`. Leaving `runs` or `seed_value` out reads the environment.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "runs",
+              "id": "Config.runs",
+              "signature": "runs: int? = none",
+              "declaration": "runs: int? = none",
+              "line": 576,
+              "summary": "How many cases to try (default: `QUICKCHECK_RUNS`, else 100).",
+              "doc": "How many cases to try (default: `QUICKCHECK_RUNS`, else 100)."
+            },
+            {
+              "kind": "field",
+              "name": "seed_value",
+              "id": "Config.seed_value",
+              "signature": "seed_value: int? = none",
+              "declaration": "seed_value: int? = none",
+              "line": 578,
+              "summary": "The seed (default: `QUICKCHECK_SEED`, else random).",
+              "doc": "The seed (default: `QUICKCHECK_SEED`, else random)."
+            },
+            {
+              "kind": "field",
+              "name": "max_size",
+              "id": "Config.max_size",
+              "signature": "max_size: int = 100",
+              "declaration": "max_size: int = 100",
+              "line": 580,
+              "summary": "The largest size generators are asked for (default 100).",
+              "doc": "The largest size generators are asked for (default 100)."
+            },
+            {
+              "kind": "field",
+              "name": "max_shrink_tries",
+              "id": "Config.max_shrink_tries",
+              "signature": "max_shrink_tries: int = 2000",
+              "declaration": "max_shrink_tries: int = 2000",
+              "line": 582,
+              "summary": "At most this many candidates are tried while shrinking.",
+              "doc": "At most this many candidates are tried while shrinking."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "failure_of",
+          "id": "failure_of",
+          "signature": "failure_of(prop: (Json) -> bool, value: Json) -> str?",
+          "declaration": "branch failure_of(prop: (Json) -> bool, value: Json) -> str?",
+          "line": 586,
+          "summary": "Why `prop` fails on `value`, or none if it holds.",
+          "doc": "Why `prop` fails on `value`, or none if it holds."
+        },
+        {
+          "kind": "function",
+          "name": "run",
+          "id": "run",
+          "signature": "run(gen: Gen, prop: (Json) -> bool, name: str = \"property\", config: Config = Config()) -> Outcome",
+          "declaration": "branch run(gen: Gen, prop: (Json) -> bool, name: str = \"property\", config: Config = Config()) -> Outcome",
+          "line": 599,
+          "summary": "Run `prop` on values from `gen` and give what happened, without throwing (see `check`).",
+          "doc": "Run `prop` on values from `gen` and give what happened, without\nthrowing (see `check`)."
+        },
+        {
+          "kind": "function",
+          "name": "shrink_outcome",
+          "id": "shrink_outcome",
+          "signature": "shrink_outcome(gen: Gen, prop: (Json) -> bool, out: Outcome, max_tries: int)",
+          "declaration": "branch shrink_outcome(gen: Gen, prop: (Json) -> bool, out: Outcome, max_tries: int)",
+          "line": 616,
+          "summary": "Shrink a failed outcome's counterexample as far as it goes.",
+          "doc": "Shrink a failed outcome's counterexample as far as it goes."
+        },
+        {
+          "kind": "function",
+          "name": "check",
+          "id": "check",
+          "signature": "check(gen: Gen, prop: (Json) -> bool, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch check(gen: Gen, prop: (Json) -> bool, name: str = \"property\", config: Config = Config())",
+          "line": 641,
+          "summary": "Check that `prop` holds for values from `gen`: on a failure, throw an `AssertError` with the shrunk counterexample and the seed.",
+          "doc": "Check that `prop` holds for values from `gen`: on a failure, throw an\n`AssertError` with the shrunk counterexample and the seed. A property\nfails by giving `bad` or by throwing (so `assert` and `expect` work\ninside it)."
+        },
+        {
+          "kind": "function",
+          "name": "for_all_int",
+          "id": "for_all_int",
+          "signature": "for_all_int(prop: (int) -> bool, low: int = -1000, high: int = 1000, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch for_all_int(prop: (int) -> bool, low: int = -1000, high: int = 1000, name: str = \"property\", config: Config = Config())",
+          "line": 649,
+          "summary": "`check` for ints from `low` to `high`.",
+          "doc": "`check` for ints from `low` to `high`."
+        },
+        {
+          "kind": "function",
+          "name": "for_all_float",
+          "id": "for_all_float",
+          "signature": "for_all_float(prop: (float) -> bool, low: float = -1000.0, high: float = 1000.0, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch for_all_float(prop: (float) -> bool, low: float = -1000.0, high: float = 1000.0, name: str = \"property\", config: Config = Config())",
+          "line": 654,
+          "summary": "`check` for floats from `low` to `high`.",
+          "doc": "`check` for floats from `low` to `high`."
+        },
+        {
+          "kind": "function",
+          "name": "for_all_str",
+          "id": "for_all_str",
+          "signature": "for_all_str(prop: (str) -> bool, alphabet: str = PRINTABLE, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch for_all_str(prop: (str) -> bool, alphabet: str = PRINTABLE, name: str = \"property\", config: Config = Config())",
+          "line": 659,
+          "summary": "`check` for strings from `alphabet`.",
+          "doc": "`check` for strings from `alphabet`."
+        },
+        {
+          "kind": "function",
+          "name": "ints_of",
+          "id": "ints_of",
+          "signature": "ints_of(v: Json) -> list[int]",
+          "declaration": "branch ints_of(v: Json) -> list[int]",
+          "line": 664,
+          "summary": "The ints of a Json list.",
+          "doc": "The ints of a Json list."
+        },
+        {
+          "kind": "function",
+          "name": "strs_of",
+          "id": "strs_of",
+          "signature": "strs_of(v: Json) -> list[str]",
+          "declaration": "branch strs_of(v: Json) -> list[str]",
+          "line": 673,
+          "summary": "The strings of a Json list.",
+          "doc": "The strings of a Json list."
+        },
+        {
+          "kind": "function",
+          "name": "for_all_ints",
+          "id": "for_all_ints",
+          "signature": "for_all_ints(prop: (list[int]) -> bool, low: int = -1000, high: int = 1000, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch for_all_ints(prop: (list[int]) -> bool, low: int = -1000, high: int = 1000, name: str = \"property\", config: Config = Config())",
+          "line": 682,
+          "summary": "`check` for lists of ints from `low` to `high`.",
+          "doc": "`check` for lists of ints from `low` to `high`."
+        },
+        {
+          "kind": "function",
+          "name": "for_all_strs",
+          "id": "for_all_strs",
+          "signature": "for_all_strs(prop: (list[str]) -> bool, alphabet: str = PRINTABLE, name: str = \"property\", config: Config = Config())",
+          "declaration": "branch for_all_strs(prop: (list[str]) -> bool, alphabet: str = PRINTABLE, name: str = \"property\", config: Config = Config())",
+          "line": 687,
+          "summary": "`check` for lists of strings from `alphabet`.",
+          "doc": "`check` for lists of strings from `alphabet`."
+        },
+        {
+          "kind": "function",
+          "name": "sample",
+          "id": "sample",
+          "signature": "sample(gen: Gen, count: int = 10, seed_value: int = 1, max_size: int = 100) -> list[Json]",
+          "declaration": "branch sample(gen: Gen, count: int = 10, seed_value: int = 1, max_size: int = 100) -> list[Json]",
+          "line": 693,
+          "summary": "`count` values from `gen`, made from the seed `seed_value` at sizes growing to `max_size`: to see what a generator makes.",
+          "doc": "`count` values from `gen`, made from the seed `seed_value` at sizes\ngrowing to `max_size`: to see what a generator makes."
+        }
+      ]
+    },
+    {
+      "name": "quickcheck.random",
+      "file": "random.plum",
+      "summary": "A small seeded random number generator (xorshift on 32 bits), so a property's cases can be made again from its seed.",
+      "doc": "A small seeded random number generator (xorshift on 32 bits), so a\nproperty's cases can be made again from its seed. Every step stays well\ninside an int, since Plumlang's integer overflow is an error.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "mul32",
+          "id": "mul32",
+          "signature": "mul32(a: int, b: int) -> int",
+          "declaration": "branch mul32(a: int, b: int) -> int",
+          "line": 8,
+          "summary": "a * b modulo 2^32, for a and b below 2^32, without overflowing.",
+          "doc": "a * b modulo 2^32, for a and b below 2^32, without overflowing."
+        },
+        {
+          "kind": "function",
+          "name": "mix",
+          "id": "mix",
+          "signature": "mix(value: int) -> int",
+          "declaration": "branch mix(value: int) -> int",
+          "line": 18,
+          "summary": "Mix a seed into a non-zero 32-bit state (a murmur3 finalizer).",
+          "doc": "Mix a seed into a non-zero 32-bit state (a murmur3 finalizer)."
+        },
+        {
+          "kind": "tree",
+          "name": "Random",
+          "id": "Random",
+          "signature": "Random",
+          "declaration": "tree Random",
+          "line": 32,
+          "summary": "A stream of random numbers, the same for the same seed.",
+          "doc": "A stream of random numbers, the same for the same seed.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "state",
+              "id": "Random.state",
+              "signature": "state: int",
+              "declaration": "state: int",
+              "line": 34,
+              "summary": "The current state: never 0.",
+              "doc": "The current state: never 0."
+            },
+            {
+              "kind": "method",
+              "name": "next_u32",
+              "id": "Random.next_u32",
+              "signature": "next_u32() -> int",
+              "declaration": "branch next_u32() -> int",
+              "line": 37,
+              "summary": "The next number from 0 to 2^32 - 1.",
+              "doc": "The next number from 0 to 2^32 - 1."
+            },
+            {
+              "kind": "method",
+              "name": "int_between",
+              "id": "Random.int_between",
+              "signature": "int_between(low: int, high: int) -> int",
+              "declaration": "branch int_between(low: int, high: int) -> int",
+              "line": 48,
+              "summary": "A random int from `low` to `high`, both included; a `ValueError` if `high < low` or the range is wider than 2^62.",
+              "doc": "A random int from `low` to `high`, both included; a `ValueError`\nif `high < low` or the range is wider than 2^62."
+            },
+            {
+              "kind": "method",
+              "name": "unit",
+              "id": "Random.unit",
+              "signature": "unit() -> float",
+              "declaration": "branch unit() -> float",
+              "line": 67,
+              "summary": "A random float from 0 up to (not including) 1.",
+              "doc": "A random float from 0 up to (not including) 1."
+            },
+            {
+              "kind": "method",
+              "name": "coin",
+              "id": "Random.coin",
+              "signature": "coin() -> bool",
+              "declaration": "branch coin() -> bool",
+              "line": 74,
+              "summary": "good or bad, each half the time.",
+              "doc": "good or bad, each half the time."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "seeded",
+          "id": "seeded",
+          "signature": "seeded(value: int) -> Random",
+          "declaration": "branch seeded(value: int) -> Random",
+          "line": 78,
+          "summary": "A generator started from the seed `value` (any int).",
+          "doc": "A generator started from the seed `value` (any int)."
+        }
+      ]
+    }
+  ]
+}

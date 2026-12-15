@@ -1,0 +1,150 @@
+{
+  "format": 1,
+  "package": {
+    "name": "humanize",
+    "version": "1.0.0",
+    "description": "Numbers, sizes and times for people: 1.2 MB, 1,234,567, 5.6M, 1 hour and 2 minutes, 3 minutes ago, 21st, and parsing sizes like 10 KiB back to bytes",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "humanize",
+      "file": "humanize.plum",
+      "summary": "humanize: numbers, sizes and times as people read them.",
+      "doc": "humanize: numbers, sizes and times as people read them.\n\n```plum\nseed humanize\ndrop(humanize.bytes(1_234_567))              # 1.2 MB\ndrop(humanize.number(1234567))               # 1,234,567\ndrop(humanize.duration(3725.0))              # 1 hour and 2 minutes\ndrop(humanize.relative(100.0, now: 280.0))   # 3 minutes ago\n```",
+      "items": [
+        {
+          "kind": "function",
+          "name": "fixed",
+          "id": "fixed",
+          "signature": "fixed(x: float, decimals: int = 1) -> str",
+          "declaration": "branch fixed(x: float, decimals: int = 1) -> str",
+          "line": 23,
+          "summary": "`x` with exactly `decimals` digits after the point, rounded half away from zero: `fixed(2.0, 2)` is \"2.00\", `fixed(-0.125, 2)` is \"-0.13\".",
+          "doc": "`x` with exactly `decimals` digits after the point, rounded half away\nfrom zero: `fixed(2.0, 2)` is \"2.00\", `fixed(-0.125, 2)` is \"-0.13\".\n`decimals` must be from 0 to 15."
+        },
+        {
+          "kind": "function",
+          "name": "number",
+          "id": "number",
+          "signature": "number(n: int, separator: str = \",\") -> str",
+          "declaration": "branch number(n: int, separator: str = \",\") -> str",
+          "line": 57,
+          "summary": "The integer with its digits in groups of three: `number(1234567)` is \"1,234,567\", `number(-1000, separator: \".\")` is \"-1.000\".",
+          "doc": "The integer with its digits in groups of three: `number(1234567)` is\n\"1,234,567\", `number(-1000, separator: \".\")` is \"-1.000\"."
+        },
+        {
+          "kind": "function",
+          "name": "decimal",
+          "id": "decimal",
+          "signature": "decimal(x: float, decimals: int = 2, separator: str = \",\", point: str = \".\") -> str",
+          "declaration": "branch decimal(x: float, decimals: int = 2, separator: str = \",\", point: str = \".\") -> str",
+          "line": 78,
+          "summary": "A float with grouped thousands and `decimals` digits after the point: `decimal(1234.5678, 2)` is \"1,234.57\"; `point` is what goes between the whole part and the fraction.",
+          "doc": "A float with grouped thousands and `decimals` digits after the point:\n`decimal(1234.5678, 2)` is \"1,234.57\"; `point` is what goes between the\nwhole part and the fraction."
+        },
+        {
+          "kind": "function",
+          "name": "compact",
+          "id": "compact",
+          "signature": "compact(n: int, decimals: int = 1) -> str",
+          "declaration": "branch compact(n: int, decimals: int = 1) -> str",
+          "line": 104,
+          "summary": "A large number in a short form with a suffix: `compact(1234)` is \"1.2K\", `compact(5_600_000)` is \"5.6M\"; then B (billions), T, Q (quadrillions) and Qi (quintillions).",
+          "doc": "A large number in a short form with a suffix: `compact(1234)` is \"1.2K\",\n`compact(5_600_000)` is \"5.6M\"; then B (billions), T, Q (quadrillions)\nand Qi (quintillions). Numbers below 1000 are written as they are."
+        },
+        {
+          "kind": "function",
+          "name": "words",
+          "id": "words",
+          "signature": "words(n: int, decimals: int = 1) -> str",
+          "declaration": "branch words(n: int, decimals: int = 1) -> str",
+          "line": 111,
+          "summary": "A large number in words: `words(1_200_000)` is \"1.2 million\", `words(3_000_000_000)` is \"3.0 billion\".",
+          "doc": "A large number in words: `words(1_200_000)` is \"1.2 million\",\n`words(3_000_000_000)` is \"3.0 billion\". Numbers below a million are\nwritten with `number` (\"999,999\")."
+        },
+        {
+          "kind": "function",
+          "name": "percent",
+          "id": "percent",
+          "signature": "percent(fraction: float, decimals: int = 0) -> str",
+          "declaration": "branch percent(fraction: float, decimals: int = 0) -> str",
+          "line": 139,
+          "summary": "A fraction as a percentage: `percent(0.4567)` is \"46%\", `percent(0.4567, decimals: 1)` is \"45.7%\".",
+          "doc": "A fraction as a percentage: `percent(0.4567)` is \"46%\",\n`percent(0.4567, decimals: 1)` is \"45.7%\"."
+        },
+        {
+          "kind": "function",
+          "name": "ordinal",
+          "id": "ordinal",
+          "signature": "ordinal(n: int) -> str",
+          "declaration": "branch ordinal(n: int) -> str",
+          "line": 143,
+          "summary": "The number with its ordinal suffix: `ordinal(1)` is \"1st\", `ordinal(12)` is \"12th\", `ordinal(23)` is \"23rd\".",
+          "doc": "The number with its ordinal suffix: `ordinal(1)` is \"1st\",\n`ordinal(12)` is \"12th\", `ordinal(23)` is \"23rd\"."
+        },
+        {
+          "kind": "function",
+          "name": "join",
+          "id": "join",
+          "signature": "join(items: list[str], word: str = \"and\", oxford: bool = bad) -> str",
+          "declaration": "branch join(items: list[str], word: str = \"and\", oxford: bool = bad) -> str",
+          "line": 160,
+          "summary": "Items as an English list: `join([\"a\", \"b\", \"c\"])` is \"a, b and c\"; with `oxford: good` it is \"a, b, and c\".",
+          "doc": "Items as an English list: `join([\"a\", \"b\", \"c\"])` is \"a, b and c\";\nwith `oxford: good` it is \"a, b, and c\". `word` may be \"or\"."
+        },
+        {
+          "kind": "function",
+          "name": "bytes",
+          "id": "bytes",
+          "signature": "bytes(n: int, binary: bool = bad, decimals: int = 1) -> str",
+          "declaration": "branch bytes(n: int, binary: bool = bad, decimals: int = 1) -> str",
+          "line": 182,
+          "summary": "A size in bytes for people: in SI units of 1000 by default (`bytes(1_234_567)` is \"1.2 MB\"), or in IEC units of 1024 with `binary: good` (`bytes(1_048_576, binary: good)` is \"1.0 MiB\").",
+          "doc": "A size in bytes for people: in SI units of 1000 by default\n(`bytes(1_234_567)` is \"1.2 MB\"), or in IEC units of 1024 with\n`binary: good` (`bytes(1_048_576, binary: good)` is \"1.0 MiB\").\nSizes below one unit are whole bytes: \"999 B\"."
+        },
+        {
+          "kind": "function",
+          "name": "parse_bytes",
+          "id": "parse_bytes",
+          "signature": "parse_bytes(text: str) -> int",
+          "declaration": "branch parse_bytes(text: str) -> int",
+          "line": 225,
+          "summary": "A size written for people back to bytes: \"1.5 MB\", \"1.5MB\", \"10 KiB\", \"2g\" and \"512\" all work (units in either case; k, M, G, T, P, E are powers of 1000 and Ki, Mi, Gi...",
+          "doc": "A size written for people back to bytes: \"1.5 MB\", \"1.5MB\", \"10 KiB\",\n\"2g\" and \"512\" all work (units in either case; k, M, G, T, P, E are\npowers of 1000 and Ki, Mi, Gi... powers of 1024). The result is rounded\nto whole bytes. Throws a `ValueError` on anything else, or a negative\nsize."
+        },
+        {
+          "kind": "function",
+          "name": "duration",
+          "id": "duration",
+          "signature": "duration(seconds: float, parts: int = 2) -> str",
+          "declaration": "branch duration(seconds: float, parts: int = 2) -> str",
+          "line": 267,
+          "summary": "A length of time in words, its largest `parts` units (years of 365 days, days, hours, minutes, seconds): `duration(3725.0)` is \"1 hour and 2 minutes\", `duration(3725.0, parts: 3)` is \"1 hour, 2 minutes and 5 seconds\".",
+          "doc": "A length of time in words, its largest `parts` units (years of 365\ndays, days, hours, minutes, seconds): `duration(3725.0)` is \"1 hour and\n2 minutes\", `duration(3725.0, parts: 3)` is \"1 hour, 2 minutes and 5\nseconds\". The units counted are the largest one and those just below\nit, so `duration(3605.0)` is \"1 hour\" (the 5 seconds are below the\nminutes). Less than a second is in milliseconds (\"250 milliseconds\").\nA negative length is written as its size."
+        },
+        {
+          "kind": "function",
+          "name": "short_duration",
+          "id": "short_duration",
+          "signature": "short_duration(seconds: float) -> str",
+          "declaration": "branch short_duration(seconds: float) -> str",
+          "line": 302,
+          "summary": "A length of time in short units: `short_duration(3725.0)` is \"1h 2m 5s\", `short_duration(90061.0)` is \"1d 1h 1m 1s\", `short_duration(0.25)` is \"250ms\".",
+          "doc": "A length of time in short units: `short_duration(3725.0)` is\n\"1h 2m 5s\", `short_duration(90061.0)` is \"1d 1h 1m 1s\",\n`short_duration(0.25)` is \"250ms\". Zero parts in between are left out."
+        },
+        {
+          "kind": "function",
+          "name": "relative",
+          "id": "relative",
+          "signature": "relative(t: float, now: float) -> str",
+          "declaration": "branch relative(t: float, now: float) -> str",
+          "line": 328,
+          "summary": "When `t` was or will be, from the point of view of `now` (both in seconds, as `time.now()` gives): \"just now\" within 10 seconds, then \"45 seconds ago\", \"3 minutes ago\", \"2 hours ago\", \"yesterday\", \"4 days ago\", \"2 weeks ago\", \"5 months ago\" (of 30 days), \"1 year ago\" (of 365 days), or \"in 3 minutes\", \"tomorrow\" and so on for the future.",
+          "doc": "When `t` was or will be, from the point of view of `now` (both in\nseconds, as `time.now()` gives): \"just now\" within 10 seconds, then\n\"45 seconds ago\", \"3 minutes ago\", \"2 hours ago\", \"yesterday\",\n\"4 days ago\", \"2 weeks ago\", \"5 months ago\" (of 30 days), \"1 year ago\"\n(of 365 days), or \"in 3 minutes\", \"tomorrow\" and so on for the future.\nEach count is rounded down."
+        }
+      ]
+    }
+  ]
+}

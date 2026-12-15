@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "package": {
+    "name": "hashids",
+    "version": "1.0.0",
+    "description": "Hashids: short, non-sequential ids from integers and back, with salt, minimum length and alphabet, matching the reference implementations",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "hashids",
+      "file": "hashids.plum",
+      "summary": "hashids: short, unique, non-sequential ids from integers, and back.",
+      "doc": "hashids: short, unique, non-sequential ids from integers, and back.\n\nAn implementation of the Hashids algorithm (hashids.org), giving the\nsame ids as the reference implementations (hashids.js, Python hashids\n1.3) for the same salt, minimum length and alphabet.\n\n```plum\nseed hashids\nplant h = hashids.Hashids(\"this is my salt\")\ndrop(h.encode([1, 2, 3]))       # laHquq\ndrop(h.decode(\"laHquq\"))        # [1, 2, 3]\n```\n\nHashids hide nothing: they are an encoding, not encryption. Anyone who\nknows (or guesses) the salt can decode them.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "ALPHABET",
+          "id": "ALPHABET",
+          "signature": "ALPHABET: str",
+          "declaration": "root ALPHABET: str",
+          "line": 21,
+          "summary": "The default alphabet: a to z, A to Z and 1 to 9, then 0 (62 characters).",
+          "doc": "The default alphabet: a to z, A to Z and 1 to 9, then 0 (62 characters)."
+        },
+        {
+          "kind": "constant",
+          "name": "MIN_ALPHABET_LENGTH",
+          "id": "MIN_ALPHABET_LENGTH",
+          "signature": "MIN_ALPHABET_LENGTH: int = 16",
+          "declaration": "root MIN_ALPHABET_LENGTH: int = 16",
+          "line": 24,
+          "summary": "The fewest distinct characters an alphabet may have.",
+          "doc": "The fewest distinct characters an alphabet may have."
+        },
+        {
+          "kind": "tree",
+          "name": "Hashids",
+          "id": "Hashids",
+          "signature": "Hashids",
+          "declaration": "tree Hashids",
+          "line": 85,
+          "summary": "An encoder with its salt, minimum length and alphabet.",
+          "doc": "An encoder with its salt, minimum length and alphabet. Make one with\n`Hashids(salt, min_length, alphabet)`; every argument has a default.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Hashids.init",
+              "signature": "Hashids(salt: str = \"\", min_length: int = 0, alphabet: str = ALPHABET)",
+              "declaration": "Hashids(salt: str = \"\", min_length: int = 0, alphabet: str = ALPHABET)",
+              "line": 97,
+              "summary": "Set up an encoder.",
+              "doc": "Set up an encoder. `salt` makes the ids your own; `min_length` pads\nshort ids to at least that many characters; `alphabet` is the\ncharacters ids are made of (at least 16 distinct ones; repeats are\ndropped). Throws a `ValueError` for a short alphabet or a negative\nminimum length."
+            },
+            {
+              "kind": "method",
+              "name": "encode",
+              "id": "Hashids.encode",
+              "signature": "encode(numbers: list[int]) -> str",
+              "declaration": "branch encode(numbers: list[int]) -> str",
+              "line": 146,
+              "summary": "The id of `numbers`, each 0 or more; `\"\"` for an empty list.",
+              "doc": "The id of `numbers`, each 0 or more; `\"\"` for an empty list. Throws a\n`ValueError` for a negative number."
+            },
+            {
+              "kind": "method",
+              "name": "decode",
+              "id": "Hashids.decode",
+              "signature": "decode(id: str) -> list[int]",
+              "declaration": "branch decode(id: str) -> list[int]",
+              "line": 219,
+              "summary": "The numbers in `id`, or `[]` if it isn't an id this encoder makes (wrong salt, alphabet or minimum length, or not a hashid at all).",
+              "doc": "The numbers in `id`, or `[]` if it isn't an id this encoder makes\n(wrong salt, alphabet or minimum length, or not a hashid at all)."
+            },
+            {
+              "kind": "method",
+              "name": "encode_one",
+              "id": "Hashids.encode_one",
+              "signature": "encode_one(n: int) -> str",
+              "declaration": "branch encode_one(n: int) -> str",
+              "line": 261,
+              "summary": "The id of a single number, 0 or more.",
+              "doc": "The id of a single number, 0 or more."
+            },
+            {
+              "kind": "method",
+              "name": "decode_one",
+              "id": "Hashids.decode_one",
+              "signature": "decode_one(id: str) -> int?",
+              "declaration": "branch decode_one(id: str) -> int?",
+              "line": 265,
+              "summary": "The one number in `id`, or `none` if it isn't an id of exactly one number made by this encoder.",
+              "doc": "The one number in `id`, or `none` if it isn't an id of exactly one\nnumber made by this encoder."
+            },
+            {
+              "kind": "method",
+              "name": "encode_hex",
+              "id": "Hashids.encode_hex",
+              "signature": "encode_hex(hex: str) -> str",
+              "declaration": "branch encode_hex(hex: str) -> str",
+              "line": 277,
+              "summary": "The id of a hexadecimal string (such as a MongoDB ObjectId), as the reference `encode_hex` makes it: each 12 hex digits, with a `1` put in front, become one number.",
+              "doc": "The id of a hexadecimal string (such as a MongoDB ObjectId), as the\nreference `encode_hex` makes it: each 12 hex digits, with a `1` put\nin front, become one number. Throws a `ValueError` if `hex` is empty\nor has a character that isn't a hex digit."
+            },
+            {
+              "kind": "method",
+              "name": "decode_hex",
+              "id": "Hashids.decode_hex",
+              "signature": "decode_hex(id: str) -> str",
+              "declaration": "branch decode_hex(id: str) -> str",
+              "line": 302,
+              "summary": "The hexadecimal string (small letters) in an id made by `encode_hex`, or `\"\"` if it isn't one.",
+              "doc": "The hexadecimal string (small letters) in an id made by\n`encode_hex`, or `\"\"` if it isn't one."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

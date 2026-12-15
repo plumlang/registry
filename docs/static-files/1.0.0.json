@@ -1,0 +1,254 @@
+{
+  "format": 1,
+  "package": {
+    "name": "static-files",
+    "version": "1.0.0",
+    "description": "Serve a folder over net.http safely: no path traversal or dotfiles, content types, ETag and 304, Range requests, Cache-Control, index.html and single-page-app fallback",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "static_files",
+      "file": "static_files.plum",
+      "summary": "static-files: serve a folder over `net.http`, safely.",
+      "doc": "static-files: serve a folder over `net.http`, safely.\n\nPaths are checked part by part, so nothing outside the folder is ever\nread (no `..`, no backslashes, no hidden files unless you allow them).\nResponses carry a content type, an `ETag` (answering `If-None-Match`\nwith `304 Not Modified`), `Cache-Control` if you ask, and byte ranges\nfor `Range` requests. Directories serve their `index.html`; a\nsingle-page app can fall back to one file.\n\n    seed net.http\n    seed static_files\n    plant app = http.server()\n    app.use(static_files.middleware(\"/\", \"public\"))",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Options",
+          "id": "Options",
+          "signature": "Options",
+          "declaration": "tree Options",
+          "line": 22,
+          "summary": "How files are served.",
+          "doc": "How files are served.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "index",
+              "id": "Options.index",
+              "signature": "index: str = \"index.html\"",
+              "declaration": "index: str = \"index.html\"",
+              "line": 24,
+              "summary": "The file a directory serves; \"\" serves nothing for directories.",
+              "doc": "The file a directory serves; \"\" serves nothing for directories."
+            },
+            {
+              "kind": "field",
+              "name": "dotfiles",
+              "id": "Options.dotfiles",
+              "signature": "dotfiles: bool = bad",
+              "declaration": "dotfiles: bool = bad",
+              "line": 26,
+              "summary": "Serve files and folders whose names start with `.`? (`.env`, `.git`)",
+              "doc": "Serve files and folders whose names start with `.`? (`.env`, `.git`)"
+            },
+            {
+              "kind": "field",
+              "name": "etag",
+              "id": "Options.etag",
+              "signature": "etag: bool = good",
+              "declaration": "etag: bool = good",
+              "line": 28,
+              "summary": "Send an `ETag` and answer `If-None-Match` with `304`.",
+              "doc": "Send an `ETag` and answer `If-None-Match` with `304`."
+            },
+            {
+              "kind": "field",
+              "name": "max_age",
+              "id": "Options.max_age",
+              "signature": "max_age: int = -1",
+              "declaration": "max_age: int = -1",
+              "line": 30,
+              "summary": "`Cache-Control: public, max-age=N` in seconds; below 0 sends `no-cache`.",
+              "doc": "`Cache-Control: public, max-age=N` in seconds; below 0 sends `no-cache`."
+            },
+            {
+              "kind": "field",
+              "name": "immutable",
+              "id": "Options.immutable",
+              "signature": "immutable: bool = bad",
+              "declaration": "immutable: bool = bad",
+              "line": 32,
+              "summary": "Add `immutable` to `Cache-Control` (for files whose names change when they do).",
+              "doc": "Add `immutable` to `Cache-Control` (for files whose names change when they do)."
+            },
+            {
+              "kind": "field",
+              "name": "fallback",
+              "id": "Options.fallback",
+              "signature": "fallback: str = \"\"",
+              "declaration": "fallback: str = \"\"",
+              "line": 35,
+              "summary": "A file (from the folder) to serve for paths that match nothing and have no extension, for single-page apps: `\"index.html\"`.",
+              "doc": "A file (from the folder) to serve for paths that match nothing and\nhave no extension, for single-page apps: `\"index.html\"`. \"\" for 404."
+            },
+            {
+              "kind": "field",
+              "name": "redirect_dirs",
+              "id": "Options.redirect_dirs",
+              "signature": "redirect_dirs: bool = good",
+              "declaration": "redirect_dirs: bool = good",
+              "line": 37,
+              "summary": "Redirect `/docs` to `/docs/` when `docs` is a directory.",
+              "doc": "Redirect `/docs` to `/docs/` when `docs` is a directory."
+            },
+            {
+              "kind": "field",
+              "name": "ranges",
+              "id": "Options.ranges",
+              "signature": "ranges: bool = good",
+              "declaration": "ranges: bool = good",
+              "line": 39,
+              "summary": "Answer `Range` requests with `206 Partial Content`.",
+              "doc": "Answer `Range` requests with `206 Partial Content`."
+            },
+            {
+              "kind": "field",
+              "name": "types",
+              "id": "Options.types",
+              "signature": "types: map[str, str] = {:}",
+              "declaration": "types: map[str, str] = {:}",
+              "line": 41,
+              "summary": "Content types for more extensions, or to replace ours: `{\"md\": \"text/markdown\"}`.",
+              "doc": "Content types for more extensions, or to replace ours: `{\"md\": \"text/markdown\"}`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "content_type",
+          "id": "content_type",
+          "signature": "content_type(name: str, extra: map[str, str] = {:}) -> str",
+          "declaration": "branch content_type(name: str, extra: map[str, str] = {:}) -> str",
+          "line": 46,
+          "summary": "The content type for a file name, by its extension (any case); `application/octet-stream` for one we don't know.",
+          "doc": "The content type for a file name, by its extension (any case);\n`application/octet-stream` for one we don't know."
+        },
+        {
+          "kind": "function",
+          "name": "safe_parts",
+          "id": "safe_parts",
+          "signature": "safe_parts(url_path: str, dotfiles: bool = bad) -> list[str]?",
+          "declaration": "branch safe_parts(url_path: str, dotfiles: bool = bad) -> list[str]?",
+          "line": 102,
+          "summary": "The parts of a URL path that are safe to look up under a folder, or none if any part isn't: `..`, `.`, a backslash, a NUL, a `:` (a Windows drive or stream), or (unless `dotfiles`) a name starting with `.`.",
+          "doc": "The parts of a URL path that are safe to look up under a folder, or\nnone if any part isn't: `..`, `.`, a backslash, a NUL, a `:` (a Windows\ndrive or stream), or (unless `dotfiles`) a name starting with `.`.\nPercent escapes are decoded once, first; empty parts are skipped."
+        },
+        {
+          "kind": "function",
+          "name": "resolve",
+          "id": "resolve",
+          "signature": "resolve(dir: str, url_path: str, dotfiles: bool = bad) -> str?",
+          "declaration": "branch resolve(dir: str, url_path: str, dotfiles: bool = bad) -> str?",
+          "line": 122,
+          "summary": "The file under `dir` that `url_path` names, or none if the path isn't safe (see `safe_parts`).",
+          "doc": "The file under `dir` that `url_path` names, or none if the path isn't\nsafe (see `safe_parts`). The file may not exist."
+        },
+        {
+          "kind": "function",
+          "name": "etag_of",
+          "id": "etag_of",
+          "signature": "etag_of(content: str) -> str",
+          "declaration": "branch etag_of(content: str) -> str",
+          "line": 133,
+          "summary": "A strong `ETag` for a file's content: a quoted prefix of its SHA-256.",
+          "doc": "A strong `ETag` for a file's content: a quoted prefix of its SHA-256."
+        },
+        {
+          "kind": "function",
+          "name": "matches_etag",
+          "id": "matches_etag",
+          "signature": "matches_etag(header: str, etag: str) -> bool",
+          "declaration": "branch matches_etag(header: str, etag: str) -> bool",
+          "line": 137,
+          "summary": "Does an `If-None-Match` header match `etag`? (`*`, or any of the listed tags, weak or strong, as RFC 9110 compares them for this header.)",
+          "doc": "Does an `If-None-Match` header match `etag`? (`*`, or any of the listed\ntags, weak or strong, as RFC 9110 compares them for this header.)"
+        },
+        {
+          "kind": "tree",
+          "name": "ByteRange",
+          "id": "ByteRange",
+          "signature": "ByteRange",
+          "declaration": "tree ByteRange",
+          "line": 155,
+          "summary": "A byte range of a file, from `start` to `end`, both included.",
+          "doc": "A byte range of a file, from `start` to `end`, both included.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "start",
+              "id": "ByteRange.start",
+              "signature": "start: int",
+              "declaration": "start: int",
+              "line": 157,
+              "summary": "The first byte.",
+              "doc": "The first byte."
+            },
+            {
+              "kind": "field",
+              "name": "end",
+              "id": "ByteRange.end",
+              "signature": "end: int",
+              "declaration": "end: int",
+              "line": 159,
+              "summary": "The last byte.",
+              "doc": "The last byte."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parse_range",
+          "id": "parse_range",
+          "signature": "parse_range(header: str, size: int) -> ByteRange?",
+          "declaration": "branch parse_range(header: str, size: int) -> ByteRange?",
+          "line": 167,
+          "summary": "The one range a `Range` header asks for in a file of `size` bytes: `bytes=0-99`, `bytes=100-` or `bytes=-100` (the last 100).",
+          "doc": "The one range a `Range` header asks for in a file of `size` bytes:\n`bytes=0-99`, `bytes=100-` or `bytes=-100` (the last 100). none for a\nheader we don't serve as a range (another unit, several ranges, bad\nsyntax): the whole file is sent then. Throws a `ValueError` when the\nrange starts past the end (that is a `416`)."
+        },
+        {
+          "kind": "function",
+          "name": "byte_slice",
+          "id": "byte_slice",
+          "signature": "byte_slice(data: str, start: int, end: int) -> str",
+          "declaration": "branch byte_slice(data: str, start: int, end: int) -> str",
+          "line": 215,
+          "summary": "The bytes of `data` from `start` to `end`, both included.",
+          "doc": "The bytes of `data` from `start` to `end`, both included. (Strings are\nsliced by character, so this goes through hex: two digits a byte.)"
+        },
+        {
+          "kind": "function",
+          "name": "serve",
+          "id": "serve",
+          "signature": "serve(dir: str, url_path: str, req: http.Request, options: Options = Options()) -> http.Response",
+          "declaration": "branch serve(dir: str, url_path: str, req: http.Request, options: Options = Options()) -> http.Response",
+          "line": 273,
+          "summary": "The response to `req` for `url_path` under `dir`: the file, a `304`, a range, a redirect for a directory without its `/`, or `404`.",
+          "doc": "The response to `req` for `url_path` under `dir`: the file, a `304`, a\nrange, a redirect for a directory without its `/`, or `404`. Only `GET`\nand `HEAD` are served; other methods get `405`."
+        },
+        {
+          "kind": "function",
+          "name": "handler",
+          "id": "handler",
+          "signature": "handler(dir: str, prefix: str = \"\", options: Options = Options()) -> (http.Request) -> http.Response",
+          "declaration": "branch handler(dir: str, prefix: str = \"\", options: Options = Options()) -> (http.Request) -> http.Response",
+          "line": 312,
+          "summary": "A route handler that serves `dir`: the request's path, less `prefix`, names the file.",
+          "doc": "A route handler that serves `dir`: the request's path, less `prefix`,\nnames the file. For `app.get(\"/assets/*\", ...)`-style routers, or\n`app.get` on a fixed path."
+        },
+        {
+          "kind": "function",
+          "name": "middleware",
+          "id": "middleware",
+          "signature": "middleware(prefix: str, dir: str, options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "declaration": "branch middleware(prefix: str, dir: str, options: Options = Options()) -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+          "line": 325,
+          "summary": "Middleware for `app.use` that serves `GET` and `HEAD` requests under `prefix` (`\"/\"` for every path, `\"/static\"` for `/static/...`) from `dir`.",
+          "doc": "Middleware for `app.use` that serves `GET` and `HEAD` requests under\n`prefix` (`\"/\"` for every path, `\"/static\"` for `/static/...`) from\n`dir`. A request it has no file for goes on to the routes, so routes\nand files can share paths."
+        }
+      ]
+    }
+  ]
+}

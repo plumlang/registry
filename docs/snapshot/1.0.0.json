@@ -1,0 +1,210 @@
+{
+  "format": 1,
+  "package": {
+    "name": "snapshot",
+    "version": "1.0.0",
+    "description": "Snapshot testing for plum test: the first run stores the output, later runs compare and show a line diff; UPDATE_SNAPSHOTS=1 accepts changes",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "snapshot",
+      "file": "snapshot.plum",
+      "summary": "snapshot: snapshot testing for `plum test`.",
+      "doc": "snapshot: snapshot testing for `plum test`. The first run writes what\na test produced to `__snapshots__/NAME.snap`; later runs compare with\nit and fail with a line diff when it changed.\n\n    seed snapshot\n\n    branch test_report() {\n        snapshot.check(\"report\", render_report(sample()))\n    }\n\nCommit the `.snap` files. When a change is intended, run\n`UPDATE_SNAPSHOTS=1 plum test` to rewrite them. With `CI` set, a\nmissing snapshot fails instead of being written.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "DEFAULT_DIR",
+          "id": "DEFAULT_DIR",
+          "signature": "DEFAULT_DIR: str = \"__snapshots__\"",
+          "declaration": "root DEFAULT_DIR: str = \"__snapshots__\"",
+          "line": 23,
+          "summary": "The folder snapshots go in by default, relative to the working directory (where `plum test` runs).",
+          "doc": "The folder snapshots go in by default, relative to the working\ndirectory (where `plum test` runs)."
+        },
+        {
+          "kind": "function",
+          "name": "env_flag",
+          "id": "env_flag",
+          "signature": "env_flag(name: str) -> bool",
+          "declaration": "branch env_flag(name: str) -> bool",
+          "line": 27,
+          "summary": "Is the environment variable `name` set to something other than \"\", \"0\", \"false\" or \"no\"?",
+          "doc": "Is the environment variable `name` set to something other than \"\",\n\"0\", \"false\" or \"no\"?"
+        },
+        {
+          "kind": "function",
+          "name": "is_valid_name",
+          "id": "is_valid_name",
+          "signature": "is_valid_name(name: str) -> bool",
+          "declaration": "branch is_valid_name(name: str) -> bool",
+          "line": 34,
+          "summary": "Is the name usable as a snapshot's file name? Letters, digits, `-`, `_` and `.`, not starting with `.`, at most 100 characters.",
+          "doc": "Is the name usable as a snapshot's file name? Letters, digits, `-`,\n`_` and `.`, not starting with `.`, at most 100 characters."
+        },
+        {
+          "kind": "tree",
+          "name": "Snapshots",
+          "id": "Snapshots",
+          "signature": "Snapshots",
+          "declaration": "tree Snapshots",
+          "line": 49,
+          "summary": "A folder of snapshots and how to treat them.",
+          "doc": "A folder of snapshots and how to treat them. `snapshot.check` and\nfriends use one with the defaults; make your own for another folder,\nor to set `update` and `ci` in code.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "dir",
+              "id": "Snapshots.dir",
+              "signature": "dir: str = DEFAULT_DIR",
+              "declaration": "dir: str = DEFAULT_DIR",
+              "line": 51,
+              "summary": "Where the `.snap` files are.",
+              "doc": "Where the `.snap` files are."
+            },
+            {
+              "kind": "field",
+              "name": "update",
+              "id": "Snapshots.update",
+              "signature": "update: bool = env_flag(\"UPDATE_SNAPSHOTS\")",
+              "declaration": "update: bool = env_flag(\"UPDATE_SNAPSHOTS\")",
+              "line": 54,
+              "summary": "Rewrite snapshots that differ instead of failing (default: the `UPDATE_SNAPSHOTS` environment variable is set).",
+              "doc": "Rewrite snapshots that differ instead of failing (default: the\n`UPDATE_SNAPSHOTS` environment variable is set)."
+            },
+            {
+              "kind": "field",
+              "name": "ci",
+              "id": "Snapshots.ci",
+              "signature": "ci: bool = env_flag(\"CI\")",
+              "declaration": "ci: bool = env_flag(\"CI\")",
+              "line": 57,
+              "summary": "Fail on a missing snapshot instead of writing it (default: the `CI` environment variable is set).",
+              "doc": "Fail on a missing snapshot instead of writing it (default: the `CI`\nenvironment variable is set)."
+            },
+            {
+              "kind": "method",
+              "name": "path_of",
+              "id": "Snapshots.path_of",
+              "signature": "path_of(name: str) -> str",
+              "declaration": "branch path_of(name: str) -> str",
+              "line": 61,
+              "summary": "The file of the snapshot `name`; a `ValueError` if the name isn't valid (see `is_valid_name`).",
+              "doc": "The file of the snapshot `name`; a `ValueError` if the name isn't\nvalid (see `is_valid_name`)."
+            },
+            {
+              "kind": "method",
+              "name": "read",
+              "id": "Snapshots.read",
+              "signature": "read(name: str) -> str?",
+              "declaration": "branch read(name: str) -> str?",
+              "line": 69,
+              "summary": "The stored text of the snapshot `name`, or none if there is none.",
+              "doc": "The stored text of the snapshot `name`, or none if there is none."
+            },
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "Snapshots.write",
+              "signature": "write(name: str, text: str)",
+              "declaration": "branch write(name: str, text: str)",
+              "line": 78,
+              "summary": "Store `text` as the snapshot `name`, making the folder if needed.",
+              "doc": "Store `text` as the snapshot `name`, making the folder if needed."
+            },
+            {
+              "kind": "method",
+              "name": "check",
+              "id": "Snapshots.check",
+              "signature": "check(name: str, actual: str) -> str",
+              "declaration": "branch check(name: str, actual: str) -> str",
+              "line": 88,
+              "summary": "Check `actual` against the snapshot `name`.",
+              "doc": "Check `actual` against the snapshot `name`. Missing: write it (or,\nwith `ci`, fail). Different: fail with a line diff (or, with\n`update`, rewrite it). Gives what happened: \"new\", \"same\" or\n\"updated\"."
+            },
+            {
+              "kind": "method",
+              "name": "check_json",
+              "id": "Snapshots.check_json",
+              "signature": "check_json(name: str, value: Json) -> str",
+              "declaration": "branch check_json(name: str, value: Json) -> str",
+              "line": 115,
+              "summary": "`check` on `value` as indented JSON (two spaces).",
+              "doc": "`check` on `value` as indented JSON (two spaces)."
+            },
+            {
+              "kind": "method",
+              "name": "check_lines",
+              "id": "Snapshots.check_lines",
+              "signature": "check_lines(name: str, items: list[str]) -> str",
+              "declaration": "branch check_lines(name: str, items: list[str]) -> str",
+              "line": 120,
+              "summary": "`check` on the lines of `items`, one per line.",
+              "doc": "`check` on the lines of `items`, one per line."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "make_dirs",
+          "id": "make_dirs",
+          "signature": "make_dirs(dir: str)",
+          "declaration": "branch make_dirs(dir: str)",
+          "line": 126,
+          "summary": "Make `dir` and any folders above it that are missing.",
+          "doc": "Make `dir` and any folders above it that are missing."
+        },
+        {
+          "kind": "function",
+          "name": "check",
+          "id": "check",
+          "signature": "check(name: str, actual: str) -> str",
+          "declaration": "branch check(name: str, actual: str) -> str",
+          "line": 139,
+          "summary": "Check `actual` against `__snapshots__/NAME.snap` (see `Snapshots.check`).",
+          "doc": "Check `actual` against `__snapshots__/NAME.snap` (see\n`Snapshots.check`)."
+        },
+        {
+          "kind": "function",
+          "name": "check_json",
+          "id": "check_json",
+          "signature": "check_json(name: str, value: Json) -> str",
+          "declaration": "branch check_json(name: str, value: Json) -> str",
+          "line": 142,
+          "summary": "Check `value`, as indented JSON, against `__snapshots__/NAME.snap`.",
+          "doc": "Check `value`, as indented JSON, against `__snapshots__/NAME.snap`."
+        },
+        {
+          "kind": "function",
+          "name": "check_lines",
+          "id": "check_lines",
+          "signature": "check_lines(name: str, items: list[str]) -> str",
+          "declaration": "branch check_lines(name: str, items: list[str]) -> str",
+          "line": 145,
+          "summary": "Check `items`, one per line, against `__snapshots__/NAME.snap`.",
+          "doc": "Check `items`, one per line, against `__snapshots__/NAME.snap`."
+        }
+      ]
+    },
+    {
+      "name": "snapshot.linediff",
+      "file": "linediff.plum",
+      "summary": "A line diff for failure messages.",
+      "doc": "A line diff for failure messages.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "line_diff",
+          "id": "line_diff",
+          "signature": "line_diff(expected: str, actual: str, context: int = 2) -> list[str]",
+          "declaration": "branch line_diff(expected: str, actual: str, context: int = 2) -> list[str]",
+          "line": 6,
+          "summary": "A line diff of two texts: unchanged lines start with two spaces, removed (expected) ones with `- `, added (actual) ones with `+ `.",
+          "doc": "A line diff of two texts: unchanged lines start with two spaces,\nremoved (expected) ones with `- `, added (actual) ones with `+ `.\nLong unchanged runs are cut to `context` lines around each change."
+        }
+      ]
+    }
+  ]
+}

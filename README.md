@@ -28,9 +28,10 @@ the formats below in full) is documented in
 |---|---|
 | `index/NA/NAME.json` | One file per package, under the first two letters of its name: its owners, description, repository (and its directory there, for a package that isn't at the top), keywords, and every version with its sha256, dependencies, the Plumlang versions it supports, when it was published, whether it is yanked, and the tag it was built from. |
 | `packages/NAME/VERSION.plumpkg` | The bundles: each version's files, as `plum package` made them from the release's tag. |
+| `docs/NAME/VERSION.json` | Each version's API documentation: what `plum doc --format json` makes of the files in its bundle. The website shows it at `plum.elixpo.com/packages/NAME/docs/`. |
 | `search.json` | Every package's name, newest version, description, keywords, repository and directory, for `plum search` and the website. |
 | `examples/hello-orchard/` | The source of `hello-orchard`, the example package. |
-| `tools/orchard.py` | Checks the index and records publishes and yanks; used by the workflows. |
+| `tools/orchard.py` | Checks the index and records publishes, docs and yanks; used by the workflows. |
 | `tools/rules.sh` | Checks, without `plum`, the version ranges and the `[registries]` rule `tools/orchard.py` applies to a bundle's `plum.toml`. |
 | `tools/round-trip.sh` | Publishes the example, and a package in a subdirectory of a repository, into a fresh index, then adds and runs them with a real `plum`. |
 | `.github/workflows/` | `publish.yml`, `yank.yml` and `validate.yml`, and the shared Elixpo workflows. |
@@ -63,6 +64,13 @@ something is wrong it says what; fix it and edit the issue to try again.
 
 The bundle Orchard serves is the one it built from your tag, so what people
 install is exactly what is in your repository at that tag.
+
+The workflow also makes the package's API documentation from the `##` doc
+comments in the bundle's files, with `plum doc` (it parses them; nothing
+runs), and commits it as `docs/NAME/VERSION.json`. The package's page on
+[plum.elixpo.com/packages](https://plum.elixpo.com/packages/) links to it.
+If `plum doc` can't document the package, the version is published without
+docs. Run `plum doc` in your package first to see what readers will get.
 
 ### Several packages in one repository
 
@@ -159,6 +167,18 @@ What the maintainers set up, in the repository's settings:
     full SHA. Default: the one pinned in the workflows.
 
 No secrets are needed: the workflows use the token GitHub gives each run.
+
+Versions published with a `plum` that has no `plum doc` (before 2.5.0)
+have no docs. Neither do versions whose docs plum 2.5.0 got wrong: it cuts
+some signatures short, such as `weekday(days: int) -> int => (` for a
+function whose body starts with a bracket, and `add-docs` and `validate`
+refuse a signature whose brackets don't balance. Make the missing docs with
+`plum` 2.6.0 or later, then open a pull request with the new `docs/` files:
+
+```sh
+python3 tools/orchard.py docs "$(command -v plum)"
+python3 tools/orchard.py validate
+```
 
 ## Contributing
 

@@ -1,0 +1,466 @@
+{
+  "format": 1,
+  "package": {
+    "name": "router",
+    "version": "1.0.0",
+    "description": "Express-style routing for net.http: typed, optional and wildcard parameters, groups with their own middleware, 404 and 405 with Allow, errors as JSON, and JSON API helpers",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "router",
+      "file": "router.plum",
+      "summary": "router: Express- and Sinatra-style routing for `net.http`.",
+      "doc": "router: Express- and Sinatra-style routing for `net.http`.\n\nRoutes with typed, optional and wildcard parameters, groups that share a\nprefix and middleware, `404` and `405` (with `Allow`) answers, automatic\n`HEAD` and `OPTIONS`, errors as JSON, and helpers for JSON APIs.\n\n    seed router\n    plant r = router.Router()\n    r.get(\"/users/:id<int>\", (req) => http.json({\"id\": router.param_int(req, \"id\")}))\n    r.listen(8080)",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "HttpError",
+          "id": "HttpError",
+          "signature": "HttpError : Error",
+          "declaration": "tree HttpError : Error",
+          "line": 19,
+          "summary": "An error that becomes an HTTP response: throw it from a handler or a middleware, `throw router.HttpError(\"no such user\", 404)`.",
+          "doc": "An error that becomes an HTTP response: throw it from a handler or a\nmiddleware, `throw router.HttpError(\"no such user\", 404)`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "status",
+              "id": "HttpError.status",
+              "signature": "status: int",
+              "declaration": "status: int",
+              "line": 21,
+              "summary": "The response's status.",
+              "doc": "The response's status."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "default_not_found",
+          "id": "default_not_found",
+          "signature": "default_not_found(req: http.Request) -> http.Response",
+          "declaration": "branch default_not_found(req: http.Request) -> http.Response",
+          "line": 56,
+          "summary": "The answer for a path that matches no route: `404` with a JSON body.",
+          "doc": "The answer for a path that matches no route: `404` with a JSON body."
+        },
+        {
+          "kind": "tree",
+          "name": "Failure",
+          "id": "Failure",
+          "signature": "Failure",
+          "declaration": "tree Failure",
+          "line": 61,
+          "summary": "What went wrong in a handler, for `on_error`.",
+          "doc": "What went wrong in a handler, for `on_error`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "status",
+              "id": "Failure.status",
+              "signature": "status: int",
+              "declaration": "status: int",
+              "line": 63,
+              "summary": "The status it stands for: an `HttpError`'s own, else 500.",
+              "doc": "The status it stands for: an `HttpError`'s own, else 500."
+            },
+            {
+              "kind": "field",
+              "name": "message",
+              "id": "Failure.message",
+              "signature": "message: str",
+              "declaration": "message: str",
+              "line": 65,
+              "summary": "The error's message.",
+              "doc": "The error's message."
+            },
+            {
+              "kind": "field",
+              "name": "error_type",
+              "id": "Failure.error_type",
+              "signature": "error_type: str",
+              "declaration": "error_type: str",
+              "line": 67,
+              "summary": "The error's tree, as `type_of` gives it: `\"HttpError\"`, `\"KeyError\"`.",
+              "doc": "The error's tree, as `type_of` gives it: `\"HttpError\"`, `\"KeyError\"`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "default_on_error",
+          "id": "default_on_error",
+          "signature": "default_on_error(req: http.Request, f: Failure) -> http.Response",
+          "declaration": "branch default_on_error(req: http.Request, f: Failure) -> http.Response",
+          "line": 72,
+          "summary": "The answer for an error a handler throws: its status and message for an `HttpError`, else `500` (the message isn't shown to the client).",
+          "doc": "The answer for an error a handler throws: its status and message for\nan `HttpError`, else `500` (the message isn't shown to the client)."
+        },
+        {
+          "kind": "function",
+          "name": "status_of",
+          "id": "status_of",
+          "signature": "status_of(e: Error) -> int",
+          "declaration": "branch status_of(e: Error) -> int",
+          "line": 80,
+          "summary": "The status an error stands for: an `HttpError`'s own, else 500.",
+          "doc": "The status an error stands for: an `HttpError`'s own, else 500."
+        },
+        {
+          "kind": "tree",
+          "name": "Router",
+          "id": "Router",
+          "signature": "Router",
+          "declaration": "tree Router",
+          "line": 94,
+          "summary": "A set of routes.",
+          "doc": "A set of routes. Groups (`group`) are routers too.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "strict_slash",
+              "id": "Router.strict_slash",
+              "signature": "strict_slash: bool = bad",
+              "declaration": "strict_slash: bool = bad",
+              "line": 97,
+              "summary": "Treat `/users/` and `/users` as different paths? By default a trailing `/` is ignored.",
+              "doc": "Treat `/users/` and `/users` as different paths? By default a\ntrailing `/` is ignored."
+            },
+            {
+              "kind": "field",
+              "name": "log_errors",
+              "id": "Router.log_errors",
+              "signature": "log_errors: bool = good",
+              "declaration": "log_errors: bool = good",
+              "line": 99,
+              "summary": "Print errors handlers throw (other than `HttpError`) to standard error.",
+              "doc": "Print errors handlers throw (other than `HttpError`) to standard error."
+            },
+            {
+              "kind": "field",
+              "name": "not_found",
+              "id": "Router.not_found",
+              "signature": "not_found: (http.Request) -> http.Response = default_not_found",
+              "declaration": "not_found: (http.Request) -> http.Response = default_not_found",
+              "line": 101,
+              "summary": "The answer when no route matches (only the top router's is used).",
+              "doc": "The answer when no route matches (only the top router's is used)."
+            },
+            {
+              "kind": "field",
+              "name": "on_error",
+              "id": "Router.on_error",
+              "signature": "on_error: (http.Request, Failure) -> http.Response = default_on_error",
+              "declaration": "on_error: (http.Request, Failure) -> http.Response = default_on_error",
+              "line": 103,
+              "summary": "The answer when a handler throws (only the top router's is used).",
+              "doc": "The answer when a handler throws (only the top router's is used)."
+            },
+            {
+              "kind": "method",
+              "name": "route",
+              "id": "Router.route",
+              "signature": "route(method: str, pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch route(method: str, pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 114,
+              "summary": "Add a route: `handler` answers `method` requests whose path matches `pattern`.",
+              "doc": "Add a route: `handler` answers `method` requests whose path matches\n`pattern`. Patterns are `/`-separated parts: `users` (a literal),\n`:id` (a parameter), `:id<int>` (one that must be an int; also\n`alpha`, `alnum`, `slug`, `uuid`, `hex`), `:page?` (optional, only at\nthe end) and `*` or `*rest` (the rest of the path, last). Routes are\ntried in the order they were added. A bad pattern is a `ValueError`."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Router.get",
+              "signature": "get(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch get(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 121,
+              "summary": "A `GET` route (it answers `HEAD` too).",
+              "doc": "A `GET` route (it answers `HEAD` too)."
+            },
+            {
+              "kind": "method",
+              "name": "post",
+              "id": "Router.post",
+              "signature": "post(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch post(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 125,
+              "summary": "A `POST` route.",
+              "doc": "A `POST` route."
+            },
+            {
+              "kind": "method",
+              "name": "put",
+              "id": "Router.put",
+              "signature": "put(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch put(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 129,
+              "summary": "A `PUT` route.",
+              "doc": "A `PUT` route."
+            },
+            {
+              "kind": "method",
+              "name": "patch",
+              "id": "Router.patch",
+              "signature": "patch(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch patch(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 133,
+              "summary": "A `PATCH` route.",
+              "doc": "A `PATCH` route."
+            },
+            {
+              "kind": "method",
+              "name": "delete",
+              "id": "Router.delete",
+              "signature": "delete(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch delete(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 137,
+              "summary": "A `DELETE` route.",
+              "doc": "A `DELETE` route."
+            },
+            {
+              "kind": "method",
+              "name": "options",
+              "id": "Router.options",
+              "signature": "options(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch options(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 141,
+              "summary": "An `OPTIONS` route (without one, `OPTIONS` is answered with `Allow`).",
+              "doc": "An `OPTIONS` route (without one, `OPTIONS` is answered with `Allow`)."
+            },
+            {
+              "kind": "method",
+              "name": "any",
+              "id": "Router.any",
+              "signature": "any(pattern: str, handler: (http.Request) -> http.Response)",
+              "declaration": "branch any(pattern: str, handler: (http.Request) -> http.Response)",
+              "line": 145,
+              "summary": "A route for every method.",
+              "doc": "A route for every method."
+            },
+            {
+              "kind": "method",
+              "name": "use",
+              "id": "Router.use",
+              "signature": "use(m: (http.Request, (http.Request) -> http.Response) -> http.Response)",
+              "declaration": "branch use(m: (http.Request, (http.Request) -> http.Response) -> http.Response)",
+              "line": 153,
+              "summary": "Middleware, `(req, next) => ...`, run around every route of this router and its groups, in the order added (the first is outermost).",
+              "doc": "Middleware, `(req, next) => ...`, run around every route of this\nrouter and its groups, in the order added (the first is outermost).\nThe top router's middleware also runs around `404`, `405` and\n`OPTIONS` answers. It applies to routes added before it, too."
+            },
+            {
+              "kind": "method",
+              "name": "group",
+              "id": "Router.group",
+              "signature": "group(prefix: str, setup: (Router) -> none = _no_setup) -> Router",
+              "declaration": "branch group(prefix: str, setup: (Router) -> none = _no_setup) -> Router",
+              "line": 160,
+              "summary": "A group of routes under `prefix` (which may have parameters), with middleware of its own on top of this router's.",
+              "doc": "A group of routes under `prefix` (which may have parameters), with\nmiddleware of its own on top of this router's. `setup` adds its\nroutes; the group is also returned, to add more later."
+            },
+            {
+              "kind": "method",
+              "name": "handle",
+              "id": "Router.handle",
+              "signature": "handle(req: http.Request) -> http.Response",
+              "declaration": "branch handle(req: http.Request) -> http.Response",
+              "line": 202,
+              "summary": "The response to a request: the matching route's handler inside its middleware, or `404`, `405` or an `OPTIONS` answer.",
+              "doc": "The response to a request: the matching route's handler inside its\nmiddleware, or `404`, `405` or an `OPTIONS` answer. Errors thrown\nbecome responses through `on_error`. Use it in tests, or to put the\nrouter inside another server."
+            },
+            {
+              "kind": "method",
+              "name": "middleware",
+              "id": "Router.middleware",
+              "signature": "middleware() -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+              "declaration": "branch middleware() -> (http.Request, (http.Request) -> http.Response) -> http.Response",
+              "line": 238,
+              "summary": "Middleware that puts this router inside an `http.server()`: `app.use(r.middleware())`.",
+              "doc": "Middleware that puts this router inside an `http.server()`:\n`app.use(r.middleware())`. Requests that match no route of this\nrouter go on to the server's own routes and static files."
+            },
+            {
+              "kind": "method",
+              "name": "server",
+              "id": "Router.server",
+              "signature": "server() -> http.Server",
+              "declaration": "branch server() -> http.Server",
+              "line": 250,
+              "summary": "An `http.server()` that answers every request with this router.",
+              "doc": "An `http.server()` that answers every request with this router."
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "id": "Router.start",
+              "signature": "start(port: int = 8080, host: str = \"0.0.0.0\") -> int",
+              "declaration": "branch start(port: int = 8080, host: str = \"0.0.0.0\") -> int",
+              "line": 257,
+              "summary": "Serve in the background, as `http.Server.start` does; the port (0 picks a free one).",
+              "doc": "Serve in the background, as `http.Server.start` does; the port (0 picks a free one)."
+            },
+            {
+              "kind": "method",
+              "name": "listen",
+              "id": "Router.listen",
+              "signature": "listen(port: int = 8080, host: str = \"0.0.0.0\")",
+              "declaration": "branch listen(port: int = 8080, host: str = \"0.0.0.0\")",
+              "line": 262,
+              "summary": "Serve until the program ends, as `http.Server.listen` does.",
+              "doc": "Serve until the program ends, as `http.Server.listen` does."
+            },
+            {
+              "kind": "method",
+              "name": "routes",
+              "id": "Router.routes",
+              "signature": "routes() -> list[str]",
+              "declaration": "branch routes() -> list[str]",
+              "line": 267,
+              "summary": "Every route, as `METHOD /pattern` with its group prefixes, in order.",
+              "doc": "Every route, as `METHOD /pattern` with its group prefixes, in order."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "split_path",
+          "id": "split_path",
+          "signature": "split_path(path: str, strict_slash: bool = bad) -> list[str]",
+          "declaration": "branch split_path(path: str, strict_slash: bool = bad) -> list[str]",
+          "line": 287,
+          "summary": "A path's parts: `/users/7/` gives `[\"users\", \"7\"]` (and `[\"users\", \"7\", \"\"]` with `strict_slash`).",
+          "doc": "A path's parts: `/users/7/` gives `[\"users\", \"7\"]` (and `[\"users\",\n\"7\", \"\"]` with `strict_slash`). `/` gives `[]`."
+        },
+        {
+          "kind": "function",
+          "name": "compile_pattern",
+          "id": "compile_pattern",
+          "signature": "compile_pattern(pattern: str) -> list[_Part]",
+          "declaration": "branch compile_pattern(pattern: str) -> list[_Part]",
+          "line": 303,
+          "summary": "A pattern's parts, checked.",
+          "doc": "A pattern's parts, checked. A `ValueError` says what is wrong."
+        },
+        {
+          "kind": "function",
+          "name": "passes",
+          "id": "passes",
+          "signature": "passes(value: str, constraint: str) -> bool",
+          "declaration": "branch passes(value: str, constraint: str) -> bool",
+          "line": 365,
+          "summary": "Does `value` pass a parameter type (`int`, `alpha`, ...)?",
+          "doc": "Does `value` pass a parameter type (`int`, `alpha`, ...)?"
+        },
+        {
+          "kind": "function",
+          "name": "match_parts",
+          "id": "match_parts",
+          "signature": "match_parts(parts: list[_Part], segs: list[str]) -> map[str, str]?",
+          "declaration": "branch match_parts(parts: list[_Part], segs: list[str]) -> map[str, str]?",
+          "line": 392,
+          "summary": "The parameters if `parts` matches the path parts `segs`, else none.",
+          "doc": "The parameters if `parts` matches the path parts `segs`, else none.\nParameter values are percent-decoded."
+        },
+        {
+          "kind": "function",
+          "name": "pattern_text",
+          "id": "pattern_text",
+          "signature": "pattern_text(parts: list[_Part]) -> str",
+          "declaration": "branch pattern_text(parts: list[_Part]) -> str",
+          "line": 432,
+          "summary": "Parts back to a pattern's text.",
+          "doc": "Parts back to a pattern's text."
+        },
+        {
+          "kind": "function",
+          "name": "allow_header",
+          "id": "allow_header",
+          "signature": "allow_header(methods: list[str]) -> str",
+          "declaration": "branch allow_header(methods: list[str]) -> str",
+          "line": 450,
+          "summary": "The `Allow` header for a path's methods: `GET` brings `HEAD`, and `OPTIONS` is always there.",
+          "doc": "The `Allow` header for a path's methods: `GET` brings `HEAD`, and\n`OPTIONS` is always there."
+        },
+        {
+          "kind": "function",
+          "name": "error_response",
+          "id": "error_response",
+          "signature": "error_response(status: int, message: str) -> http.Response",
+          "declaration": "branch error_response(status: int, message: str) -> http.Response",
+          "line": 474,
+          "summary": "A JSON error response: `{\"error\": message, \"status\": status}`.",
+          "doc": "A JSON error response: `{\"error\": message, \"status\": status}`."
+        },
+        {
+          "kind": "function",
+          "name": "chain",
+          "id": "chain",
+          "signature": "chain(middleware: list[(http.Request, (http.Request) -> http.Response) -> http.Response], handler: (http.Request) -> http.Response) -> (http.Request) -> http.Response",
+          "declaration": "branch chain(middleware: list[(http.Request, (http.Request) -> http.Response) -> http.Response], handler: (http.Request) -> http.Response) -> (http.Request) -> http.Response",
+          "line": 480,
+          "summary": "A route chained with its own middleware: `r.get(\"/admin\", router.chain([auth], handler))`.",
+          "doc": "A route chained with its own middleware: `r.get(\"/admin\",\nrouter.chain([auth], handler))`. The first middleware is outermost."
+        },
+        {
+          "kind": "function",
+          "name": "param_int",
+          "id": "param_int",
+          "signature": "param_int(req: http.Request, name: str) -> int",
+          "declaration": "branch param_int(req: http.Request, name: str) -> int",
+          "line": 491,
+          "summary": "A route parameter as an int; an `HttpError` 400 if it isn't one.",
+          "doc": "A route parameter as an int; an `HttpError` 400 if it isn't one."
+        },
+        {
+          "kind": "function",
+          "name": "query_int",
+          "id": "query_int",
+          "signature": "query_int(req: http.Request, name: str, fallback: int) -> int",
+          "declaration": "branch query_int(req: http.Request, name: str, fallback: int) -> int",
+          "line": 502,
+          "summary": "A query parameter as an int, `fallback` if it is missing; an `HttpError` 400 if it isn't a whole number.",
+          "doc": "A query parameter as an int, `fallback` if it is missing; an\n`HttpError` 400 if it isn't a whole number."
+        },
+        {
+          "kind": "function",
+          "name": "json_body",
+          "id": "json_body",
+          "signature": "json_body(req: http.Request) -> Json",
+          "declaration": "branch json_body(req: http.Request) -> Json",
+          "line": 515,
+          "summary": "The request's body as JSON.",
+          "doc": "The request's body as JSON. An `HttpError` 415 if it says it is\nanother type, 400 if it is empty or isn't valid JSON."
+        },
+        {
+          "kind": "function",
+          "name": "require_fields",
+          "id": "require_fields",
+          "signature": "require_fields(body: Json, fields: list[str])",
+          "declaration": "branch require_fields(body: Json, fields: list[str])",
+          "line": 533,
+          "summary": "Check that a JSON object has every field in `fields`; an `HttpError` 400 naming the missing ones if not, or if it isn't an object.",
+          "doc": "Check that a JSON object has every field in `fields`; an `HttpError`\n400 naming the missing ones if not, or if it isn't an object."
+        },
+        {
+          "kind": "function",
+          "name": "created",
+          "id": "created",
+          "signature": "created(value: Json, location: str = \"\") -> http.Response",
+          "declaration": "branch created(value: Json, location: str = \"\") -> http.Response",
+          "line": 549,
+          "summary": "`201 Created` with a JSON body, and a `Location` header if given.",
+          "doc": "`201 Created` with a JSON body, and a `Location` header if given."
+        },
+        {
+          "kind": "function",
+          "name": "no_content",
+          "id": "no_content",
+          "signature": "no_content() -> http.Response",
+          "declaration": "branch no_content() -> http.Response",
+          "line": 558,
+          "summary": "`204 No Content`.",
+          "doc": "`204 No Content`."
+        }
+      ]
+    }
+  ]
+}

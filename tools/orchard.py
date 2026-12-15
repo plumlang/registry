@@ -21,6 +21,18 @@
         packages/NAME/VERSION.plumpkg, index/NA/NAME.json and search.json.
         DIR is the package's directory in the repository, if it isn't the
         top; TAG is the tag it was built from.
+    python3 tools/orchard.py unpack BUNDLE DIR
+        Check a bundle and write its files into DIR (new or empty), for
+        `plum doc` to read.
+    python3 tools/orchard.py add-docs NAME VERSION DOC_JSON
+        Record the API docs of a published version: what
+        `plum doc DIR --format json` wrote for its unpacked bundle, checked,
+        as docs/NAME/VERSION.json. A signature whose brackets don't balance
+        was cut short (plum 2.5.0 does that) and is refused.
+    python3 tools/orchard.py docs PLUM
+        Make the docs/NAME/VERSION.json that are missing, with the plum at
+        PLUM (2.6.0 or later): unpack each bundle and run `plum doc` on it.
+        A version whose docs can't be made is reported and left without.
     python3 tools/orchard.py yank NAME VERSION --owner LOGIN
         Mark a version yanked.
     python3 tools/orchard.py search
@@ -36,11 +48,16 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_BUNDLE = 1048576
+MAX_DOCS = 4194304  # docs/NAME/VERSION.json, from plum doc
+# The first plum whose `plum doc` writes every signature whole.
+DOC_PLUM = "2.6.0"
 
 # Names a package can't have: the first part of every standard module of
 # plum (`plum stdlib`), and reserved words. plum package refuses them too;
@@ -207,6 +224,10 @@ def bundle_path(name, version):
     return os.path.join(ROOT, "packages", name, version + ".plumpkg")
 
 
+def docs_path(name, version):
+    return os.path.join(ROOT, "docs", name, version + ".json")
+
+
 def read_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -278,6 +299,58 @@ def check_bundle(raw, name=None, version=None):
         if problem:
             raise Refused(f"the dependency {dep} = {rng!r} isn't valid: {problem}")
     return manifest, files
+
+
+def check_docs(raw, name, version):
+    """The bytes of `plum doc --format json` for a version, checked: its data."""
+    if len(raw) > MAX_DOCS:
+        raise Refused(f"the docs are {len(raw)} bytes; the limit is {MAX_DOCS}")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as e:
+        raise Refused(f"the docs aren't UTF-8 JSON: {e}")
+    if not isinstance(data, dict) or data.get("format") != 1:
+        raise Refused("the docs aren't plum doc's JSON, format 1")
+    package = data.get("package")
+    if not isinstance(package, dict) or package.get("name") != name or package.get("version") != version:
+        raise Refused(f"the docs are of another package or version than {name} {version}")
+    if not isinstance(data.get("modules"), list):
+        raise Refused("the docs have no list of modules")
+    for item in doc_items(data["modules"]):
+        sig = item.get("signature")
+        if isinstance(sig, str) and not brackets_balance(sig):
+            raise Refused(f"the signature {sig[:200]!r} was cut short: make the docs "
+                          f"with plum {DOC_PLUM} or later")
+    return data
+
+
+def doc_items(items):
+    """Every module, item and member in plum doc's JSON, nested ones too."""
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict):
+            yield item
+            yield from doc_items(item.get("items"))
+            yield from doc_items(item.get("members"))
+
+
+def brackets_balance(text):
+    """Whether every ( and [ outside a string in text is closed, in order.
+    plum doc before 2.6.0 cut some signatures short: `f(a: int) -> int => (`
+    for a function whose body starts with a bracket, and `(int) -> int)?` for
+    a bracketed type. Both leave a bracket unmatched."""
+    want = []
+    quoted = False
+    for i, c in enumerate(text):
+        if c == '"' and (i == 0 or text[i - 1] != "\\"):
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif c in "([":
+            want.append(")" if c == "(" else "]")
+        elif c in ")]":
+            if not want or want.pop() != c:
+                return False
+    return not want and not quoted
 
 
 # ------------------------------------------------------------------
@@ -403,10 +476,24 @@ def cmd_validate(_args):
         for file in sorted(os.listdir(os.path.join(base, name))):
             if f"{name}/{file}" not in listed:
                 raise Refused(f"packages/{name}/{file} isn't in any index file")
+    documented = 0
+    base = os.path.join(ROOT, "docs")
+    for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        for file in sorted(os.listdir(os.path.join(base, name))):
+            version = file[:-len(".json")] if file.endswith(".json") else ""
+            if f"{name}/{version}.plumpkg" not in listed:
+                raise Refused(f"docs/{name}/{file} isn't the docs of a published version")
+            with open(os.path.join(base, name, file), "rb") as f:
+                try:
+                    check_docs(f.read(), name, version)
+                except Refused as e:
+                    raise Refused(f"docs/{name}/{file}: {e}")
+            documented += 1
     path = os.path.join(ROOT, "search.json")
     if not os.path.exists(path) or read_json(path) != search_data():
         raise Refused("search.json is out of date: run python3 tools/orchard.py search")
-    say(f"orchard: {count} packages, {len(listed)} versions, every bundle matches its sha256")
+    say(f"orchard: {count} packages, {len(listed)} versions, every bundle matches its sha256, "
+        f"{documented} with API docs")
 
 
 # ------------------------------------------------------------------
@@ -576,6 +663,71 @@ def cmd_add_version(args):
             f.write(f"version={version}\n")
 
 
+def unpack(bundle, directory):
+    """Check a bundle and write its files into `directory`, new or empty."""
+    with open(bundle, "rb") as f:
+        _, files = check_bundle(f.read())
+    if os.path.exists(directory) and os.listdir(directory):
+        raise Refused(f"{directory} isn't empty")
+    for path, text in files.items():
+        # check_bundle allowed only plain relative paths (path_problem)
+        target = os.path.join(directory, *path.split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+
+
+def cmd_unpack(args):
+    unpack(args[0], args[1])
+
+
+def add_docs(package, version, raw):
+    if name_problem(package):
+        raise Refused(f"'{package}' isn't a package name")
+    index = load_index(package)
+    if index is None or version not in (v["version"] for v in index["versions"]):
+        raise Refused(f"{package} has no published version {version}")
+    write_json(docs_path(package, version), check_docs(raw, package, version))
+
+
+def cmd_add_docs(args):
+    package, version, doc = args[0], args[1], args[2]
+    with open(doc, "rb") as f:
+        add_docs(package, version, f.read())
+    say(f"API docs: https://plum.elixpo.com/packages/{package}/docs/ once the site is rebuilt.")
+
+
+def cmd_docs(args):
+    plum = args[0]
+    made = failed = 0
+    for _prefix, _file, index in all_indexes():
+        name = index["name"]
+        for v in index["versions"]:
+            version = v["version"]
+            if os.path.exists(docs_path(name, version)):
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                source = os.path.join(tmp, "package")
+                unpack(bundle_path(name, version), source)
+                run = subprocess.run([plum, "doc", source, "--format", "json", "--out", "-"],
+                                     capture_output=True, timeout=120)
+                if run.returncode != 0:
+                    print(f"{name} {version}: plum doc failed: "
+                          f"{run.stderr.decode('utf-8', 'replace').strip()[:500]}")
+                    failed += 1
+                    continue
+                try:
+                    add_docs(name, version, run.stdout)
+                except Refused as e:
+                    print(f"{name} {version}: {e}")
+                    failed += 1
+                    continue
+            made += 1
+    print(f"docs: {made} made, {failed} failed")
+    if failed:
+        raise Refused(f"{failed} version(s) have no docs")
+
+
 def cmd_package_dir(args):
     """The package's directory in a checkout, checked; printed."""
     if not 1 <= len(args) <= 2:
@@ -637,6 +789,9 @@ def main(argv):
         "add-version": cmd_add_version,
         "package-dir": cmd_package_dir,
         "yank": cmd_yank,
+        "unpack": cmd_unpack,
+        "add-docs": cmd_add_docs,
+        "docs": cmd_docs,
         "search": lambda _a: write_search(),
     }
     if len(argv) < 2 or argv[1] not in commands:
@@ -647,7 +802,7 @@ def main(argv):
     except Refused as e:
         say(f"Refused: {e}")
         return 1
-    except (IndexError, OSError) as e:
+    except (IndexError, OSError, subprocess.TimeoutExpired) as e:
         say(f"Refused: {e}")
         return 1
     return 0

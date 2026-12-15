@@ -1,0 +1,200 @@
+{
+  "format": 1,
+  "package": {
+    "name": "frontmatter",
+    "version": "1.0.1",
+    "description": "Split YAML (a documented subset), TOML or JSON front matter from Markdown documents, read it as Json, and write it back",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "frontmatter",
+      "file": "frontmatter.plum",
+      "summary": "frontmatter: split the front matter from a Markdown (or any text) document, and read it as `Json`.",
+      "doc": "frontmatter: split the front matter from a Markdown (or any text)\ndocument, and read it as `Json`.\n\n```plum\nseed frontmatter\nplant doc = frontmatter.parse(\"---\\ntitle: Hello\\ntags: [a, b]\\n---\\n# Hello\\n\")\ndrop(doc.data.get(\"title\").str() ?? \"\")   # Hello\ndrop(doc.body)                            # # Hello\n```\n\nThree kinds are read: YAML between `---` lines (a documented subset,\nsee `parse_yaml`), TOML between `+++` lines (with the standard `toml`\nmodule), and a JSON object starting the document (`{` on the first\nline, as Hugo writes it).",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Document",
+          "id": "Document",
+          "signature": "Document",
+          "declaration": "tree Document",
+          "line": 21,
+          "summary": "A document taken apart: its front matter and the text after it.",
+          "doc": "A document taken apart: its front matter and the text after it.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "format",
+              "id": "Document.format",
+              "signature": "format: str",
+              "declaration": "format: str",
+              "line": 23,
+              "summary": "\"yaml\", \"toml\" or \"json\"; \"\" when the document has no front matter.",
+              "doc": "\"yaml\", \"toml\" or \"json\"; \"\" when the document has no front matter."
+            },
+            {
+              "kind": "field",
+              "name": "data",
+              "id": "Document.data",
+              "signature": "data: Json",
+              "declaration": "data: Json",
+              "line": 25,
+              "summary": "The front matter, read: a map (an empty one without front matter).",
+              "doc": "The front matter, read: a map (an empty one without front matter)."
+            },
+            {
+              "kind": "field",
+              "name": "body",
+              "id": "Document.body",
+              "signature": "body: str",
+              "declaration": "body: str",
+              "line": 27,
+              "summary": "The text after the front matter (the whole document without one).",
+              "doc": "The text after the front matter (the whole document without one)."
+            },
+            {
+              "kind": "field",
+              "name": "matter",
+              "id": "Document.matter",
+              "signature": "matter: str = \"\"",
+              "declaration": "matter: str = \"\"",
+              "line": 29,
+              "summary": "The front matter as written, without its delimiter lines.",
+              "doc": "The front matter as written, without its delimiter lines."
+            },
+            {
+              "kind": "field",
+              "name": "body_line",
+              "id": "Document.body_line",
+              "signature": "body_line: int = 1",
+              "declaration": "body_line: int = 1",
+              "line": 31,
+              "summary": "The line of the document on which `body` starts, counted from 1.",
+              "doc": "The line of the document on which `body` starts, counted from 1."
+            },
+            {
+              "kind": "method",
+              "name": "has_matter",
+              "id": "Document.has_matter",
+              "signature": "has_matter() -> bool",
+              "declaration": "branch has_matter() -> bool",
+              "line": 34,
+              "summary": "Does the document have front matter?",
+              "doc": "Does the document have front matter?"
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Document.get",
+              "signature": "get(key: str) -> Json",
+              "declaration": "branch get(key: str) -> Json",
+              "line": 37,
+              "summary": "A key of the front matter: null if it's missing.",
+              "doc": "A key of the front matter: null if it's missing."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parse_yaml",
+          "id": "parse_yaml",
+          "signature": "parse_yaml(text: str) -> Json",
+          "declaration": "branch parse_yaml(text: str) -> Json",
+          "line": 43,
+          "summary": "The YAML subset of `---` front matter in `text`, read as a `Json` map; see the README for what it accepts.",
+          "doc": "The YAML subset of `---` front matter in `text`, read as a `Json` map;\nsee the README for what it accepts. Throws a `ParseError` that names\nthe line."
+        },
+        {
+          "kind": "function",
+          "name": "stringify_yaml",
+          "id": "stringify_yaml",
+          "signature": "stringify_yaml(data: Json) -> str",
+          "declaration": "branch stringify_yaml(data: Json) -> str",
+          "line": 46,
+          "summary": "`data` (a `Json` map) as YAML that `parse_yaml` reads back the same.",
+          "doc": "`data` (a `Json` map) as YAML that `parse_yaml` reads back the same."
+        },
+        {
+          "kind": "function",
+          "name": "detect",
+          "id": "detect",
+          "signature": "detect(text: str) -> str",
+          "declaration": "branch detect(text: str) -> str",
+          "line": 58,
+          "summary": "Which kind of front matter `text` starts with: \"yaml\", \"toml\", \"json\", or \"\" for none.",
+          "doc": "Which kind of front matter `text` starts with: \"yaml\", \"toml\",\n\"json\", or \"\" for none. Only the opening line is looked at."
+        },
+        {
+          "kind": "function",
+          "name": "has_front_matter",
+          "id": "has_front_matter",
+          "signature": "has_front_matter(text: str) -> bool",
+          "declaration": "branch has_front_matter(text: str) -> bool",
+          "line": 73,
+          "summary": "Does `text` start with front matter (see `detect`)?",
+          "doc": "Does `text` start with front matter (see `detect`)?"
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str) -> Document",
+          "declaration": "branch parse(text: str) -> Document",
+          "line": 150,
+          "summary": "`text` taken apart into its front matter, read as a map, and its body.",
+          "doc": "`text` taken apart into its front matter, read as a map, and its body.\nA document without front matter gives format \"\", an empty map and the\nwhole text as the body. A byte order mark at the start is skipped, and\nlines may end in `\\r\\n`. Throws a `ParseError` when the front matter\nisn't closed or can't be read, or when it isn't a map."
+        },
+        {
+          "kind": "function",
+          "name": "strip",
+          "id": "strip",
+          "signature": "strip(text: str) -> str",
+          "declaration": "branch strip(text: str) -> str",
+          "line": 184,
+          "summary": "The body of `text` without its front matter, which isn't read (so it may be in any format, and needn't be valid).",
+          "doc": "The body of `text` without its front matter, which isn't read (so it\nmay be in any format, and needn't be valid). Text without front\nmatter is given back whole. Throws a `ParseError` when the front\nmatter isn't closed."
+        },
+        {
+          "kind": "function",
+          "name": "render",
+          "id": "render",
+          "signature": "render(data: Json, body: str, format: str = \"yaml\") -> str",
+          "declaration": "branch render(data: Json, body: str, format: str = \"yaml\") -> str",
+          "line": 209,
+          "summary": "A document made of `data` (a `Json` map) as front matter in `format` (\"yaml\", \"toml\" or \"json\"), then `body`.",
+          "doc": "A document made of `data` (a `Json` map) as front matter in `format`\n(\"yaml\", \"toml\" or \"json\"), then `body`. An empty map with \"yaml\" still\nwrites the two `---` lines. Throws a `ValueError` for another format\nor when `data` isn't a map."
+        }
+      ]
+    },
+    {
+      "name": "frontmatter.yaml_subset",
+      "file": "yaml_subset.plum",
+      "summary": "The small part of YAML that front matter uses: read it into `Json` and write `Json` back.",
+      "doc": "The small part of YAML that front matter uses: read it into `Json`\nand write `Json` back. See the README for exactly what is read.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str, first_line: int = 1) -> Json",
+          "declaration": "branch parse(text: str, first_line: int = 1) -> Json",
+          "line": 566,
+          "summary": "The YAML subset in `text` as a `Json` map (an empty map for empty text).",
+          "doc": "The YAML subset in `text` as a `Json` map (an empty map for empty\ntext). `first_line` is the line number of the text's first line, for\nerror messages. Throws a `ParseError` naming the line for anything\noutside the subset."
+        },
+        {
+          "kind": "function",
+          "name": "stringify",
+          "id": "stringify",
+          "signature": "stringify(data: Json) -> str",
+          "declaration": "branch stringify(data: Json) -> str",
+          "line": 753,
+          "summary": "`data`, a `Json` map, as YAML in the subset `parse` reads, one key per line, ending with a line break (or \"\" for an empty map).",
+          "doc": "`data`, a `Json` map, as YAML in the subset `parse` reads, one key per\nline, ending with a line break (or \"\" for an empty map). Throws a\n`ValueError` if `data` isn't a map."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,630 @@
+{
+  "format": 1,
+  "package": {
+    "name": "ansi",
+    "version": "1.0.0",
+    "description": "Terminal colours and styles with ANSI escape codes: 16, 256 and true colours, bold and friends, NO_COLOR and FORCE_COLOR, strip and visible width",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "ansi",
+      "file": "ansi.plum",
+      "summary": "ansi: colours and styles for terminal text, with ANSI escape codes.",
+      "doc": "ansi: colours and styles for terminal text, with ANSI escape codes.\n\nEvery function that styles text gives the text back unchanged when\ncolour is off: when `NO_COLOR` is set, when standard output isn't a\nterminal, or after `set_enabled(bad)`. `FORCE_COLOR` turns it on.\n\n    seed ansi\n    drop(ansi.bold(ansi.green(\"ok\")) + \" 3 passed\")",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "ESC",
+          "id": "ESC",
+          "signature": "ESC: str = \"\\u{1b}\"",
+          "declaration": "root ESC: str = \"\\u{1b}\"",
+          "line": 14,
+          "summary": "The escape character that starts every ANSI sequence.",
+          "doc": "The escape character that starts every ANSI sequence."
+        },
+        {
+          "kind": "constant",
+          "name": "RESET",
+          "id": "RESET",
+          "signature": "RESET: str = \"\\u{1b}[0m\"",
+          "declaration": "root RESET: str = \"\\u{1b}[0m\"",
+          "line": 17,
+          "summary": "The sequence that turns every colour and style off.",
+          "doc": "The sequence that turns every colour and style off."
+        },
+        {
+          "kind": "function",
+          "name": "enabled",
+          "id": "enabled",
+          "signature": "enabled() -> bool",
+          "declaration": "branch enabled() -> bool",
+          "line": 24,
+          "summary": "Whether colour is on, decided from the environment the first time it's asked (see `color_from_env`) unless `set_enabled` decided it already.",
+          "doc": "Whether colour is on, decided from the environment the first time it's\nasked (see `color_from_env`) unless `set_enabled` decided it already."
+        },
+        {
+          "kind": "function",
+          "name": "set_enabled",
+          "id": "set_enabled",
+          "signature": "set_enabled(on: bool)",
+          "declaration": "branch set_enabled(on: bool)",
+          "line": 37,
+          "summary": "Turn colour on or off for the rest of the program, whatever the environment says (for a `--color` / `--no-color` option, or tests).",
+          "doc": "Turn colour on or off for the rest of the program, whatever the\nenvironment says (for a `--color` / `--no-color` option, or tests)."
+        },
+        {
+          "kind": "function",
+          "name": "color_from_env",
+          "id": "color_from_env",
+          "signature": "color_from_env(no_color: str?, force_color: str?, term: str?, tty: bool) -> bool",
+          "declaration": "branch color_from_env(no_color: str?, force_color: str?, term: str?, tty: bool) -> bool",
+          "line": 45,
+          "summary": "The rule `enabled` follows, given the environment: `NO_COLOR` set to anything but \"\" turns colour off; otherwise `FORCE_COLOR` set to anything but \"\" or \"0\" turns it on; otherwise `TERM=dumb` turns it off; otherwise colour is on when standard output is a terminal (`tty`).",
+          "doc": "The rule `enabled` follows, given the environment: `NO_COLOR` set to\nanything but \"\" turns colour off; otherwise `FORCE_COLOR` set to\nanything but \"\" or \"0\" turns it on; otherwise `TERM=dumb` turns it off;\notherwise colour is on when standard output is a terminal (`tty`)."
+        },
+        {
+          "kind": "function",
+          "name": "wrap",
+          "id": "wrap",
+          "signature": "wrap(text: str, open: str, close: str) -> str",
+          "declaration": "branch wrap(text: str, open: str, close: str) -> str",
+          "line": 79,
+          "summary": "`text` between the SGR codes `open` and `close` (the numbers only, like \"1\" and \"22\"), when colour is on.",
+          "doc": "`text` between the SGR codes `open` and `close` (the numbers only, like\n\"1\" and \"22\"), when colour is on. Inner text that closes the same style\nreopens it, so `red(\"a \" + blue(\"b\") + \" c\")` keeps \" c\" red."
+        },
+        {
+          "kind": "function",
+          "name": "bold",
+          "id": "bold",
+          "signature": "bold(text: str) -> str",
+          "declaration": "branch bold(text: str) -> str",
+          "line": 91,
+          "summary": "Bold (bright) text.",
+          "doc": "Bold (bright) text."
+        },
+        {
+          "kind": "function",
+          "name": "dim",
+          "id": "dim",
+          "signature": "dim(text: str) -> str",
+          "declaration": "branch dim(text: str) -> str",
+          "line": 93,
+          "summary": "Dim (faint) text.",
+          "doc": "Dim (faint) text."
+        },
+        {
+          "kind": "function",
+          "name": "italic",
+          "id": "italic",
+          "signature": "italic(text: str) -> str",
+          "declaration": "branch italic(text: str) -> str",
+          "line": 95,
+          "summary": "Italic text (not every terminal shows it).",
+          "doc": "Italic text (not every terminal shows it)."
+        },
+        {
+          "kind": "function",
+          "name": "underline",
+          "id": "underline",
+          "signature": "underline(text: str) -> str",
+          "declaration": "branch underline(text: str) -> str",
+          "line": 97,
+          "summary": "Underlined text.",
+          "doc": "Underlined text."
+        },
+        {
+          "kind": "function",
+          "name": "blink",
+          "id": "blink",
+          "signature": "blink(text: str) -> str",
+          "declaration": "branch blink(text: str) -> str",
+          "line": 99,
+          "summary": "Blinking text (most terminals ignore it).",
+          "doc": "Blinking text (most terminals ignore it)."
+        },
+        {
+          "kind": "function",
+          "name": "inverse",
+          "id": "inverse",
+          "signature": "inverse(text: str) -> str",
+          "declaration": "branch inverse(text: str) -> str",
+          "line": 101,
+          "summary": "Foreground and background swapped.",
+          "doc": "Foreground and background swapped."
+        },
+        {
+          "kind": "function",
+          "name": "hidden",
+          "id": "hidden",
+          "signature": "hidden(text: str) -> str",
+          "declaration": "branch hidden(text: str) -> str",
+          "line": 103,
+          "summary": "Hidden text (still copied with the mouse).",
+          "doc": "Hidden text (still copied with the mouse)."
+        },
+        {
+          "kind": "function",
+          "name": "strike",
+          "id": "strike",
+          "signature": "strike(text: str) -> str",
+          "declaration": "branch strike(text: str) -> str",
+          "line": 105,
+          "summary": "Struck-through text.",
+          "doc": "Struck-through text."
+        },
+        {
+          "kind": "function",
+          "name": "black",
+          "id": "black",
+          "signature": "black(text: str) -> str",
+          "declaration": "branch black(text: str) -> str",
+          "line": 110,
+          "summary": "Black text.",
+          "doc": "Black text."
+        },
+        {
+          "kind": "function",
+          "name": "red",
+          "id": "red",
+          "signature": "red(text: str) -> str",
+          "declaration": "branch red(text: str) -> str",
+          "line": 112,
+          "summary": "Red text.",
+          "doc": "Red text."
+        },
+        {
+          "kind": "function",
+          "name": "green",
+          "id": "green",
+          "signature": "green(text: str) -> str",
+          "declaration": "branch green(text: str) -> str",
+          "line": 114,
+          "summary": "Green text.",
+          "doc": "Green text."
+        },
+        {
+          "kind": "function",
+          "name": "yellow",
+          "id": "yellow",
+          "signature": "yellow(text: str) -> str",
+          "declaration": "branch yellow(text: str) -> str",
+          "line": 116,
+          "summary": "Yellow text.",
+          "doc": "Yellow text."
+        },
+        {
+          "kind": "function",
+          "name": "blue",
+          "id": "blue",
+          "signature": "blue(text: str) -> str",
+          "declaration": "branch blue(text: str) -> str",
+          "line": 118,
+          "summary": "Blue text.",
+          "doc": "Blue text."
+        },
+        {
+          "kind": "function",
+          "name": "magenta",
+          "id": "magenta",
+          "signature": "magenta(text: str) -> str",
+          "declaration": "branch magenta(text: str) -> str",
+          "line": 120,
+          "summary": "Magenta text.",
+          "doc": "Magenta text."
+        },
+        {
+          "kind": "function",
+          "name": "cyan",
+          "id": "cyan",
+          "signature": "cyan(text: str) -> str",
+          "declaration": "branch cyan(text: str) -> str",
+          "line": 122,
+          "summary": "Cyan text.",
+          "doc": "Cyan text."
+        },
+        {
+          "kind": "function",
+          "name": "white",
+          "id": "white",
+          "signature": "white(text: str) -> str",
+          "declaration": "branch white(text: str) -> str",
+          "line": 124,
+          "summary": "White text.",
+          "doc": "White text."
+        },
+        {
+          "kind": "function",
+          "name": "gray",
+          "id": "gray",
+          "signature": "gray(text: str) -> str",
+          "declaration": "branch gray(text: str) -> str",
+          "line": 126,
+          "summary": "Grey text (bright black).",
+          "doc": "Grey text (bright black)."
+        },
+        {
+          "kind": "function",
+          "name": "bright_red",
+          "id": "bright_red",
+          "signature": "bright_red(text: str) -> str",
+          "declaration": "branch bright_red(text: str) -> str",
+          "line": 128,
+          "summary": "Bright red text.",
+          "doc": "Bright red text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_green",
+          "id": "bright_green",
+          "signature": "bright_green(text: str) -> str",
+          "declaration": "branch bright_green(text: str) -> str",
+          "line": 130,
+          "summary": "Bright green text.",
+          "doc": "Bright green text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_yellow",
+          "id": "bright_yellow",
+          "signature": "bright_yellow(text: str) -> str",
+          "declaration": "branch bright_yellow(text: str) -> str",
+          "line": 132,
+          "summary": "Bright yellow text.",
+          "doc": "Bright yellow text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_blue",
+          "id": "bright_blue",
+          "signature": "bright_blue(text: str) -> str",
+          "declaration": "branch bright_blue(text: str) -> str",
+          "line": 134,
+          "summary": "Bright blue text.",
+          "doc": "Bright blue text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_magenta",
+          "id": "bright_magenta",
+          "signature": "bright_magenta(text: str) -> str",
+          "declaration": "branch bright_magenta(text: str) -> str",
+          "line": 136,
+          "summary": "Bright magenta text.",
+          "doc": "Bright magenta text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_cyan",
+          "id": "bright_cyan",
+          "signature": "bright_cyan(text: str) -> str",
+          "declaration": "branch bright_cyan(text: str) -> str",
+          "line": 138,
+          "summary": "Bright cyan text.",
+          "doc": "Bright cyan text."
+        },
+        {
+          "kind": "function",
+          "name": "bright_white",
+          "id": "bright_white",
+          "signature": "bright_white(text: str) -> str",
+          "declaration": "branch bright_white(text: str) -> str",
+          "line": 140,
+          "summary": "Bright white text.",
+          "doc": "Bright white text."
+        },
+        {
+          "kind": "function",
+          "name": "bg_black",
+          "id": "bg_black",
+          "signature": "bg_black(text: str) -> str",
+          "declaration": "branch bg_black(text: str) -> str",
+          "line": 143,
+          "summary": "Text on a black background.",
+          "doc": "Text on a black background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_red",
+          "id": "bg_red",
+          "signature": "bg_red(text: str) -> str",
+          "declaration": "branch bg_red(text: str) -> str",
+          "line": 145,
+          "summary": "Text on a red background.",
+          "doc": "Text on a red background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_green",
+          "id": "bg_green",
+          "signature": "bg_green(text: str) -> str",
+          "declaration": "branch bg_green(text: str) -> str",
+          "line": 147,
+          "summary": "Text on a green background.",
+          "doc": "Text on a green background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_yellow",
+          "id": "bg_yellow",
+          "signature": "bg_yellow(text: str) -> str",
+          "declaration": "branch bg_yellow(text: str) -> str",
+          "line": 149,
+          "summary": "Text on a yellow background.",
+          "doc": "Text on a yellow background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_blue",
+          "id": "bg_blue",
+          "signature": "bg_blue(text: str) -> str",
+          "declaration": "branch bg_blue(text: str) -> str",
+          "line": 151,
+          "summary": "Text on a blue background.",
+          "doc": "Text on a blue background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_magenta",
+          "id": "bg_magenta",
+          "signature": "bg_magenta(text: str) -> str",
+          "declaration": "branch bg_magenta(text: str) -> str",
+          "line": 153,
+          "summary": "Text on a magenta background.",
+          "doc": "Text on a magenta background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_cyan",
+          "id": "bg_cyan",
+          "signature": "bg_cyan(text: str) -> str",
+          "declaration": "branch bg_cyan(text: str) -> str",
+          "line": 155,
+          "summary": "Text on a cyan background.",
+          "doc": "Text on a cyan background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_white",
+          "id": "bg_white",
+          "signature": "bg_white(text: str) -> str",
+          "declaration": "branch bg_white(text: str) -> str",
+          "line": 157,
+          "summary": "Text on a white background.",
+          "doc": "Text on a white background."
+        },
+        {
+          "kind": "function",
+          "name": "bg_gray",
+          "id": "bg_gray",
+          "signature": "bg_gray(text: str) -> str",
+          "declaration": "branch bg_gray(text: str) -> str",
+          "line": 159,
+          "summary": "Text on a grey (bright black) background.",
+          "doc": "Text on a grey (bright black) background."
+        },
+        {
+          "kind": "function",
+          "name": "fg256",
+          "id": "fg256",
+          "signature": "fg256(n: int, text: str) -> str",
+          "declaration": "branch fg256(n: int, text: str) -> str",
+          "line": 171,
+          "summary": "Text in colour `n` of the 256-colour palette (0 to 255; a ValueError otherwise).",
+          "doc": "Text in colour `n` of the 256-colour palette (0 to 255; a ValueError\notherwise)."
+        },
+        {
+          "kind": "function",
+          "name": "bg256",
+          "id": "bg256",
+          "signature": "bg256(n: int, text: str) -> str",
+          "declaration": "branch bg256(n: int, text: str) -> str",
+          "line": 177,
+          "summary": "Text on background colour `n` of the 256-colour palette.",
+          "doc": "Text on background colour `n` of the 256-colour palette."
+        },
+        {
+          "kind": "function",
+          "name": "rgb",
+          "id": "rgb",
+          "signature": "rgb(r: int, g: int, b: int, text: str) -> str",
+          "declaration": "branch rgb(r: int, g: int, b: int, text: str) -> str",
+          "line": 183,
+          "summary": "Text in a true (24-bit) colour; each part 0 to 255.",
+          "doc": "Text in a true (24-bit) colour; each part 0 to 255."
+        },
+        {
+          "kind": "function",
+          "name": "bg_rgb",
+          "id": "bg_rgb",
+          "signature": "bg_rgb(r: int, g: int, b: int, text: str) -> str",
+          "declaration": "branch bg_rgb(r: int, g: int, b: int, text: str) -> str",
+          "line": 191,
+          "summary": "Text on a true (24-bit) colour background.",
+          "doc": "Text on a true (24-bit) colour background."
+        },
+        {
+          "kind": "function",
+          "name": "parse_hex",
+          "id": "parse_hex",
+          "signature": "parse_hex(color: str) -> list[int]",
+          "declaration": "branch parse_hex(color: str) -> list[int]",
+          "line": 200,
+          "summary": "The red, green and blue of a \"#rrggbb\" or \"#rgb\" colour (the `#` is optional); a ValueError if it isn't one.",
+          "doc": "The red, green and blue of a \"#rrggbb\" or \"#rgb\" colour (the `#` is\noptional); a ValueError if it isn't one."
+        },
+        {
+          "kind": "function",
+          "name": "hex",
+          "id": "hex",
+          "signature": "hex(color: str, text: str) -> str",
+          "declaration": "branch hex(color: str, text: str) -> str",
+          "line": 227,
+          "summary": "Text in a \"#rrggbb\" colour.",
+          "doc": "Text in a \"#rrggbb\" colour."
+        },
+        {
+          "kind": "function",
+          "name": "bg_hex",
+          "id": "bg_hex",
+          "signature": "bg_hex(color: str, text: str) -> str",
+          "declaration": "branch bg_hex(color: str, text: str) -> str",
+          "line": 233,
+          "summary": "Text on a \"#rrggbb\" background.",
+          "doc": "Text on a \"#rrggbb\" background."
+        },
+        {
+          "kind": "function",
+          "name": "style",
+          "id": "style",
+          "signature": "style(text: str, names: list[str]) -> str",
+          "declaration": "branch style(text: str, names: list[str]) -> str",
+          "line": 242,
+          "summary": "Text with styles and colours named in a list, applied in order: `style(\"Done\", [\"bold\", \"green\"])`.",
+          "doc": "Text with styles and colours named in a list, applied in order:\n`style(\"Done\", [\"bold\", \"green\"])`. The names are the functions of this\nmodule that take only text (\"red\", \"bg_blue\", \"underline\", ...); an\nunknown name is a ValueError."
+        },
+        {
+          "kind": "function",
+          "name": "link",
+          "id": "link",
+          "signature": "link(url: str, text: str) -> str",
+          "declaration": "branch link(url: str, text: str) -> str",
+          "line": 293,
+          "summary": "A clickable hyperlink (OSC 8) in terminals that support them; just the text when colour is off.",
+          "doc": "A clickable hyperlink (OSC 8) in terminals that support them; just the\ntext when colour is off."
+        },
+        {
+          "kind": "function",
+          "name": "reset",
+          "id": "reset",
+          "signature": "reset() -> str",
+          "declaration": "branch reset() -> str",
+          "line": 304,
+          "summary": "The sequence that turns every colour and style off (\"\" when colour is off).",
+          "doc": "The sequence that turns every colour and style off (\"\" when colour is\noff)."
+        },
+        {
+          "kind": "function",
+          "name": "cursor_up",
+          "id": "cursor_up",
+          "signature": "cursor_up(n: int = 1) -> str",
+          "declaration": "branch cursor_up(n: int = 1) -> str",
+          "line": 308,
+          "summary": "Move the cursor up `n` lines (\"\" when colour is off, like every cursor sequence).",
+          "doc": "Move the cursor up `n` lines (\"\" when colour is off, like every cursor\nsequence)."
+        },
+        {
+          "kind": "function",
+          "name": "cursor_down",
+          "id": "cursor_down",
+          "signature": "cursor_down(n: int = 1) -> str",
+          "declaration": "branch cursor_down(n: int = 1) -> str",
+          "line": 310,
+          "summary": "Move the cursor down `n` lines.",
+          "doc": "Move the cursor down `n` lines."
+        },
+        {
+          "kind": "function",
+          "name": "cursor_column",
+          "id": "cursor_column",
+          "signature": "cursor_column(n: int = 1) -> str",
+          "declaration": "branch cursor_column(n: int = 1) -> str",
+          "line": 312,
+          "summary": "Move the cursor to column `n` (1 is the first).",
+          "doc": "Move the cursor to column `n` (1 is the first)."
+        },
+        {
+          "kind": "function",
+          "name": "hide_cursor",
+          "id": "hide_cursor",
+          "signature": "hide_cursor() -> str",
+          "declaration": "branch hide_cursor() -> str",
+          "line": 314,
+          "summary": "Hide the cursor.",
+          "doc": "Hide the cursor."
+        },
+        {
+          "kind": "function",
+          "name": "show_cursor",
+          "id": "show_cursor",
+          "signature": "show_cursor() -> str",
+          "declaration": "branch show_cursor() -> str",
+          "line": 316,
+          "summary": "Show the cursor again.",
+          "doc": "Show the cursor again."
+        },
+        {
+          "kind": "function",
+          "name": "clear_line",
+          "id": "clear_line",
+          "signature": "clear_line() -> str",
+          "declaration": "branch clear_line() -> str",
+          "line": 318,
+          "summary": "Erase the line the cursor is on and go back to its start.",
+          "doc": "Erase the line the cursor is on and go back to its start."
+        },
+        {
+          "kind": "function",
+          "name": "clear_screen",
+          "id": "clear_screen",
+          "signature": "clear_screen() -> str",
+          "declaration": "branch clear_screen() -> str",
+          "line": 320,
+          "summary": "Erase the screen and move the cursor to the top left.",
+          "doc": "Erase the screen and move the cursor to the top left."
+        },
+        {
+          "kind": "function",
+          "name": "strip",
+          "id": "strip",
+          "signature": "strip(text: str) -> str",
+          "declaration": "branch strip(text: str) -> str",
+          "line": 326,
+          "summary": "The text without any ANSI escape sequences (colours, styles, cursor moves and OSC sequences such as hyperlinks).",
+          "doc": "The text without any ANSI escape sequences (colours, styles, cursor\nmoves and OSC sequences such as hyperlinks)."
+        },
+        {
+          "kind": "function",
+          "name": "char_width",
+          "id": "char_width",
+          "signature": "char_width(ch: str) -> int",
+          "declaration": "branch char_width(ch: str) -> int",
+          "line": 428,
+          "summary": "How many terminal columns one character takes: 2 for wide East Asian characters and most emoji, 0 for combining marks and zero-width characters, else 1.",
+          "doc": "How many terminal columns one character takes: 2 for wide East Asian\ncharacters and most emoji, 0 for combining marks and zero-width\ncharacters, else 1."
+        },
+        {
+          "kind": "function",
+          "name": "width",
+          "id": "width",
+          "signature": "width(text: str) -> int",
+          "declaration": "branch width(text: str) -> int",
+          "line": 447,
+          "summary": "How many terminal columns the text takes, leaving out escape sequences and counting wide characters as 2.",
+          "doc": "How many terminal columns the text takes, leaving out escape sequences\nand counting wide characters as 2."
+        },
+        {
+          "kind": "function",
+          "name": "pad_end",
+          "id": "pad_end",
+          "signature": "pad_end(text: str, columns: int) -> str",
+          "declaration": "branch pad_end(text: str, columns: int) -> str",
+          "line": 457,
+          "summary": "The text padded with spaces on the right up to `columns` wide (by `width`, so colours don't count).",
+          "doc": "The text padded with spaces on the right up to `columns` wide (by\n`width`, so colours don't count)."
+        },
+        {
+          "kind": "function",
+          "name": "pad_start",
+          "id": "pad_start",
+          "signature": "pad_start(text: str, columns: int) -> str",
+          "declaration": "branch pad_start(text: str, columns: int) -> str",
+          "line": 463,
+          "summary": "The text padded with spaces on the left up to `columns` wide.",
+          "doc": "The text padded with spaces on the left up to `columns` wide."
+        }
+      ]
+    }
+  ]
+}

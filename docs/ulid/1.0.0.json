@@ -1,0 +1,274 @@
+{
+  "format": 1,
+  "package": {
+    "name": "ulid",
+    "version": "1.0.0",
+    "description": "ULIDs: sortable 128-bit identifiers in Crockford base32, with secure randomness, a monotonic generator, parsing, timestamps and UUID conversion",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "ulid",
+      "file": "ulid.plum",
+      "summary": "ulid: Universally Unique Lexicographically Sortable Identifiers.",
+      "doc": "ulid: Universally Unique Lexicographically Sortable Identifiers.\n\nA ULID is 128 bits: a 48-bit timestamp in milliseconds since\n1970-01-01 UTC, then 80 random bits, written as 26 characters of\nCrockford's base32 (github.com/ulid/spec). ULIDs made later sort after\nearlier ones, as text and as bytes.\n\n```plum\nseed ulid\nplant id = ulid.generate()           # like 01JF3Q8Z9X4M2V7K5T6R8W0YAB\ndrop(ulid.timestamp(id))             # milliseconds since 1970\nplant gen = ulid.Generator()\ndrop(gen.next() < gen.next())        # good: monotonic in one millisecond\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "ALPHABET",
+          "id": "ALPHABET",
+          "signature": "ALPHABET: str = \"0123456789ABCDEFGHJKMNPQRSTVWXYZ\"",
+          "declaration": "root ALPHABET: str = \"0123456789ABCDEFGHJKMNPQRSTVWXYZ\"",
+          "line": 20,
+          "summary": "The 32 characters of Crockford's base32, in order of value.",
+          "doc": "The 32 characters of Crockford's base32, in order of value."
+        },
+        {
+          "kind": "constant",
+          "name": "MAX",
+          "id": "MAX",
+          "signature": "MAX: str = \"7ZZZZZZZZZZZZZZZZZZZZZZZZZ\"",
+          "declaration": "root MAX: str = \"7ZZZZZZZZZZZZZZZZZZZZZZZZZ\"",
+          "line": 23,
+          "summary": "The largest ULID: every bit one.",
+          "doc": "The largest ULID: every bit one. A ULID's first character is at most 7."
+        },
+        {
+          "kind": "constant",
+          "name": "MAX_TIME",
+          "id": "MAX_TIME",
+          "signature": "MAX_TIME: int = 281474976710655",
+          "declaration": "root MAX_TIME: int = 281474976710655",
+          "line": 27,
+          "summary": "The largest timestamp a ULID can hold: 2^48 - 1 milliseconds, in the year 10889.",
+          "doc": "The largest timestamp a ULID can hold: 2^48 - 1 milliseconds, in the\nyear 10889."
+        },
+        {
+          "kind": "tree",
+          "name": "Parts",
+          "id": "Parts",
+          "signature": "Parts",
+          "declaration": "tree Parts",
+          "line": 36,
+          "summary": "A ULID taken apart: its time in milliseconds and its 80 random bits as two 40-bit halves (`random_high` holds the first 40).",
+          "doc": "A ULID taken apart: its time in milliseconds and its 80 random bits as\ntwo 40-bit halves (`random_high` holds the first 40). `to_str()` gives\nthe 26-character form.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "time",
+              "id": "Parts.time",
+              "signature": "time: int",
+              "declaration": "time: int",
+              "line": 37,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "random_high",
+              "id": "Parts.random_high",
+              "signature": "random_high: int",
+              "declaration": "random_high: int",
+              "line": 38,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "random_low",
+              "id": "Parts.random_low",
+              "signature": "random_low: int",
+              "declaration": "random_low: int",
+              "line": 39,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Parts.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 42,
+              "summary": "The ULID's text: 26 characters, capitals.",
+              "doc": "The ULID's text: 26 characters, capitals."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Generator",
+          "id": "Generator",
+          "signature": "Generator",
+          "declaration": "tree Generator",
+          "line": 50,
+          "summary": "Makes ULIDs that are strictly increasing, even within one millisecond: a ULID made in the same millisecond as the one before (or in an earlier one, if the clock went back) gets the previous random part plus one, with the previous time.",
+          "doc": "Makes ULIDs that are strictly increasing, even within one millisecond:\na ULID made in the same millisecond as the one before (or in an earlier\none, if the clock went back) gets the previous random part plus one,\nwith the previous time. When the random part can't grow any more (after\n2^80 ULIDs in a millisecond) it throws an `OverflowError`.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "next",
+              "id": "Generator.next",
+              "signature": "next() -> str",
+              "declaration": "branch next() -> str",
+              "line": 56,
+              "summary": "The next ULID, at the current time.",
+              "doc": "The next ULID, at the current time."
+            },
+            {
+              "kind": "method",
+              "name": "next_at",
+              "id": "Generator.next_at",
+              "signature": "next_at(ms: int) -> str",
+              "declaration": "branch next_at(ms: int) -> str",
+              "line": 60,
+              "summary": "The next ULID for the time `ms` (milliseconds since 1970).",
+              "doc": "The next ULID for the time `ms` (milliseconds since 1970). Throws a\n`ValueError` if `ms` is outside 0 to `MAX_TIME`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "increment",
+          "id": "increment",
+          "signature": "increment(id: str) -> str",
+          "declaration": "branch increment(id: str) -> str",
+          "line": 80,
+          "summary": "The ULID right after `id`: the same time, its random part plus one.",
+          "doc": "The ULID right after `id`: the same time, its random part plus one.\nThis is how `Generator` stays monotonic. Throws an `OverflowError` when\nthe random part is already all ones, and a `ValueError` when `id` isn't\na ULID."
+        },
+        {
+          "kind": "function",
+          "name": "now_ms",
+          "id": "now_ms",
+          "signature": "now_ms() -> int",
+          "declaration": "branch now_ms() -> int",
+          "line": 98,
+          "summary": "The current time in milliseconds since 1970-01-01 UTC.",
+          "doc": "The current time in milliseconds since 1970-01-01 UTC."
+        },
+        {
+          "kind": "function",
+          "name": "generate",
+          "id": "generate",
+          "signature": "generate() -> str",
+          "declaration": "branch generate() -> str",
+          "line": 102,
+          "summary": "A new ULID for the current time, with 80 random bits from the system's secure random source.",
+          "doc": "A new ULID for the current time, with 80 random bits from the system's\nsecure random source."
+        },
+        {
+          "kind": "function",
+          "name": "generate_at",
+          "id": "generate_at",
+          "signature": "generate_at(ms: int) -> str",
+          "declaration": "branch generate_at(ms: int) -> str",
+          "line": 106,
+          "summary": "A new ULID for the time `ms` (milliseconds since 1970), with 80 secure random bits.",
+          "doc": "A new ULID for the time `ms` (milliseconds since 1970), with 80 secure\nrandom bits. Throws a `ValueError` if `ms` is outside 0 to `MAX_TIME`."
+        },
+        {
+          "kind": "function",
+          "name": "from_parts",
+          "id": "from_parts",
+          "signature": "from_parts(ms: int, random_high: int, random_low: int) -> str",
+          "declaration": "branch from_parts(ms: int, random_high: int, random_low: int) -> str",
+          "line": 115,
+          "summary": "The ULID with exactly these parts: a time in milliseconds (0 to `MAX_TIME`) and the random bits as two 40-bit halves (each 0 to 2^40 - 1).",
+          "doc": "The ULID with exactly these parts: a time in milliseconds (0 to\n`MAX_TIME`) and the random bits as two 40-bit halves (each 0 to\n2^40 - 1). Throws a `ValueError` when a part is out of range."
+        },
+        {
+          "kind": "function",
+          "name": "problem",
+          "id": "problem",
+          "signature": "problem(text: str) -> str?",
+          "declaration": "branch problem(text: str) -> str?",
+          "line": 125,
+          "summary": "Why `text` is not a ULID, or `none` if it is one.",
+          "doc": "Why `text` is not a ULID, or `none` if it is one. Small letters are\nread as capitals; the letters I, L, O and U are never ULID digits."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str) -> bool",
+          "declaration": "branch is_valid(text: str) -> bool",
+          "line": 143,
+          "summary": "Is `text` a ULID (26 Crockford base32 characters, either case, at most `MAX`)?",
+          "doc": "Is `text` a ULID (26 Crockford base32 characters, either case, at most\n`MAX`)?"
+        },
+        {
+          "kind": "function",
+          "name": "normalize",
+          "id": "normalize",
+          "signature": "normalize(text: str) -> str",
+          "declaration": "branch normalize(text: str) -> str",
+          "line": 147,
+          "summary": "`text` as a ULID in its usual form, in capitals.",
+          "doc": "`text` as a ULID in its usual form, in capitals. Throws a `ValueError`\nthat says why when it isn't a ULID."
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str) -> Parts",
+          "declaration": "branch parse(text: str) -> Parts",
+          "line": 156,
+          "summary": "The parts of a ULID: its time and its random halves.",
+          "doc": "The parts of a ULID: its time and its random halves. Throws a\n`ValueError` when `text` isn't a ULID."
+        },
+        {
+          "kind": "function",
+          "name": "timestamp",
+          "id": "timestamp",
+          "signature": "timestamp(text: str) -> int",
+          "declaration": "branch timestamp(text: str) -> int",
+          "line": 163,
+          "summary": "A ULID's time in milliseconds since 1970-01-01 UTC.",
+          "doc": "A ULID's time in milliseconds since 1970-01-01 UTC. Throws a\n`ValueError` when `text` isn't a ULID."
+        },
+        {
+          "kind": "function",
+          "name": "seconds",
+          "id": "seconds",
+          "signature": "seconds(text: str) -> float",
+          "declaration": "branch seconds(text: str) -> float",
+          "line": 167,
+          "summary": "A ULID's time in seconds since 1970-01-01 UTC, as `time.now()` gives, for `time.format`.",
+          "doc": "A ULID's time in seconds since 1970-01-01 UTC, as `time.now()` gives,\nfor `time.format`."
+        },
+        {
+          "kind": "function",
+          "name": "compare",
+          "id": "compare",
+          "signature": "compare(a: str, b: str) -> int",
+          "declaration": "branch compare(a: str, b: str) -> int",
+          "line": 171,
+          "summary": "-1, 0 or 1 as ULID `a` sorts before, with or after `b`, ignoring case.",
+          "doc": "-1, 0 or 1 as ULID `a` sorts before, with or after `b`, ignoring case.\nThrows a `ValueError` when either isn't a ULID."
+        },
+        {
+          "kind": "function",
+          "name": "to_uuid",
+          "id": "to_uuid",
+          "signature": "to_uuid(text: str) -> str",
+          "declaration": "branch to_uuid(text: str) -> str",
+          "line": 185,
+          "summary": "The same 128 bits as a UUID: 36 characters, small letters.",
+          "doc": "The same 128 bits as a UUID: 36 characters, small letters. The result\nis not a UUID of any RFC 9562 version, only the bits rewritten."
+        },
+        {
+          "kind": "function",
+          "name": "from_uuid",
+          "id": "from_uuid",
+          "signature": "from_uuid(text: str) -> str",
+          "declaration": "branch from_uuid(text: str) -> str",
+          "line": 194,
+          "summary": "The ULID with the same 128 bits as a UUID (any version, either case, with or without hyphens or braces).",
+          "doc": "The ULID with the same 128 bits as a UUID (any version, either case,\nwith or without hyphens or braces). Throws a `ValueError` when it isn't\na UUID or its first 48 bits are past `MAX_TIME` (never, for 48 bits)."
+        }
+      ]
+    }
+  ]
+}

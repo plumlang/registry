@@ -1,0 +1,340 @@
+{
+  "format": 1,
+  "package": {
+    "name": "cookies",
+    "version": "1.1.0",
+    "description": "HTTP cookies for net.http: read the Cookie header, write Set-Cookie with every attribute, parse Set-Cookie, and sign values with HMAC-SHA256",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "cookies",
+      "file": "cookies.plum",
+      "summary": "cookies: HTTP cookies (RFC 6265) for `net.http`.",
+      "doc": "cookies: HTTP cookies (RFC 6265) for `net.http`.\n\nRead the `Cookie` header of a request, write `Set-Cookie` headers with\nevery attribute, read a `Set-Cookie` header back (for clients), and sign\nvalues with HMAC-SHA256 so a client can't change them.\n\n    seed cookies\n    plant theme = cookies.get(req, \"theme\") ?? \"light\"\n    cookies.set(res, cookies.Cookie(\"theme\", \"dark\", max_age: 86400, http_only: good))",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Cookie",
+          "id": "Cookie",
+          "signature": "Cookie",
+          "declaration": "tree Cookie",
+          "line": 22,
+          "summary": "A cookie, as a server sends it in `Set-Cookie`.",
+          "doc": "A cookie, as a server sends it in `Set-Cookie`.\n\nLeave an attribute at its default to leave it out: `max_age` and\n`expires` below 0, `domain` and `path` empty, `same_site` empty.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Cookie.name",
+              "signature": "name: str",
+              "declaration": "name: str",
+              "line": 24,
+              "summary": "The cookie's name: letters, digits and ``!#$%&'*+-.^_`|~``.",
+              "doc": "The cookie's name: letters, digits and ``!#$%&'*+-.^_`|~``."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "id": "Cookie.value",
+              "signature": "value: str",
+              "declaration": "value: str",
+              "line": 27,
+              "summary": "The value: printable ASCII without spaces, `\"`, `,`, `;` or `\\`.",
+              "doc": "The value: printable ASCII without spaces, `\"`, `,`, `;` or `\\`.\nEncode anything else first, with `url.encode` or `base64.encode_url`."
+            },
+            {
+              "kind": "field",
+              "name": "max_age",
+              "id": "Cookie.max_age",
+              "signature": "max_age: int = -1",
+              "declaration": "max_age: int = -1",
+              "line": 29,
+              "summary": "Seconds until it expires (`Max-Age`); 0 deletes it now; below 0 leaves it out.",
+              "doc": "Seconds until it expires (`Max-Age`); 0 deletes it now; below 0 leaves it out."
+            },
+            {
+              "kind": "field",
+              "name": "expires",
+              "id": "Cookie.expires",
+              "signature": "expires: float = -1.0",
+              "declaration": "expires: float = -1.0",
+              "line": 31,
+              "summary": "When it expires (`Expires`), in seconds since 1970-01-01 UTC; below 0 leaves it out.",
+              "doc": "When it expires (`Expires`), in seconds since 1970-01-01 UTC; below 0 leaves it out."
+            },
+            {
+              "kind": "field",
+              "name": "domain",
+              "id": "Cookie.domain",
+              "signature": "domain: str = \"\"",
+              "declaration": "domain: str = \"\"",
+              "line": 33,
+              "summary": "The hosts it is sent to (`Domain`), or \"\" for this host only.",
+              "doc": "The hosts it is sent to (`Domain`), or \"\" for this host only."
+            },
+            {
+              "kind": "field",
+              "name": "path",
+              "id": "Cookie.path",
+              "signature": "path: str = \"\"",
+              "declaration": "path: str = \"\"",
+              "line": 35,
+              "summary": "The paths it is sent with (`Path`), or \"\" for the browser's default.",
+              "doc": "The paths it is sent with (`Path`), or \"\" for the browser's default."
+            },
+            {
+              "kind": "field",
+              "name": "secure",
+              "id": "Cookie.secure",
+              "signature": "secure: bool = bad",
+              "declaration": "secure: bool = bad",
+              "line": 37,
+              "summary": "Sent only over HTTPS (`Secure`).",
+              "doc": "Sent only over HTTPS (`Secure`)."
+            },
+            {
+              "kind": "field",
+              "name": "http_only",
+              "id": "Cookie.http_only",
+              "signature": "http_only: bool = bad",
+              "declaration": "http_only: bool = bad",
+              "line": 39,
+              "summary": "Hidden from JavaScript (`HttpOnly`).",
+              "doc": "Hidden from JavaScript (`HttpOnly`)."
+            },
+            {
+              "kind": "field",
+              "name": "same_site",
+              "id": "Cookie.same_site",
+              "signature": "same_site: str = \"\"",
+              "declaration": "same_site: str = \"\"",
+              "line": 41,
+              "summary": "`\"Strict\"`, `\"Lax\"`, `\"None\"` or \"\" (left out).",
+              "doc": "`\"Strict\"`, `\"Lax\"`, `\"None\"` or \"\" (left out)."
+            },
+            {
+              "kind": "field",
+              "name": "partitioned",
+              "id": "Cookie.partitioned",
+              "signature": "partitioned: bool = bad",
+              "declaration": "partitioned: bool = bad",
+              "line": 43,
+              "summary": "Kept per top-level site (`Partitioned`, CHIPS); needs `secure`.",
+              "doc": "Kept per top-level site (`Partitioned`, CHIPS); needs `secure`."
+            },
+            {
+              "kind": "method",
+              "name": "to_header",
+              "id": "Cookie.to_header",
+              "signature": "to_header() -> str",
+              "declaration": "branch to_header() -> str",
+              "line": 47,
+              "summary": "The cookie as the value of a `Set-Cookie` header.",
+              "doc": "The cookie as the value of a `Set-Cookie` header. Throws a\n`ValueError` if a part isn't allowed (see `check`)."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Cookie.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 78,
+              "summary": "Prints as its `Set-Cookie` value.",
+              "doc": "Prints as its `Set-Cookie` value."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "is_valid_name",
+          "id": "is_valid_name",
+          "signature": "is_valid_name(name: str) -> bool",
+          "declaration": "branch is_valid_name(name: str) -> bool",
+          "line": 88,
+          "summary": "Is `name` a valid cookie name (an HTTP token)?",
+          "doc": "Is `name` a valid cookie name (an HTTP token)?"
+        },
+        {
+          "kind": "function",
+          "name": "is_valid_value",
+          "id": "is_valid_value",
+          "signature": "is_valid_value(value: str) -> bool",
+          "declaration": "branch is_valid_value(value: str) -> bool",
+          "line": 102,
+          "summary": "Is `value` a valid cookie value: printable ASCII without spaces, `\"`, `,`, `;` or `\\`? (A value in double quotes is allowed too.)",
+          "doc": "Is `value` a valid cookie value: printable ASCII without spaces, `\"`,\n`,`, `;` or `\\`? (A value in double quotes is allowed too.)"
+        },
+        {
+          "kind": "function",
+          "name": "check",
+          "id": "check",
+          "signature": "check(c: Cookie)",
+          "declaration": "branch check(c: Cookie)",
+          "line": 138,
+          "summary": "Check a cookie before it is sent; throws a `ValueError` saying what is wrong.",
+          "doc": "Check a cookie before it is sent; throws a `ValueError` saying what is\nwrong. Besides the name and value it checks that `SameSite=None` and\n`Partitioned` come with `Secure`, and the rules of the `__Secure-` and\n`__Host-` name prefixes."
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(header: str) -> map[str, str]",
+          "declaration": "branch parse(header: str) -> map[str, str]",
+          "line": 175,
+          "summary": "The cookies in a `Cookie` header (`a=1; b=2`), by name.",
+          "doc": "The cookies in a `Cookie` header (`a=1; b=2`), by name. When a name\ncomes twice, the first one wins (browsers send the most specific path\nfirst). Values in double quotes lose their quotes; pairs without `=`\nare skipped."
+        },
+        {
+          "kind": "function",
+          "name": "all",
+          "id": "all",
+          "signature": "all(req: http.Request) -> map[str, str]",
+          "declaration": "branch all(req: http.Request) -> map[str, str]",
+          "line": 194,
+          "summary": "The cookies a request carries, by name.",
+          "doc": "The cookies a request carries, by name."
+        },
+        {
+          "kind": "function",
+          "name": "get",
+          "id": "get",
+          "signature": "get(req: http.Request, name: str) -> str?",
+          "declaration": "branch get(req: http.Request, name: str) -> str?",
+          "line": 197,
+          "summary": "One cookie of a request, or none.",
+          "doc": "One cookie of a request, or none."
+        },
+        {
+          "kind": "function",
+          "name": "set",
+          "id": "set",
+          "signature": "set(res: http.Response, c: Cookie) -> http.Response",
+          "declaration": "branch set(res: http.Response, c: Cookie) -> http.Response",
+          "line": 208,
+          "summary": "Add a `Set-Cookie` header for `c` to `res`, and return `res`.",
+          "doc": "Add a `Set-Cookie` header for `c` to `res`, and return `res`.\n\nA response may set several cookies: each is a `Set-Cookie` header of\nits own (`res.add_header`). Use `set_cookie_headers(res)` to read them\nback."
+        },
+        {
+          "kind": "function",
+          "name": "clear",
+          "id": "clear",
+          "signature": "clear(res: http.Response, name: str, path: str = \"/\", domain: str = \"\") -> http.Response",
+          "declaration": "branch clear(res: http.Response, name: str, path: str = \"/\", domain: str = \"\") -> http.Response",
+          "line": 214,
+          "summary": "Tell the browser to delete a cookie: an empty value that has already expired.",
+          "doc": "Tell the browser to delete a cookie: an empty value that has already\nexpired. `path` and `domain` must match the ones the cookie was set with."
+        },
+        {
+          "kind": "function",
+          "name": "set_cookie_headers",
+          "id": "set_cookie_headers",
+          "signature": "set_cookie_headers(res: http.Response) -> list[str]",
+          "declaration": "branch set_cookie_headers(res: http.Response) -> list[str]",
+          "line": 220,
+          "summary": "The `Set-Cookie` values of a response, one per cookie: those `set` has put on a server's response, or those a client received.",
+          "doc": "The `Set-Cookie` values of a response, one per cookie: those `set` has\nput on a server's response, or those a client received."
+        },
+        {
+          "kind": "function",
+          "name": "received",
+          "id": "received",
+          "signature": "received(res: http.Response) -> list[Cookie]",
+          "declaration": "branch received(res: http.Response) -> list[Cookie]",
+          "line": 224,
+          "summary": "The cookies a client received in a response's `Set-Cookie` headers, in order.",
+          "doc": "The cookies a client received in a response's `Set-Cookie` headers, in\norder. A header that `parse_set_cookie` can't read is skipped."
+        },
+        {
+          "kind": "function",
+          "name": "parse_set_cookie",
+          "id": "parse_set_cookie",
+          "signature": "parse_set_cookie(text: str) -> Cookie",
+          "declaration": "branch parse_set_cookie(text: str) -> Cookie",
+          "line": 244,
+          "summary": "A `Set-Cookie` header value back as a `Cookie`, as a client reads it.",
+          "doc": "A `Set-Cookie` header value back as a `Cookie`, as a client reads it.\nUnknown attributes are ignored, as browsers do; a missing `name=value`\nor an empty name is a `ValueError`. An `Expires` date is read into\n`expires` (seconds since 1970); an unreadable one is left out."
+        },
+        {
+          "kind": "function",
+          "name": "is_expired",
+          "id": "is_expired",
+          "signature": "is_expired(c: Cookie, received: float, now: float = time.now()) -> bool",
+          "declaration": "branch is_expired(c: Cookie, received: float, now: float = time.now()) -> bool",
+          "line": 297,
+          "summary": "Has a cookie expired at time `now` (seconds since 1970)? `Max-Age` counts from `received`, the time the client got it.",
+          "doc": "Has a cookie expired at time `now` (seconds since 1970)? `Max-Age`\ncounts from `received`, the time the client got it."
+        },
+        {
+          "kind": "function",
+          "name": "hmac_sha256",
+          "id": "hmac_sha256",
+          "signature": "hmac_sha256(key: str, message: str) -> str",
+          "declaration": "branch hmac_sha256(key: str, message: str) -> str",
+          "line": 312,
+          "summary": "The HMAC-SHA256 (RFC 2104) of `message` with `key`, as 64 hex digits.",
+          "doc": "The HMAC-SHA256 (RFC 2104) of `message` with `key`, as 64 hex digits."
+        },
+        {
+          "kind": "function",
+          "name": "sign",
+          "id": "sign",
+          "signature": "sign(value: str, secret: str) -> str",
+          "declaration": "branch sign(value: str, secret: str) -> str",
+          "line": 343,
+          "summary": "`value` with a signature: `value.SIGNATURE`, where the signature is the HMAC-SHA256 of the value with `secret`, in URL-safe Base64.",
+          "doc": "`value` with a signature: `value.SIGNATURE`, where the signature is the\nHMAC-SHA256 of the value with `secret`, in URL-safe Base64. The result\nis a valid cookie value when `value` is. Keep `secret` long and random."
+        },
+        {
+          "kind": "function",
+          "name": "unsign",
+          "id": "unsign",
+          "signature": "unsign(signed: str, secret: str, old_secrets: list[str] = []) -> str?",
+          "declaration": "branch unsign(signed: str, secret: str, old_secrets: list[str] = []) -> str?",
+          "line": 358,
+          "summary": "The value of a signed text made by `sign`, or none if the signature doesn't match (it was changed, or signed with another secret).",
+          "doc": "The value of a signed text made by `sign`, or none if the signature\ndoesn't match (it was changed, or signed with another secret). Pass\nseveral secrets to accept values signed with older ones while you\nrotate them."
+        }
+      ]
+    },
+    {
+      "name": "cookies.dates",
+      "file": "dates.plum",
+      "summary": "HTTP dates (RFC 9110 IMF-fixdate): format a time, and read one back.",
+      "doc": "HTTP dates (RFC 9110 IMF-fixdate): format a time, and read one back.",
+      "items": [
+        {
+          "kind": "function",
+          "name": "format",
+          "id": "format",
+          "signature": "format(t: float) -> str",
+          "declaration": "branch format(t: float) -> str",
+          "line": 8,
+          "summary": "A time (seconds since 1970-01-01 UTC) as an HTTP date: `Wed, 21 Oct 2015 07:28:00 GMT`.",
+          "doc": "A time (seconds since 1970-01-01 UTC) as an HTTP date: `Wed, 21 Oct 2015 07:28:00 GMT`."
+        },
+        {
+          "kind": "function",
+          "name": "days_from_civil",
+          "id": "days_from_civil",
+          "signature": "days_from_civil(year: int, month: int, day: int) -> int",
+          "declaration": "branch days_from_civil(year: int, month: int, day: int) -> int",
+          "line": 11,
+          "summary": "Days from 1970-01-01 to a date of the proleptic Gregorian calendar.",
+          "doc": "Days from 1970-01-01 to a date of the proleptic Gregorian calendar."
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str) -> float?",
+          "declaration": "branch parse(text: str) -> float?",
+          "line": 26,
+          "summary": "An HTTP date back to seconds since 1970-01-01 UTC, or none if it isn't one.",
+          "doc": "An HTTP date back to seconds since 1970-01-01 UTC, or none if it isn't one.\n\nReads the usual form (`Wed, 21 Oct 2015 07:28:00 GMT`), the old cookie\nform with dashes (`Wed, 21-Oct-2015 07:28:00 GMT`) and two-digit years\n(70 to 99 are 1970 to 1999, 0 to 69 are 2000 to 2069)."
+        }
+      ]
+    }
+  ]
+}

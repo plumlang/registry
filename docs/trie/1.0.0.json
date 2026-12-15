@@ -1,0 +1,274 @@
+{
+  "format": 1,
+  "package": {
+    "name": "trie",
+    "version": "1.0.0",
+    "description": "A prefix tree of words: insert, lookup, remove, prefix search, counting and weighted autocomplete",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "trie",
+      "file": "trie.plum",
+      "summary": "trie: a prefix tree of words, for prefix search and autocomplete.",
+      "doc": "trie: a prefix tree of words, for prefix search and autocomplete.\n\n```plum\nseed trie\nplant t = trie.Trie()\nfor w in [\"car\", \"card\", \"care\", \"cat\"] {\n    t.insert(w)\n}\nt.with_prefix(\"car\")      # [\"car\", \"card\", \"care\"]\n```\n\nWords are split into characters (code points), so any UTF-8 text works.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Match",
+          "id": "Match",
+          "signature": "Match",
+          "declaration": "tree Match",
+          "line": 24,
+          "summary": "A word found in a trie, with its weight and value; `complete` and `matches` give these.",
+          "doc": "A word found in a trie, with its weight and value; `complete` and\n`matches` give these.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "word",
+              "id": "Match.word",
+              "signature": "word: str",
+              "declaration": "word: str",
+              "line": 26,
+              "summary": "The word.",
+              "doc": "The word."
+            },
+            {
+              "kind": "field",
+              "name": "weight",
+              "id": "Match.weight",
+              "signature": "weight: int",
+              "declaration": "weight: int",
+              "line": 28,
+              "summary": "The sum of the weights it was inserted with.",
+              "doc": "The sum of the weights it was inserted with."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "id": "Match.value",
+              "signature": "value: str?",
+              "declaration": "value: str?",
+              "line": 30,
+              "summary": "The value last stored with it, if any.",
+              "doc": "The value last stored with it, if any."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Match.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 33,
+              "summary": "The word and its weight, like `card (3)`.",
+              "doc": "The word and its weight, like `card (3)`."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Trie",
+          "id": "Trie",
+          "signature": "Trie",
+          "declaration": "tree Trie",
+          "line": 38,
+          "summary": "A prefix tree of words.",
+          "doc": "A prefix tree of words. Each word has a weight (how often it was\ninserted, or the weights given) and may carry a `str` value.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "insert",
+              "id": "Trie.insert",
+              "signature": "insert(word: str, value: str? = none, weight: int = 1) -> bool",
+              "declaration": "branch insert(word: str, value: str? = none, weight: int = 1) -> bool",
+              "line": 44,
+              "summary": "Add `word`, adding `weight` (which must be at least 1) to its weight, and storing `value` with it if one is given.",
+              "doc": "Add `word`, adding `weight` (which must be at least 1) to its\nweight, and storing `value` with it if one is given. Gives good\nif the word is new."
+            },
+            {
+              "kind": "method",
+              "name": "contains",
+              "id": "Trie.contains",
+              "signature": "contains(word: str) -> bool",
+              "declaration": "branch contains(word: str) -> bool",
+              "line": 74,
+              "summary": "Is `word` in the trie (as a whole word, not just a prefix)?",
+              "doc": "Is `word` in the trie (as a whole word, not just a prefix)?"
+            },
+            {
+              "kind": "method",
+              "name": "weight",
+              "id": "Trie.weight",
+              "signature": "weight(word: str) -> int",
+              "declaration": "branch weight(word: str) -> int",
+              "line": 82,
+              "summary": "The weight of `word`, 0 if it isn't there.",
+              "doc": "The weight of `word`, 0 if it isn't there."
+            },
+            {
+              "kind": "method",
+              "name": "value",
+              "id": "Trie.value",
+              "signature": "value(word: str) -> str?",
+              "declaration": "branch value(word: str) -> str?",
+              "line": 90,
+              "summary": "The value stored with `word`, or `none`.",
+              "doc": "The value stored with `word`, or `none`."
+            },
+            {
+              "kind": "method",
+              "name": "remove",
+              "id": "Trie.remove",
+              "signature": "remove(word: str) -> bool",
+              "declaration": "branch remove(word: str) -> bool",
+              "line": 99,
+              "summary": "Take `word` out, with its weight and value; good if it was there.",
+              "doc": "Take `word` out, with its weight and value; good if it was there.\nNodes no other word needs are freed."
+            },
+            {
+              "kind": "method",
+              "name": "len",
+              "id": "Trie.len",
+              "signature": "len() -> int",
+              "declaration": "branch len() -> int",
+              "line": 122,
+              "summary": "How many words the trie holds.",
+              "doc": "How many words the trie holds."
+            },
+            {
+              "kind": "method",
+              "name": "is_empty",
+              "id": "Trie.is_empty",
+              "signature": "is_empty() -> bool",
+              "declaration": "branch is_empty() -> bool",
+              "line": 125,
+              "summary": "Is the trie empty?",
+              "doc": "Is the trie empty?"
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "Trie.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 128,
+              "summary": "Remove every word.",
+              "doc": "Remove every word."
+            },
+            {
+              "kind": "method",
+              "name": "has_prefix",
+              "id": "Trie.has_prefix",
+              "signature": "has_prefix(prefix: str) -> bool",
+              "declaration": "branch has_prefix(prefix: str) -> bool",
+              "line": 134,
+              "summary": "Does any word start with `prefix`? (Every word starts with \"\", so `has_prefix(\"\")` is good unless the trie is empty.)",
+              "doc": "Does any word start with `prefix`? (Every word starts with \"\",\nso `has_prefix(\"\")` is good unless the trie is empty.)"
+            },
+            {
+              "kind": "method",
+              "name": "count_prefix",
+              "id": "Trie.count_prefix",
+              "signature": "count_prefix(prefix: str) -> int",
+              "declaration": "branch count_prefix(prefix: str) -> int",
+              "line": 137,
+              "summary": "How many words start with `prefix`.",
+              "doc": "How many words start with `prefix`."
+            },
+            {
+              "kind": "method",
+              "name": "with_prefix",
+              "id": "Trie.with_prefix",
+              "signature": "with_prefix(prefix: str, limit: int = 0) -> list[str]",
+              "declaration": "branch with_prefix(prefix: str, limit: int = 0) -> list[str]",
+              "line": 147,
+              "summary": "The words that start with `prefix` (including `prefix` itself if it is a word), in character order, at most `limit` of them (0 means all).",
+              "doc": "The words that start with `prefix` (including `prefix` itself if it\nis a word), in character order, at most `limit` of them (0 means\nall)."
+            },
+            {
+              "kind": "method",
+              "name": "matches",
+              "id": "Trie.matches",
+              "signature": "matches(prefix: str, limit: int = 0) -> list[Match]",
+              "declaration": "branch matches(prefix: str, limit: int = 0) -> list[Match]",
+              "line": 152,
+              "summary": "Like `with_prefix`, but each word with its weight and value.",
+              "doc": "Like `with_prefix`, but each word with its weight and value."
+            },
+            {
+              "kind": "method",
+              "name": "complete",
+              "id": "Trie.complete",
+              "signature": "complete(prefix: str, limit: int = 10) -> list[str]",
+              "declaration": "branch complete(prefix: str, limit: int = 10) -> list[str]",
+              "line": 186,
+              "summary": "Autocomplete: up to `limit` words starting with `prefix`, heaviest first, and words of equal weight in character order.",
+              "doc": "Autocomplete: up to `limit` words starting with `prefix`, heaviest\nfirst, and words of equal weight in character order."
+            },
+            {
+              "kind": "method",
+              "name": "words",
+              "id": "Trie.words",
+              "signature": "words() -> list[str]",
+              "declaration": "branch words() -> list[str]",
+              "line": 200,
+              "summary": "Every word, in character order.",
+              "doc": "Every word, in character order."
+            },
+            {
+              "kind": "method",
+              "name": "longest_prefix_of",
+              "id": "Trie.longest_prefix_of",
+              "signature": "longest_prefix_of(text: str) -> str?",
+              "declaration": "branch longest_prefix_of(text: str) -> str?",
+              "line": 204,
+              "summary": "The longest word that `text` starts with, or `none`: in a trie of \"he\" and \"hell\", `longest_prefix_of(\"hello\")` is \"hell\".",
+              "doc": "The longest word that `text` starts with, or `none`: in a trie of\n\"he\" and \"hell\", `longest_prefix_of(\"hello\")` is \"hell\"."
+            },
+            {
+              "kind": "method",
+              "name": "prefixes_of",
+              "id": "Trie.prefixes_of",
+              "signature": "prefixes_of(text: str) -> list[str]",
+              "declaration": "branch prefixes_of(text: str) -> list[str]",
+              "line": 226,
+              "summary": "Every word of the trie that `text` starts with, shortest first.",
+              "doc": "Every word of the trie that `text` starts with, shortest first."
+            },
+            {
+              "kind": "method",
+              "name": "common_prefix",
+              "id": "Trie.common_prefix",
+              "signature": "common_prefix() -> str",
+              "declaration": "branch common_prefix() -> str",
+              "line": 248,
+              "summary": "The longest prefix every word shares (\"\" for an empty trie).",
+              "doc": "The longest prefix every word shares (\"\" for an empty trie)."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Trie.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 261,
+              "summary": "A short description: the number of words.",
+              "doc": "A short description: the number of words."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "from_words",
+          "id": "from_words",
+          "signature": "from_words(words: list[str]) -> Trie",
+          "declaration": "branch from_words(words: list[str]) -> Trie",
+          "line": 277,
+          "summary": "A trie holding `words`, each inserted once.",
+          "doc": "A trie holding `words`, each inserted once."
+        }
+      ]
+    }
+  ]
+}

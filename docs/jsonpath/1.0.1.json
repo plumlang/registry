@@ -1,0 +1,224 @@
+{
+  "format": 1,
+  "package": {
+    "name": "jsonpath",
+    "version": "1.0.1",
+    "description": "JSONPath (RFC 9535) queries over Json values: names, indexes, slices, wildcards, descendants, filters with comparisons and length/count/value, and normalized paths",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "jsonpath",
+      "file": "jsonpath.plum",
+      "summary": "jsonpath: query `Json` values with JSONPath (RFC 9535).",
+      "doc": "jsonpath: query `Json` values with JSONPath (RFC 9535).\n\n```plum\nseed json\nseed jsonpath\nplant store = json.parse(fs.read(\"store.json\"))\nfor title in jsonpath.query(store, \"$.store.book[?@.price < 10].title\") {\n    drop(title.str() ?? \"\")\n}\n```",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Node",
+          "id": "Node",
+          "signature": "Node",
+          "declaration": "tree Node",
+          "line": 17,
+          "summary": "A node a query found: its value, and where it is as a normalized path (like `$['store']['book'][0]`).",
+          "doc": "A node a query found: its value, and where it is as a normalized path\n(like `$['store']['book'][0]`).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "path",
+              "id": "Node.path",
+              "signature": "path: str",
+              "declaration": "path: str",
+              "line": 19,
+              "summary": "The normalized path of the node (RFC 9535, section 2.7).",
+              "doc": "The normalized path of the node (RFC 9535, section 2.7)."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "id": "Node.value",
+              "signature": "value: Json",
+              "declaration": "value: Json",
+              "line": 21,
+              "summary": "The value at that path.",
+              "doc": "The value at that path."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Node.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 24,
+              "summary": "\"path = value\", the value as JSON.",
+              "doc": "\"path = value\", the value as JSON."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "JsonPath",
+          "id": "JsonPath",
+          "signature": "JsonPath",
+          "declaration": "tree JsonPath",
+          "line": 901,
+          "summary": "A JSONPath query, read once and run on many values.",
+          "doc": "A JSONPath query, read once and run on many values.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "text",
+              "id": "JsonPath.text",
+              "signature": "text: str",
+              "declaration": "text: str",
+              "line": 903,
+              "summary": "The query as written.",
+              "doc": "The query as written."
+            },
+            {
+              "kind": "method",
+              "name": "nodes",
+              "id": "JsonPath.nodes",
+              "signature": "nodes(value: Json) -> list[Node]",
+              "declaration": "branch nodes(value: Json) -> list[Node]",
+              "line": 908,
+              "summary": "The nodes the query selects in `value`, in order, each with its normalized path.",
+              "doc": "The nodes the query selects in `value`, in order, each with its\nnormalized path."
+            },
+            {
+              "kind": "method",
+              "name": "query",
+              "id": "JsonPath.query",
+              "signature": "query(value: Json) -> list[Json]",
+              "declaration": "branch query(value: Json) -> list[Json]",
+              "line": 914,
+              "summary": "The values the query selects in `value`.",
+              "doc": "The values the query selects in `value`."
+            },
+            {
+              "kind": "method",
+              "name": "paths",
+              "id": "JsonPath.paths",
+              "signature": "paths(value: Json) -> list[str]",
+              "declaration": "branch paths(value: Json) -> list[str]",
+              "line": 917,
+              "summary": "The normalized paths of the nodes the query selects in `value`.",
+              "doc": "The normalized paths of the nodes the query selects in `value`."
+            },
+            {
+              "kind": "method",
+              "name": "first",
+              "id": "JsonPath.first",
+              "signature": "first(value: Json) -> Json",
+              "declaration": "branch first(value: Json) -> Json",
+              "line": 920,
+              "summary": "The first value the query selects, or null when it selects none.",
+              "doc": "The first value the query selects, or null when it selects none."
+            },
+            {
+              "kind": "method",
+              "name": "is_singular",
+              "id": "JsonPath.is_singular",
+              "signature": "is_singular() -> bool",
+              "declaration": "branch is_singular() -> bool",
+              "line": 930,
+              "summary": "Does the query select exactly one node at most, whatever the value (only names and indexes, no `..`, `*`, slices or filters)?",
+              "doc": "Does the query select exactly one node at most, whatever the value\n(only names and indexes, no `..`, `*`, slices or filters)?"
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "JsonPath.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 933,
+              "summary": "The query as written.",
+              "doc": "The query as written."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "compile",
+          "id": "compile",
+          "signature": "compile(text: str) -> JsonPath",
+          "declaration": "branch compile(text: str) -> JsonPath",
+          "line": 939,
+          "summary": "`text` read as a JSONPath query (RFC 9535).",
+          "doc": "`text` read as a JSONPath query (RFC 9535). Throws a `ParseError`\nthat gives the character where it is wrong, or a `ValueError` for the\nfunctions `match()` and `search()`, which need regular expressions."
+        },
+        {
+          "kind": "function",
+          "name": "problem",
+          "id": "problem",
+          "signature": "problem(text: str) -> str?",
+          "declaration": "branch problem(text: str) -> str?",
+          "line": 952,
+          "summary": "Why `text` isn't a JSONPath query this package can run, or `none`.",
+          "doc": "Why `text` isn't a JSONPath query this package can run, or `none`."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str) -> bool",
+          "declaration": "branch is_valid(text: str) -> bool",
+          "line": 962,
+          "summary": "Is `text` a JSONPath query this package can run?",
+          "doc": "Is `text` a JSONPath query this package can run?"
+        },
+        {
+          "kind": "function",
+          "name": "query",
+          "id": "query",
+          "signature": "query(value: Json, path: str) -> list[Json]",
+          "declaration": "branch query(value: Json, path: str) -> list[Json]",
+          "line": 965,
+          "summary": "The values `path` selects in `value`, in order.",
+          "doc": "The values `path` selects in `value`, in order. Throws like `compile`."
+        },
+        {
+          "kind": "function",
+          "name": "nodes",
+          "id": "nodes",
+          "signature": "nodes(value: Json, path: str) -> list[Node]",
+          "declaration": "branch nodes(value: Json, path: str) -> list[Node]",
+          "line": 968,
+          "summary": "The nodes `path` selects in `value`, each with its normalized path.",
+          "doc": "The nodes `path` selects in `value`, each with its normalized path."
+        },
+        {
+          "kind": "function",
+          "name": "paths",
+          "id": "paths",
+          "signature": "paths(value: Json, path: str) -> list[str]",
+          "declaration": "branch paths(value: Json, path: str) -> list[str]",
+          "line": 972,
+          "summary": "The normalized paths of the nodes `path` selects in `value`, like `$['store']['book'][0]`.",
+          "doc": "The normalized paths of the nodes `path` selects in `value`, like\n`$['store']['book'][0]`."
+        },
+        {
+          "kind": "function",
+          "name": "first",
+          "id": "first",
+          "signature": "first(value: Json, path: str) -> Json",
+          "declaration": "branch first(value: Json, path: str) -> Json",
+          "line": 975,
+          "summary": "The first value `path` selects in `value`, or null when there is none.",
+          "doc": "The first value `path` selects in `value`, or null when there is none."
+        },
+        {
+          "kind": "function",
+          "name": "normalized_path",
+          "id": "normalized_path",
+          "signature": "normalized_path(parts: list[Json]) -> str",
+          "declaration": "branch normalized_path(parts: list[Json]) -> str",
+          "line": 979,
+          "summary": "A normalized path (`$['a'][0]`) for a list of member names and indexes, escaped as RFC 9535 asks.",
+          "doc": "A normalized path (`$['a'][0]`) for a list of member names and\nindexes, escaped as RFC 9535 asks."
+        }
+      ]
+    }
+  ]
+}

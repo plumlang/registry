@@ -167,10 +167,50 @@ done = publish("private", "1.0.0", manifest("private", "1.0.0"))
 if done.returncode != 0:
     failed.append(f"add-version refused a package without [registries]: {done.stdout.strip()}")
 
+# API docs: add-docs takes whole signatures and refuses ones plum doc cut
+# short before 2.6.0 (the five in docs/ that plum 2.5.0 got wrong, and a
+# bracketed type), whose brackets don't balance.
+def docs_with(signature):
+    member = {"kind": "method", "name": "m", "id": "T.m", "signature": signature}
+    item = {"kind": "tree", "name": "T", "id": "T", "signature": "T", "members": [member]}
+    return {"format": 1, "package": {"name": "private", "version": "1.0.0"},
+            "modules": [{"name": "private", "items": [item]}]}
+
+def add_docs(data):
+    path = os.path.join(registry, "doc.json")
+    with open(path, "w") as f:
+        json.dump(data, f)
+    return subprocess.run([sys.executable, orchard, "add-docs", "private", "1.0.0", path],
+                          capture_output=True, text=True)
+
+WHOLE = ["weekday(days: int) -> int", "on_close: ((int) -> int)?", 'OPEN: str = "(["',
+         "pairs: list[(str, int)]", 'run(f: (int) -> str = (x) => "{x}") -> str']
+CUT = ["weekday(days: int) -> int => (", "bool(name: str) -> bool => (", "on_close: (int) -> int)?",
+       "coin() -> bool => (", 'TAG: str = "(', "items: list[int"]
+for sig in WHOLE:
+    done = add_docs(docs_with(sig))
+    if done.returncode != 0:
+        failed.append(f"add-docs refused the signature {sig!r}: {done.stdout.strip()}")
+for sig in CUT:
+    done = add_docs(docs_with(sig))
+    if done.returncode == 0:
+        failed.append(f"add-docs took the signature {sig!r}, which was cut short")
+    elif "cut short" not in done.stdout:
+        failed.append(f"the refusal of {sig!r} doesn't say why: {done.stdout.strip()!r}")
+add_docs(docs_with(WHOLE[0]))
+if subprocess.run([sys.executable, orchard, "validate"], capture_output=True).returncode != 0:
+    failed.append("validate refused docs add-docs took")
+# validate refuses a docs file that was edited to hold a cut signature
+with open(os.path.join(registry, "docs", "private", "1.0.0.json"), "w") as f:
+    json.dump(docs_with(CUT[0]), f)
+if subprocess.run([sys.executable, orchard, "validate"], capture_output=True).returncode == 0:
+    failed.append("validate took a docs file with a signature cut short")
+os.remove(os.path.join(registry, "docs", "private", "1.0.0.json"))
+
 for f in failed:
     print("rules:", f)
 if failed:
     sys.exit(1)
 print(f"rules: {len(GOOD)} ranges taken and {len(BAD)} refused, in dependencies and plum; "
-      f"[registries] refused")
+      f"[registries] refused; {len(WHOLE)} doc signatures taken and {len(CUT)} cut short refused")
 PY

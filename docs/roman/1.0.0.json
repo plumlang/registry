@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "package": {
+    "name": "roman",
+    "version": "1.0.0",
+    "description": "Roman numerals: encode and decode 1 to 3999, with validation that says what is wrong",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "roman",
+      "file": "roman.plum",
+      "summary": "roman: Roman numerals, both ways, with validation.",
+      "doc": "roman: Roman numerals, both ways, with validation.\n\n```plum\nseed roman\ndrop(roman.encode(1994))      # MCMXCIV\ndrop(roman.decode(\"MMXXVI\"))  # 2026\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "MIN",
+          "id": "MIN",
+          "signature": "MIN: int = 1",
+          "declaration": "root MIN: int = 1",
+          "line": 13,
+          "summary": "The smallest number a standard Roman numeral can write.",
+          "doc": "The smallest number a standard Roman numeral can write."
+        },
+        {
+          "kind": "constant",
+          "name": "MAX",
+          "id": "MAX",
+          "signature": "MAX: int = 3999",
+          "declaration": "root MAX: int = 3999",
+          "line": 16,
+          "summary": "The largest number a standard Roman numeral can write (MMMCMXCIX).",
+          "doc": "The largest number a standard Roman numeral can write (MMMCMXCIX)."
+        },
+        {
+          "kind": "function",
+          "name": "encode",
+          "id": "encode",
+          "signature": "encode(n: int, lower: bool = bad) -> str",
+          "declaration": "branch encode(n: int, lower: bool = bad) -> str",
+          "line": 21,
+          "summary": "The Roman numeral for `n`, from 1 to 3999, in capitals (or small letters when `lower` is good).",
+          "doc": "The Roman numeral for `n`, from 1 to 3999, in capitals (or small\nletters when `lower` is good). Throws a `ValueError` outside that range:\nthere is no Roman numeral for zero or negative numbers."
+        },
+        {
+          "kind": "function",
+          "name": "problem",
+          "id": "problem",
+          "signature": "problem(text: str) -> str?",
+          "declaration": "branch problem(text: str) -> str?",
+          "line": 55,
+          "summary": "Why `text` is not a standard Roman numeral, or `none` if it is one.",
+          "doc": "Why `text` is not a standard Roman numeral, or `none` if it is one.\nStandard means the form `encode` writes: at most three of I, X, C or M\nin a row, V, L and D never repeated, and only the six subtractive pairs\nIV, IX, XL, XC, CD and CM. Capitals and small letters are both read,\nbut not mixed in one numeral."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str) -> bool",
+          "declaration": "branch is_valid(text: str) -> bool",
+          "line": 80,
+          "summary": "Is `text` a standard Roman numeral (see `problem`)?",
+          "doc": "Is `text` a standard Roman numeral (see `problem`)?"
+        },
+        {
+          "kind": "function",
+          "name": "decode",
+          "id": "decode",
+          "signature": "decode(text: str) -> int",
+          "declaration": "branch decode(text: str) -> int",
+          "line": 85,
+          "summary": "The number a standard Roman numeral stands for.",
+          "doc": "The number a standard Roman numeral stands for. Throws a `ValueError`\nthat says why when `text` isn't one (see `problem`): `decode(\"IIII\")`\nfails with \"it is not in standard form: 4 is written IV\"."
+        },
+        {
+          "kind": "function",
+          "name": "decode_lenient",
+          "id": "decode_lenient",
+          "signature": "decode_lenient(text: str) -> int",
+          "declaration": "branch decode_lenient(text: str) -> int",
+          "line": 97,
+          "summary": "The value of any string of Roman digits by the usual rule (a smaller digit before a larger one is subtracted), without checking that it is standard: `decode_lenient(\"IIII\")` is 4 and `decode_lenient(\"IC\")` is 99.",
+          "doc": "The value of any string of Roman digits by the usual rule (a smaller\ndigit before a larger one is subtracted), without checking that it is\nstandard: `decode_lenient(\"IIII\")` is 4 and `decode_lenient(\"IC\")` is 99.\nThrows a `ValueError` on a character that isn't a Roman digit, or on\nan empty string."
+        }
+      ]
+    }
+  ]
+}

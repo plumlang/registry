@@ -1,0 +1,492 @@
+{
+  "format": 1,
+  "package": {
+    "name": "matrix",
+    "version": "1.0.0",
+    "description": "Dense float matrices and vectors: arithmetic, transpose, determinant, inverse, rank, powers and solving linear systems with partial pivoting",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "matrix",
+      "file": "matrix.plum",
+      "summary": "matrix: dense matrices of floats, and vectors as `list[float]`.",
+      "doc": "matrix: dense matrices of floats, and vectors as `list[float]`.\n\n```plum\nseed matrix\nplant a = matrix.from_rows([[2, 1], [1, 3]])\ndrop(a.determinant())             # 5.0\ndrop(a.solve([3, 5]))             # [0.8, 1.4]\ndrop(a * a.inverse())             # the identity, give or take rounding\n```\n\n`+`, `-` and `*` work on matrices; `==` is exact, `approx_equals`\nallows for rounding. Sizes that don't fit throw a `ValueError` that\ngives them.",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "EPSILON",
+          "id": "EPSILON",
+          "signature": "EPSILON: float = 0.000000001",
+          "declaration": "root EPSILON: float = 0.000000001",
+          "line": 18,
+          "summary": "The tolerance `approx_equals` uses by default.",
+          "doc": "The tolerance `approx_equals` uses by default."
+        },
+        {
+          "kind": "tree",
+          "name": "Matrix",
+          "id": "Matrix",
+          "signature": "Matrix",
+          "declaration": "tree Matrix",
+          "line": 24,
+          "summary": "A dense matrix of floats with `rows` rows and `cols` columns, stored row by row.",
+          "doc": "A dense matrix of floats with `rows` rows and `cols` columns, stored row\nby row. Make one with `Matrix(rows, cols)` (all zeros),\n`Matrix(rows, cols, data)`, `from_rows`,\n`identity`, `filled`, `diagonal`, `column` or `row_vector`.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Matrix.init",
+              "signature": "Matrix(rows: int, cols: int, data: list[float] = [])",
+              "declaration": "Matrix(rows: int, cols: int, data: list[float] = [])",
+              "line": 31,
+              "summary": "A `rows` by `cols` matrix (both at least 1): of zeros, or of `data`, its `rows * cols` entries row by row.",
+              "doc": "A `rows` by `cols` matrix (both at least 1): of zeros, or of\n`data`, its `rows * cols` entries row by row."
+            },
+            {
+              "kind": "method",
+              "name": "rows",
+              "id": "Matrix.rows",
+              "signature": "rows() -> int",
+              "declaration": "branch rows() -> int",
+              "line": 51,
+              "summary": "The number of rows.",
+              "doc": "The number of rows."
+            },
+            {
+              "kind": "method",
+              "name": "cols",
+              "id": "Matrix.cols",
+              "signature": "cols() -> int",
+              "declaration": "branch cols() -> int",
+              "line": 54,
+              "summary": "The number of columns.",
+              "doc": "The number of columns."
+            },
+            {
+              "kind": "method",
+              "name": "get",
+              "id": "Matrix.get",
+              "signature": "get(i: int, j: int) -> float",
+              "declaration": "branch get(i: int, j: int) -> float",
+              "line": 57,
+              "summary": "The entry at row `i`, column `j` (from 0); `IndexError` outside.",
+              "doc": "The entry at row `i`, column `j` (from 0); `IndexError` outside."
+            },
+            {
+              "kind": "method",
+              "name": "set",
+              "id": "Matrix.set",
+              "signature": "set(i: int, j: int, value: float)",
+              "declaration": "branch set(i: int, j: int, value: float)",
+              "line": 63,
+              "summary": "Change the entry at row `i`, column `j` (from 0); `IndexError` outside.",
+              "doc": "Change the entry at row `i`, column `j` (from 0); `IndexError` outside."
+            },
+            {
+              "kind": "method",
+              "name": "row",
+              "id": "Matrix.row",
+              "signature": "row(i: int) -> list[float]",
+              "declaration": "branch row(i: int) -> list[float]",
+              "line": 69,
+              "summary": "Row `i` as a vector.",
+              "doc": "Row `i` as a vector."
+            },
+            {
+              "kind": "method",
+              "name": "col",
+              "id": "Matrix.col",
+              "signature": "col(j: int) -> list[float]",
+              "declaration": "branch col(j: int) -> list[float]",
+              "line": 75,
+              "summary": "Column `j` as a vector.",
+              "doc": "Column `j` as a vector."
+            },
+            {
+              "kind": "method",
+              "name": "to_rows",
+              "id": "Matrix.to_rows",
+              "signature": "to_rows() -> list[list[float]]",
+              "declaration": "branch to_rows() -> list[list[float]]",
+              "line": 85,
+              "summary": "Every row, as a list of vectors.",
+              "doc": "Every row, as a list of vectors."
+            },
+            {
+              "kind": "method",
+              "name": "shape",
+              "id": "Matrix.shape",
+              "signature": "shape() -> str",
+              "declaration": "branch shape() -> str",
+              "line": 94,
+              "summary": "The size as text, like \"2x3\".",
+              "doc": "The size as text, like \"2x3\"."
+            },
+            {
+              "kind": "method",
+              "name": "is_square",
+              "id": "Matrix.is_square",
+              "signature": "is_square() -> bool",
+              "declaration": "branch is_square() -> bool",
+              "line": 97,
+              "summary": "Does it have as many rows as columns?",
+              "doc": "Does it have as many rows as columns?"
+            },
+            {
+              "kind": "method",
+              "name": "copy",
+              "id": "Matrix.copy",
+              "signature": "copy() -> Matrix",
+              "declaration": "branch copy() -> Matrix",
+              "line": 100,
+              "summary": "A copy, which can be changed without changing this one.",
+              "doc": "A copy, which can be changed without changing this one."
+            },
+            {
+              "kind": "method",
+              "name": "plus",
+              "id": "Matrix.plus",
+              "signature": "plus(other: Matrix) -> Matrix",
+              "declaration": "branch plus(other: Matrix) -> Matrix",
+              "line": 103,
+              "summary": "The sum, entry by entry (also `a + b`); the sizes must match.",
+              "doc": "The sum, entry by entry (also `a + b`); the sizes must match."
+            },
+            {
+              "kind": "method",
+              "name": "minus",
+              "id": "Matrix.minus",
+              "signature": "minus(other: Matrix) -> Matrix",
+              "declaration": "branch minus(other: Matrix) -> Matrix",
+              "line": 113,
+              "summary": "The difference, entry by entry (also `a - b`); the sizes must match.",
+              "doc": "The difference, entry by entry (also `a - b`); the sizes must match."
+            },
+            {
+              "kind": "method",
+              "name": "negate",
+              "id": "Matrix.negate",
+              "signature": "negate() -> Matrix",
+              "declaration": "branch negate() -> Matrix",
+              "line": 123,
+              "summary": "Every entry negated (also `-a`).",
+              "doc": "Every entry negated (also `-a`)."
+            },
+            {
+              "kind": "method",
+              "name": "scale",
+              "id": "Matrix.scale",
+              "signature": "scale(k: float) -> Matrix",
+              "declaration": "branch scale(k: float) -> Matrix",
+              "line": 126,
+              "summary": "Every entry times `k`.",
+              "doc": "Every entry times `k`."
+            },
+            {
+              "kind": "method",
+              "name": "map",
+              "id": "Matrix.map",
+              "signature": "map(f: (float) -> float) -> Matrix",
+              "declaration": "branch map(f: (float) -> float) -> Matrix",
+              "line": 129,
+              "summary": "`f` applied to every entry.",
+              "doc": "`f` applied to every entry."
+            },
+            {
+              "kind": "method",
+              "name": "times",
+              "id": "Matrix.times",
+              "signature": "times(other: Matrix) -> Matrix",
+              "declaration": "branch times(other: Matrix) -> Matrix",
+              "line": 133,
+              "summary": "The matrix product (also `a * b`): this matrix's columns must be as many as `other`'s rows.",
+              "doc": "The matrix product (also `a * b`): this matrix's columns must be as\nmany as `other`'s rows."
+            },
+            {
+              "kind": "method",
+              "name": "apply",
+              "id": "Matrix.apply",
+              "signature": "apply(v: list[float]) -> list[float]",
+              "declaration": "branch apply(v: list[float]) -> list[float]",
+              "line": 155,
+              "summary": "The matrix times the vector `v` (as a column): a vector with one entry per row.",
+              "doc": "The matrix times the vector `v` (as a column): a vector with one\nentry per row. `v` needs one entry per column."
+            },
+            {
+              "kind": "method",
+              "name": "transpose",
+              "id": "Matrix.transpose",
+              "signature": "transpose() -> Matrix",
+              "declaration": "branch transpose() -> Matrix",
+              "line": 171,
+              "summary": "Rows and columns swapped.",
+              "doc": "Rows and columns swapped."
+            },
+            {
+              "kind": "method",
+              "name": "trace",
+              "id": "Matrix.trace",
+              "signature": "trace() -> float",
+              "declaration": "branch trace() -> float",
+              "line": 182,
+              "summary": "The sum of the diagonal; square matrices only.",
+              "doc": "The sum of the diagonal; square matrices only."
+            },
+            {
+              "kind": "method",
+              "name": "determinant",
+              "id": "Matrix.determinant",
+              "signature": "determinant() -> float",
+              "declaration": "branch determinant() -> float",
+              "line": 193,
+              "summary": "The determinant, by elimination with partial pivoting; square matrices only.",
+              "doc": "The determinant, by elimination with partial pivoting; square\nmatrices only."
+            },
+            {
+              "kind": "method",
+              "name": "inverse",
+              "id": "Matrix.inverse",
+              "signature": "inverse() -> Matrix",
+              "declaration": "branch inverse() -> Matrix",
+              "line": 224,
+              "summary": "The inverse, by Gauss-Jordan elimination with partial pivoting.",
+              "doc": "The inverse, by Gauss-Jordan elimination with partial pivoting.\n`ValueError` if the matrix isn't square or is singular (has no\ninverse, within rounding)."
+            },
+            {
+              "kind": "method",
+              "name": "solve",
+              "id": "Matrix.solve",
+              "signature": "solve(b: list[float]) -> list[float]",
+              "declaration": "branch solve(b: list[float]) -> list[float]",
+              "line": 232,
+              "summary": "The vector `x` with `self.apply(x) == b`, for a square, non-singular matrix; `ValueError` otherwise or if `b` has the wrong length.",
+              "doc": "The vector `x` with `self.apply(x) == b`, for a square, non-singular\nmatrix; `ValueError` otherwise or if `b` has the wrong length."
+            },
+            {
+              "kind": "method",
+              "name": "solve_matrix",
+              "id": "Matrix.solve_matrix",
+              "signature": "solve_matrix(b: Matrix) -> Matrix",
+              "declaration": "branch solve_matrix(b: Matrix) -> Matrix",
+              "line": 242,
+              "summary": "The matrix `X` with `self * X == b`, solving for every column of `b` at once; `b` needs as many rows as this matrix.",
+              "doc": "The matrix `X` with `self * X == b`, solving for every column of\n`b` at once; `b` needs as many rows as this matrix."
+            },
+            {
+              "kind": "method",
+              "name": "rank",
+              "id": "Matrix.rank",
+              "signature": "rank() -> int",
+              "declaration": "branch rank() -> int",
+              "line": 251,
+              "summary": "The rank: how many rows are linearly independent (within rounding).",
+              "doc": "The rank: how many rows are linearly independent (within rounding)."
+            },
+            {
+              "kind": "method",
+              "name": "power",
+              "id": "Matrix.power",
+              "signature": "power(n: int) -> Matrix",
+              "declaration": "branch power(n: int) -> Matrix",
+              "line": 279,
+              "summary": "The matrix multiplied by itself `n` times (`n` at least 0; 0 gives the identity); square matrices only.",
+              "doc": "The matrix multiplied by itself `n` times (`n` at least 0; 0 gives\nthe identity); square matrices only."
+            },
+            {
+              "kind": "method",
+              "name": "is_symmetric",
+              "id": "Matrix.is_symmetric",
+              "signature": "is_symmetric(tolerance: float = EPSILON) -> bool",
+              "declaration": "branch is_symmetric(tolerance: float = EPSILON) -> bool",
+              "line": 300,
+              "summary": "Is it square and equal to its transpose, within `tolerance`?",
+              "doc": "Is it square and equal to its transpose, within `tolerance`?"
+            },
+            {
+              "kind": "method",
+              "name": "approx_equals",
+              "id": "Matrix.approx_equals",
+              "signature": "approx_equals(other: Matrix, tolerance: float = EPSILON) -> bool",
+              "declaration": "branch approx_equals(other: Matrix, tolerance: float = EPSILON) -> bool",
+              "line": 308,
+              "summary": "Same size, and every entry within `tolerance` of the other's?",
+              "doc": "Same size, and every entry within `tolerance` of the other's?"
+            },
+            {
+              "kind": "method",
+              "name": "equals",
+              "id": "Matrix.equals",
+              "signature": "equals(other: Matrix) -> bool",
+              "declaration": "branch equals(other: Matrix) -> bool",
+              "line": 321,
+              "summary": "Same size and exactly the same entries (also `a == b`).",
+              "doc": "Same size and exactly the same entries (also `a == b`)."
+            },
+            {
+              "kind": "method",
+              "name": "format",
+              "id": "Matrix.format",
+              "signature": "format(digits: int = 2) -> str",
+              "declaration": "branch format(digits: int = 2) -> str",
+              "line": 326,
+              "summary": "The rows on lines of their own, each entry rounded to `digits` decimals (halves away from zero, as `math.round`), in right-aligned columns: `[1.00, 2.00]` above `[3.00, 4.00]`.",
+              "doc": "The rows on lines of their own, each entry rounded to `digits`\ndecimals (halves away from zero, as `math.round`), in right-aligned\ncolumns: `[1.00, 2.00]` above `[3.00, 4.00]`."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Matrix.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 348,
+              "summary": "The matrix as its rows, like `[[1.0, 2.0], [3.0, 4.0]]`.",
+              "doc": "The matrix as its rows, like `[[1.0, 2.0], [3.0, 4.0]]`."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "from_rows",
+          "id": "from_rows",
+          "signature": "from_rows(rows: list[list[float]]) -> Matrix",
+          "declaration": "branch from_rows(rows: list[list[float]]) -> Matrix",
+          "line": 371,
+          "summary": "A matrix from its rows, which must all have the same length (at least 1); `ValueError` otherwise.",
+          "doc": "A matrix from its rows, which must all have the same length (at least\n1); `ValueError` otherwise. Whole numbers may be written as ints."
+        },
+        {
+          "kind": "function",
+          "name": "filled",
+          "id": "filled",
+          "signature": "filled(rows: int, cols: int, value: float) -> Matrix",
+          "declaration": "branch filled(rows: int, cols: int, value: float) -> Matrix",
+          "line": 392,
+          "summary": "A `rows` by `cols` matrix with every entry `value`.",
+          "doc": "A `rows` by `cols` matrix with every entry `value`."
+        },
+        {
+          "kind": "function",
+          "name": "identity",
+          "id": "identity",
+          "signature": "identity(n: int) -> Matrix",
+          "declaration": "branch identity(n: int) -> Matrix",
+          "line": 398,
+          "summary": "The `n` by `n` identity matrix: 1 on the diagonal, 0 elsewhere.",
+          "doc": "The `n` by `n` identity matrix: 1 on the diagonal, 0 elsewhere."
+        },
+        {
+          "kind": "function",
+          "name": "diagonal",
+          "id": "diagonal",
+          "signature": "diagonal(values: list[float]) -> Matrix",
+          "declaration": "branch diagonal(values: list[float]) -> Matrix",
+          "line": 407,
+          "summary": "A square matrix with `values` on its diagonal and 0 elsewhere.",
+          "doc": "A square matrix with `values` on its diagonal and 0 elsewhere."
+        },
+        {
+          "kind": "function",
+          "name": "column",
+          "id": "column",
+          "signature": "column(v: list[float]) -> Matrix",
+          "declaration": "branch column(v: list[float]) -> Matrix",
+          "line": 416,
+          "summary": "The vector `v` as a one-column matrix.",
+          "doc": "The vector `v` as a one-column matrix."
+        },
+        {
+          "kind": "function",
+          "name": "row_vector",
+          "id": "row_vector",
+          "signature": "row_vector(v: list[float]) -> Matrix",
+          "declaration": "branch row_vector(v: list[float]) -> Matrix",
+          "line": 419,
+          "summary": "The vector `v` as a one-row matrix.",
+          "doc": "The vector `v` as a one-row matrix."
+        },
+        {
+          "kind": "function",
+          "name": "dot",
+          "id": "dot",
+          "signature": "dot(a: list[float], b: list[float]) -> float",
+          "declaration": "branch dot(a: list[float], b: list[float]) -> float",
+          "line": 422,
+          "summary": "The dot product of two vectors of the same length.",
+          "doc": "The dot product of two vectors of the same length."
+        },
+        {
+          "kind": "function",
+          "name": "norm",
+          "id": "norm",
+          "signature": "norm(v: list[float]) -> float",
+          "declaration": "branch norm(v: list[float]) -> float",
+          "line": 432,
+          "summary": "The Euclidean length of a vector.",
+          "doc": "The Euclidean length of a vector."
+        },
+        {
+          "kind": "function",
+          "name": "normalize",
+          "id": "normalize",
+          "signature": "normalize(v: list[float]) -> list[float]",
+          "declaration": "branch normalize(v: list[float]) -> list[float]",
+          "line": 435,
+          "summary": "The vector scaled to length 1; `ValueError` for the zero vector.",
+          "doc": "The vector scaled to length 1; `ValueError` for the zero vector."
+        },
+        {
+          "kind": "function",
+          "name": "add",
+          "id": "add",
+          "signature": "add(a: list[float], b: list[float]) -> list[float]",
+          "declaration": "branch add(a: list[float], b: list[float]) -> list[float]",
+          "line": 444,
+          "summary": "Two vectors of the same length added entry by entry.",
+          "doc": "Two vectors of the same length added entry by entry."
+        },
+        {
+          "kind": "function",
+          "name": "sub",
+          "id": "sub",
+          "signature": "sub(a: list[float], b: list[float]) -> list[float]",
+          "declaration": "branch sub(a: list[float], b: list[float]) -> list[float]",
+          "line": 454,
+          "summary": "`b` taken from `a`, entry by entry; the same length.",
+          "doc": "`b` taken from `a`, entry by entry; the same length."
+        },
+        {
+          "kind": "function",
+          "name": "scale",
+          "id": "scale",
+          "signature": "scale(v: list[float], k: float) -> list[float]",
+          "declaration": "branch scale(v: list[float], k: float) -> list[float]",
+          "line": 464,
+          "summary": "Every entry of `v` times `k`.",
+          "doc": "Every entry of `v` times `k`."
+        },
+        {
+          "kind": "function",
+          "name": "cross",
+          "id": "cross",
+          "signature": "cross(a: list[float], b: list[float]) -> list[float]",
+          "declaration": "branch cross(a: list[float], b: list[float]) -> list[float]",
+          "line": 467,
+          "summary": "The cross product of two 3-vectors.",
+          "doc": "The cross product of two 3-vectors."
+        },
+        {
+          "kind": "function",
+          "name": "approx_equal",
+          "id": "approx_equal",
+          "signature": "approx_equal(a: list[float], b: list[float], tolerance: float = EPSILON) -> bool",
+          "declaration": "branch approx_equal(a: list[float], b: list[float], tolerance: float = EPSILON) -> bool",
+          "line": 475,
+          "summary": "Two vectors the same length, each entry within `tolerance`?",
+          "doc": "Two vectors the same length, each entry within `tolerance`?"
+        }
+      ]
+    }
+  ]
+}

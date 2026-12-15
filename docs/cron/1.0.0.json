@@ -1,0 +1,282 @@
+{
+  "format": 1,
+  "package": {
+    "name": "cron",
+    "version": "1.0.0",
+    "description": "Cron expressions: parse the five fields (ranges, steps, lists, names, macros) and find the next run times, in UTC or a fixed offset",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "cron",
+      "file": "cron.plum",
+      "summary": "cron: cron expressions and their next run times.",
+      "doc": "cron: cron expressions and their next run times.\n\nReads the five fields of a crontab line (minute, hour, day of month,\nmonth, day of week) as Vixie cron does, and finds when it next runs.\nTimes are seconds since 1970-01-01 UTC, as `time.now()` gives.\n\n```plum\nseed cron\nseed time\nplant s = cron.parse(\"*/15 9-17 * * MON-FRI\")\nfor t in s.next_n(time.now(), 3) {\n    drop(time.format(t, utc: good))\n}\n```",
+      "items": [
+        {
+          "kind": "constant",
+          "name": "MAX_OFFSET",
+          "id": "MAX_OFFSET",
+          "signature": "MAX_OFFSET: int = 1080",
+          "declaration": "root MAX_OFFSET: int = 1080",
+          "line": 21,
+          "summary": "The largest UTC offset `parse` takes, in minutes either way (18 hours).",
+          "doc": "The largest UTC offset `parse` takes, in minutes either way (18 hours)."
+        },
+        {
+          "kind": "tree",
+          "name": "Schedule",
+          "id": "Schedule",
+          "signature": "Schedule",
+          "declaration": "tree Schedule",
+          "line": 27,
+          "summary": "A parsed cron expression.",
+          "doc": "A parsed cron expression. Each list holds the values its field allows,\nin order: `minutes` 0-59, `hours` 0-23, `days` 1-31, `months` 1-12 and\n`weekdays` 0-6 (0 is Sunday). `offset_minutes` is the fixed offset from\nUTC its fields are read in.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "expression",
+              "id": "Schedule.expression",
+              "signature": "expression: str",
+              "declaration": "expression: str",
+              "line": 28,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "minutes",
+              "id": "Schedule.minutes",
+              "signature": "minutes: list[int]",
+              "declaration": "minutes: list[int]",
+              "line": 29,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "hours",
+              "id": "Schedule.hours",
+              "signature": "hours: list[int]",
+              "declaration": "hours: list[int]",
+              "line": 30,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "days",
+              "id": "Schedule.days",
+              "signature": "days: list[int]",
+              "declaration": "days: list[int]",
+              "line": 31,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "months",
+              "id": "Schedule.months",
+              "signature": "months: list[int]",
+              "declaration": "months: list[int]",
+              "line": 32,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "weekdays",
+              "id": "Schedule.weekdays",
+              "signature": "weekdays: list[int]",
+              "declaration": "weekdays: list[int]",
+              "line": 33,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "offset_minutes",
+              "id": "Schedule.offset_minutes",
+              "signature": "offset_minutes: int",
+              "declaration": "offset_minutes: int",
+              "line": 34,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "matches",
+              "id": "Schedule.matches",
+              "signature": "matches(t: float) -> bool",
+              "declaration": "branch matches(t: float) -> bool",
+              "line": 39,
+              "summary": "Does the schedule run in the minute that holds `t`?",
+              "doc": "Does the schedule run in the minute that holds `t`?"
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "id": "Schedule.next",
+              "signature": "next(t: float) -> float",
+              "declaration": "branch next(t: float) -> float",
+              "line": 49,
+              "summary": "The first time after `t` (strictly after, at the start of a minute) that the schedule runs.",
+              "doc": "The first time after `t` (strictly after, at the start of a\nminute) that the schedule runs."
+            },
+            {
+              "kind": "method",
+              "name": "next_n",
+              "id": "Schedule.next_n",
+              "signature": "next_n(t: float, n: int) -> list[float]",
+              "declaration": "branch next_n(t: float, n: int) -> list[float]",
+              "line": 87,
+              "summary": "The next `n` run times after `t`, in order.",
+              "doc": "The next `n` run times after `t`, in order."
+            },
+            {
+              "kind": "method",
+              "name": "between",
+              "id": "Schedule.between",
+              "signature": "between(start: float, end: float, limit: int = 1000) -> list[float]",
+              "declaration": "branch between(start: float, end: float, limit: int = 1000) -> list[float]",
+              "line": 99,
+              "summary": "The run times after `start` and up to `end` (both seconds since 1970), at most `limit` of them.",
+              "doc": "The run times after `start` and up to `end` (both seconds since\n1970), at most `limit` of them."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Schedule.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 113,
+              "summary": "The expression as it was written.",
+              "doc": "The expression as it was written."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(expression: str, offset_minutes: int = 0) -> Schedule",
+          "declaration": "branch parse(expression: str, offset_minutes: int = 0) -> Schedule",
+          "line": 132,
+          "summary": "Reads a cron expression: five fields separated by spaces, or a macro.",
+          "doc": "Reads a cron expression: five fields separated by spaces, or a macro.\n`offset_minutes` reads the fields in a fixed offset from UTC (330 for\nUTC+05:30, -300 for UTC-05:00); there are no time zone rules or\ndaylight saving. Throws a `ValueError` that says which field is wrong\nand why, or that the expression never runs (`0 0 30 2 *`)."
+        },
+        {
+          "kind": "function",
+          "name": "problem",
+          "id": "problem",
+          "signature": "problem(expression: str) -> str?",
+          "declaration": "branch problem(expression: str) -> str?",
+          "line": 173,
+          "summary": "Why `expression` isn't a cron expression `parse` accepts, or `none`.",
+          "doc": "Why `expression` isn't a cron expression `parse` accepts, or `none`."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(expression: str) -> bool",
+          "declaration": "branch is_valid(expression: str) -> bool",
+          "line": 183,
+          "summary": "Is `expression` a cron expression `parse` accepts?",
+          "doc": "Is `expression` a cron expression `parse` accepts?"
+        },
+        {
+          "kind": "function",
+          "name": "next",
+          "id": "next",
+          "signature": "next(expression: str, t: float) -> float",
+          "declaration": "branch next(expression: str, t: float) -> float",
+          "line": 186,
+          "summary": "The first run of `expression` after `t`, in UTC.",
+          "doc": "The first run of `expression` after `t`, in UTC. See `parse`."
+        },
+        {
+          "kind": "function",
+          "name": "next_n",
+          "id": "next_n",
+          "signature": "next_n(expression: str, t: float, n: int) -> list[float]",
+          "declaration": "branch next_n(expression: str, t: float, n: int) -> list[float]",
+          "line": 189,
+          "summary": "The next `n` runs of `expression` after `t`, in UTC.",
+          "doc": "The next `n` runs of `expression` after `t`, in UTC."
+        },
+        {
+          "kind": "function",
+          "name": "matches",
+          "id": "matches",
+          "signature": "matches(expression: str, t: float) -> bool",
+          "declaration": "branch matches(expression: str, t: float) -> bool",
+          "line": 192,
+          "summary": "Does `expression` run in the minute that holds `t`, in UTC?",
+          "doc": "Does `expression` run in the minute that holds `t`, in UTC?"
+        },
+        {
+          "kind": "function",
+          "name": "timestamp",
+          "id": "timestamp",
+          "signature": "timestamp(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> float",
+          "declaration": "branch timestamp(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> float",
+          "line": 197,
+          "summary": "Seconds since 1970-01-01 UTC for a date and time in UTC (the proleptic Gregorian calendar).",
+          "doc": "Seconds since 1970-01-01 UTC for a date and time in UTC (the proleptic\nGregorian calendar). Throws a `ValueError` for a month or day that\ndoesn't exist, such as February 30."
+        },
+        {
+          "kind": "function",
+          "name": "is_leap_year",
+          "id": "is_leap_year",
+          "signature": "is_leap_year(year: int) -> bool",
+          "declaration": "branch is_leap_year(year: int) -> bool",
+          "line": 208,
+          "summary": "Is `year` a leap year in the Gregorian calendar?",
+          "doc": "Is `year` a leap year in the Gregorian calendar?"
+        },
+        {
+          "kind": "function",
+          "name": "days_in_month",
+          "id": "days_in_month",
+          "signature": "days_in_month(year: int, month: int) -> int",
+          "declaration": "branch days_in_month(year: int, month: int) -> int",
+          "line": 211,
+          "summary": "The number of days in a month (1 to 12) of a year.",
+          "doc": "The number of days in a month (1 to 12) of a year."
+        },
+        {
+          "kind": "function",
+          "name": "days_from_civil",
+          "id": "days_from_civil",
+          "signature": "days_from_civil(year: int, month: int, day: int) -> int",
+          "declaration": "branch days_from_civil(year: int, month: int, day: int) -> int",
+          "line": 219,
+          "summary": "Days since 1970-01-01 for a date (negative before it).",
+          "doc": "Days since 1970-01-01 for a date (negative before it)."
+        },
+        {
+          "kind": "function",
+          "name": "civil_from_days",
+          "id": "civil_from_days",
+          "signature": "civil_from_days(days: int) -> list[int]",
+          "declaration": "branch civil_from_days(days: int) -> list[int]",
+          "line": 230,
+          "summary": "The date `days` after 1970-01-01, as [year, month, day].",
+          "doc": "The date `days` after 1970-01-01, as [year, month, day]."
+        },
+        {
+          "kind": "function",
+          "name": "weekday",
+          "id": "weekday",
+          "signature": "weekday(days: int) -> int",
+          "declaration": "branch weekday(days: int) -> int",
+          "line": 245,
+          "summary": "The day of the week of the day `days` after 1970-01-01: 0 is Sunday, 6 Saturday.",
+          "doc": "The day of the week of the day `days` after 1970-01-01: 0 is Sunday,\n6 Saturday."
+        }
+      ]
+    }
+  ]
+}

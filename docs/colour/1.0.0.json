@@ -1,0 +1,564 @@
+{
+  "format": 1,
+  "package": {
+    "name": "colour",
+    "version": "1.0.0",
+    "description": "Colours: hex, RGB, HSL and HSV, CSS colour strings and the 148 named colours, lighten, mix and invert, WCAG contrast ratios",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "colour",
+      "file": "colour.plum",
+      "summary": "colour: colours as RGB, hex, HSL and HSV; CSS colour strings and the 148 named colours; lightening, mixing and other adjustments; and WCAG contrast ratios.",
+      "doc": "colour: colours as RGB, hex, HSL and HSV; CSS colour strings and the\n148 named colours; lightening, mixing and other adjustments; and WCAG\ncontrast ratios.\n\n```plum\nseed colour\nplant c = colour.parse(\"rebeccapurple\")\ndrop(c.hex(), c.css_hsl())                # #663399 hsl(270, 50%, 40%)\ndrop(colour.contrast(colour.parse(\"#777\"), colour.parse(\"white\")))\n```\n\nHue is in degrees, from 0 up to 360; saturation, lightness, value and\nalpha go from 0 to 1.",
+      "items": [
+        {
+          "kind": "tree",
+          "name": "Colour",
+          "id": "Colour",
+          "signature": "Colour",
+          "declaration": "tree Colour",
+          "line": 26,
+          "summary": "A colour in sRGB: red, green and blue from 0 to 255, and alpha (opacity) from 0 (transparent) to 1 (opaque, the default).",
+          "doc": "A colour in sRGB: red, green and blue from 0 to 255, and alpha (opacity)\nfrom 0 (transparent) to 1 (opaque, the default). Making one with a\nchannel out of range throws a `ValueError`. Two colours are `==` when\ntheir channels and alpha are equal.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "r",
+              "id": "Colour.r",
+              "signature": "r: int",
+              "declaration": "r: int",
+              "line": 27,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "g",
+              "id": "Colour.g",
+              "signature": "g: int",
+              "declaration": "g: int",
+              "line": 28,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "b",
+              "id": "Colour.b",
+              "signature": "b: int",
+              "declaration": "b: int",
+              "line": 29,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "a",
+              "id": "Colour.a",
+              "signature": "a: float = 1.0",
+              "declaration": "a: float = 1.0",
+              "line": 30,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "init",
+              "id": "Colour.init",
+              "signature": "Colour(r: int, g: int, b: int, a: float = 1.0)",
+              "declaration": "Colour(r: int, g: int, b: int, a: float = 1.0)",
+              "line": 32,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "equals",
+              "id": "Colour.equals",
+              "signature": "equals(other: Colour) -> bool",
+              "declaration": "branch equals(other: Colour) -> bool",
+              "line": 48,
+              "summary": "Are both colours the same, alpha included?",
+              "doc": "Are both colours the same, alpha included?"
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Colour.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 51,
+              "summary": "The colour as `hex()` writes it, for printing.",
+              "doc": "The colour as `hex()` writes it, for printing."
+            },
+            {
+              "kind": "method",
+              "name": "hex",
+              "id": "Colour.hex",
+              "signature": "hex() -> str",
+              "declaration": "branch hex() -> str",
+              "line": 55,
+              "summary": "`#rrggbb` in small letters, or `#rrggbbaa` when the colour is not opaque.",
+              "doc": "`#rrggbb` in small letters, or `#rrggbbaa` when the colour is not\nopaque."
+            },
+            {
+              "kind": "method",
+              "name": "css_rgb",
+              "id": "Colour.css_rgb",
+              "signature": "css_rgb() -> str",
+              "declaration": "branch css_rgb() -> str",
+              "line": 64,
+              "summary": "`rgb(r, g, b)`, or `rgba(r, g, b, a)` when not opaque.",
+              "doc": "`rgb(r, g, b)`, or `rgba(r, g, b, a)` when not opaque."
+            },
+            {
+              "kind": "method",
+              "name": "css_hsl",
+              "id": "Colour.css_hsl",
+              "signature": "css_hsl() -> str",
+              "declaration": "branch css_hsl() -> str",
+              "line": 73,
+              "summary": "`hsl(h, s%, l%)`, or `hsla(h, s%, l%, a)` when not opaque, rounded to one decimal.",
+              "doc": "`hsl(h, s%, l%)`, or `hsla(h, s%, l%, a)` when not opaque, rounded\nto one decimal."
+            },
+            {
+              "kind": "method",
+              "name": "hsl",
+              "id": "Colour.hsl",
+              "signature": "hsl() -> Hsl",
+              "declaration": "branch hsl() -> Hsl",
+              "line": 83,
+              "summary": "The colour as hue, saturation and lightness.",
+              "doc": "The colour as hue, saturation and lightness."
+            },
+            {
+              "kind": "method",
+              "name": "hsv",
+              "id": "Colour.hsv",
+              "signature": "hsv() -> Hsv",
+              "declaration": "branch hsv() -> Hsv",
+              "line": 99,
+              "summary": "The colour as hue, saturation and value (brightness).",
+              "doc": "The colour as hue, saturation and value (brightness)."
+            },
+            {
+              "kind": "method",
+              "name": "with_alpha",
+              "id": "Colour.with_alpha",
+              "signature": "with_alpha(a: float) -> Colour",
+              "declaration": "branch with_alpha(a: float) -> Colour",
+              "line": 113,
+              "summary": "The same colour with another alpha, from 0 to 1.",
+              "doc": "The same colour with another alpha, from 0 to 1."
+            },
+            {
+              "kind": "method",
+              "name": "lighten",
+              "id": "Colour.lighten",
+              "signature": "lighten(amount: float) -> Colour",
+              "declaration": "branch lighten(amount: float) -> Colour",
+              "line": 117,
+              "summary": "Lighter by `amount` (0 to 1) of lightness, as Sass's `lighten`: `lighten(0.1)` raises lightness 40% to 50%.",
+              "doc": "Lighter by `amount` (0 to 1) of lightness, as Sass's `lighten`:\n`lighten(0.1)` raises lightness 40% to 50%."
+            },
+            {
+              "kind": "method",
+              "name": "darken",
+              "id": "Colour.darken",
+              "signature": "darken(amount: float) -> Colour",
+              "declaration": "branch darken(amount: float) -> Colour",
+              "line": 123,
+              "summary": "Darker by `amount` (0 to 1) of lightness.",
+              "doc": "Darker by `amount` (0 to 1) of lightness."
+            },
+            {
+              "kind": "method",
+              "name": "saturate",
+              "id": "Colour.saturate",
+              "signature": "saturate(amount: float) -> Colour",
+              "declaration": "branch saturate(amount: float) -> Colour",
+              "line": 126,
+              "summary": "More saturated by `amount` (0 to 1).",
+              "doc": "More saturated by `amount` (0 to 1)."
+            },
+            {
+              "kind": "method",
+              "name": "desaturate",
+              "id": "Colour.desaturate",
+              "signature": "desaturate(amount: float) -> Colour",
+              "declaration": "branch desaturate(amount: float) -> Colour",
+              "line": 132,
+              "summary": "Less saturated by `amount` (0 to 1).",
+              "doc": "Less saturated by `amount` (0 to 1)."
+            },
+            {
+              "kind": "method",
+              "name": "rotate",
+              "id": "Colour.rotate",
+              "signature": "rotate(degrees: float) -> Colour",
+              "declaration": "branch rotate(degrees: float) -> Colour",
+              "line": 136,
+              "summary": "The hue turned by `degrees` around the colour wheel (negative turns back); 180 gives the complement.",
+              "doc": "The hue turned by `degrees` around the colour wheel (negative turns\nback); 180 gives the complement."
+            },
+            {
+              "kind": "method",
+              "name": "complement",
+              "id": "Colour.complement",
+              "signature": "complement() -> Colour",
+              "declaration": "branch complement() -> Colour",
+              "line": 142,
+              "summary": "The opposite colour on the colour wheel: `rotate(180)`.",
+              "doc": "The opposite colour on the colour wheel: `rotate(180)`."
+            },
+            {
+              "kind": "method",
+              "name": "invert",
+              "id": "Colour.invert",
+              "signature": "invert() -> Colour",
+              "declaration": "branch invert() -> Colour",
+              "line": 145,
+              "summary": "Each channel replaced by 255 minus it; alpha is kept.",
+              "doc": "Each channel replaced by 255 minus it; alpha is kept."
+            },
+            {
+              "kind": "method",
+              "name": "greyscale",
+              "id": "Colour.greyscale",
+              "signature": "greyscale() -> Colour",
+              "declaration": "branch greyscale() -> Colour",
+              "line": 149,
+              "summary": "A grey of the same brightness, from the Rec.",
+              "doc": "A grey of the same brightness, from the Rec. 709 luma weights\n(0.2126 red, 0.7152 green, 0.0722 blue) on the channels."
+            },
+            {
+              "kind": "method",
+              "name": "luminance",
+              "id": "Colour.luminance",
+              "signature": "luminance() -> float",
+              "declaration": "branch luminance() -> float",
+              "line": 156,
+              "summary": "The relative luminance of WCAG 2: 0 for black to 1 for white.",
+              "doc": "The relative luminance of WCAG 2: 0 for black to 1 for white.\nAlpha is ignored."
+            },
+            {
+              "kind": "method",
+              "name": "is_dark",
+              "id": "Colour.is_dark",
+              "signature": "is_dark() -> bool",
+              "declaration": "branch is_dark() -> bool",
+              "line": 159,
+              "summary": "Is the colour dark, so that white text reads better on it than black?",
+              "doc": "Is the colour dark, so that white text reads better on it than black?"
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Hsl",
+          "id": "Hsl",
+          "signature": "Hsl",
+          "declaration": "tree Hsl",
+          "line": 164,
+          "summary": "A colour as hue (degrees, 0 up to 360), saturation, lightness and alpha (each 0 to 1), as CSS `hsl()` writes them.",
+          "doc": "A colour as hue (degrees, 0 up to 360), saturation, lightness and alpha\n(each 0 to 1), as CSS `hsl()` writes them.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "h",
+              "id": "Hsl.h",
+              "signature": "h: float",
+              "declaration": "h: float",
+              "line": 165,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "s",
+              "id": "Hsl.s",
+              "signature": "s: float",
+              "declaration": "s: float",
+              "line": 166,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "l",
+              "id": "Hsl.l",
+              "signature": "l: float",
+              "declaration": "l: float",
+              "line": 167,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "a",
+              "id": "Hsl.a",
+              "signature": "a: float = 1.0",
+              "declaration": "a: float = 1.0",
+              "line": 168,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_colour",
+              "id": "Hsl.to_colour",
+              "signature": "to_colour() -> Colour",
+              "declaration": "branch to_colour() -> Colour",
+              "line": 171,
+              "summary": "The colour in RGB.",
+              "doc": "The colour in RGB."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Hsl.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 174,
+              "summary": "`hsl(h, s, l, a)` with the numbers as they are, for printing.",
+              "doc": "`hsl(h, s, l, a)` with the numbers as they are, for printing."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Hsv",
+          "id": "Hsv",
+          "signature": "Hsv",
+          "declaration": "tree Hsv",
+          "line": 179,
+          "summary": "A colour as hue (degrees, 0 up to 360), saturation, value and alpha (each 0 to 1), as colour pickers often show them (also called HSB).",
+          "doc": "A colour as hue (degrees, 0 up to 360), saturation, value and alpha\n(each 0 to 1), as colour pickers often show them (also called HSB).",
+          "members": [
+            {
+              "kind": "field",
+              "name": "h",
+              "id": "Hsv.h",
+              "signature": "h: float",
+              "declaration": "h: float",
+              "line": 180,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "s",
+              "id": "Hsv.s",
+              "signature": "s: float",
+              "declaration": "s: float",
+              "line": 181,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "v",
+              "id": "Hsv.v",
+              "signature": "v: float",
+              "declaration": "v: float",
+              "line": 182,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "field",
+              "name": "a",
+              "id": "Hsv.a",
+              "signature": "a: float = 1.0",
+              "declaration": "a: float = 1.0",
+              "line": 183,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "to_colour",
+              "id": "Hsv.to_colour",
+              "signature": "to_colour() -> Colour",
+              "declaration": "branch to_colour() -> Colour",
+              "line": 186,
+              "summary": "The colour in RGB.",
+              "doc": "The colour in RGB."
+            },
+            {
+              "kind": "method",
+              "name": "to_str",
+              "id": "Hsv.to_str",
+              "signature": "to_str() -> str",
+              "declaration": "branch to_str() -> str",
+              "line": 189,
+              "summary": "`hsv(h, s, v, a)` with the numbers as they are, for printing.",
+              "doc": "`hsv(h, s, v, a)` with the numbers as they are, for printing."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "rgb",
+          "id": "rgb",
+          "signature": "rgb(r: int, g: int, b: int, a: float = 1.0) -> Colour",
+          "declaration": "branch rgb(r: int, g: int, b: int, a: float = 1.0) -> Colour",
+          "line": 253,
+          "summary": "A colour from red, green and blue (0 to 255) and alpha (0 to 1); the same as `Colour(r, g, b, a)`.",
+          "doc": "A colour from red, green and blue (0 to 255) and alpha (0 to 1); the\nsame as `Colour(r, g, b, a)`."
+        },
+        {
+          "kind": "function",
+          "name": "from_hsl",
+          "id": "from_hsl",
+          "signature": "from_hsl(h: float, s: float, l: float, a: float = 1.0) -> Colour",
+          "declaration": "branch from_hsl(h: float, s: float, l: float, a: float = 1.0) -> Colour",
+          "line": 257,
+          "summary": "A colour from hue (degrees; any number, read around the wheel), saturation, lightness and alpha (0 to 1; `ValueError` outside).",
+          "doc": "A colour from hue (degrees; any number, read around the wheel),\nsaturation, lightness and alpha (0 to 1; `ValueError` outside)."
+        },
+        {
+          "kind": "function",
+          "name": "from_hsv",
+          "id": "from_hsv",
+          "signature": "from_hsv(h: float, s: float, v: float, a: float = 1.0) -> Colour",
+          "declaration": "branch from_hsv(h: float, s: float, v: float, a: float = 1.0) -> Colour",
+          "line": 266,
+          "summary": "A colour from hue (degrees; any number, read around the wheel), saturation, value and alpha (0 to 1; `ValueError` outside).",
+          "doc": "A colour from hue (degrees; any number, read around the wheel),\nsaturation, value and alpha (0 to 1; `ValueError` outside)."
+        },
+        {
+          "kind": "function",
+          "name": "named",
+          "id": "named",
+          "signature": "named(name: str) -> Colour?",
+          "declaration": "branch named(name: str) -> Colour?",
+          "line": 316,
+          "summary": "The CSS named colour (case ignored, `grey` and `gray` both), or `none`.",
+          "doc": "The CSS named colour (case ignored, `grey` and `gray` both), or `none`.\n`transparent` is black with alpha 0."
+        },
+        {
+          "kind": "function",
+          "name": "names",
+          "id": "names",
+          "signature": "names() -> list[str]",
+          "declaration": "branch names() -> list[str]",
+          "line": 328,
+          "summary": "The names of the 148 CSS named colours, in alphabetical order.",
+          "doc": "The names of the 148 CSS named colours, in alphabetical order."
+        },
+        {
+          "kind": "function",
+          "name": "name_of",
+          "id": "name_of",
+          "signature": "name_of(c: Colour) -> str?",
+          "declaration": "branch name_of(c: Colour) -> str?",
+          "line": 333,
+          "summary": "The CSS name of `c`, if it has one exactly (alpha ignored), else `none`.",
+          "doc": "The CSS name of `c`, if it has one exactly (alpha ignored), else `none`.\nWhere two names share a colour (`aqua` and `cyan`), the first in\nalphabetical order."
+        },
+        {
+          "kind": "function",
+          "name": "nearest_name",
+          "id": "nearest_name",
+          "signature": "nearest_name(c: Colour) -> str",
+          "declaration": "branch nearest_name(c: Colour) -> str",
+          "line": 345,
+          "summary": "The CSS named colour nearest to `c` by `distance`; alpha is ignored.",
+          "doc": "The CSS named colour nearest to `c` by `distance`; alpha is ignored.\nTies go to the first name in alphabetical order."
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "id": "parse",
+          "signature": "parse(text: str) -> Colour",
+          "declaration": "branch parse(text: str) -> Colour",
+          "line": 472,
+          "summary": "A colour from CSS text: `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` (the `#` may be left out), `rgb()` / `rgba()` with numbers or percentages, `hsl()` / `hsla()` with a hue in `deg`, `turn`, `rad` or `grad`, in the comma or the space form with `/ alpha`, a named colour, or `transparent`.",
+          "doc": "A colour from CSS text: `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` (the\n`#` may be left out), `rgb()` / `rgba()` with numbers or percentages,\n`hsl()` / `hsla()` with a hue in `deg`, `turn`, `rad` or `grad`, in the\ncomma or the space form with `/ alpha`, a named colour, or\n`transparent`. Case and surrounding spaces are ignored. Throws a\n`ValueError` saying what is wrong."
+        },
+        {
+          "kind": "function",
+          "name": "is_valid",
+          "id": "is_valid",
+          "signature": "is_valid(text: str) -> bool",
+          "declaration": "branch is_valid(text: str) -> bool",
+          "line": 515,
+          "summary": "Would `parse` accept `text`?",
+          "doc": "Would `parse` accept `text`?"
+        },
+        {
+          "kind": "function",
+          "name": "contrast",
+          "id": "contrast",
+          "signature": "contrast(a: Colour, b: Colour) -> float",
+          "declaration": "branch contrast(a: Colour, b: Colour) -> float",
+          "line": 528,
+          "summary": "The WCAG 2 contrast ratio of two colours, from 1 (the same) to 21 (black and white).",
+          "doc": "The WCAG 2 contrast ratio of two colours, from 1 (the same) to 21\n(black and white). Alpha is ignored. Order doesn't matter."
+        },
+        {
+          "kind": "function",
+          "name": "readable",
+          "id": "readable",
+          "signature": "readable(fg: Colour, bg: Colour, level: str = \"AA\", large: bool = bad) -> bool",
+          "declaration": "branch readable(fg: Colour, bg: Colour, level: str = \"AA\", large: bool = bad) -> bool",
+          "line": 539,
+          "summary": "Does text in `fg` on `bg` meet WCAG 2 at `level` \"AA\" (ratio 4.5, or 3 for `large` text) or \"AAA\" (7, or 4.5 for large)? Throws a `ValueError` for another level.",
+          "doc": "Does text in `fg` on `bg` meet WCAG 2 at `level` \"AA\" (ratio 4.5, or 3\nfor `large` text) or \"AAA\" (7, or 4.5 for large)? Throws a `ValueError`\nfor another level."
+        },
+        {
+          "kind": "function",
+          "name": "text_on",
+          "id": "text_on",
+          "signature": "text_on(bg: Colour) -> Colour",
+          "declaration": "branch text_on(bg: Colour) -> Colour",
+          "line": 552,
+          "summary": "Black or white, whichever has more contrast on `bg`: a text colour.",
+          "doc": "Black or white, whichever has more contrast on `bg`: a text colour."
+        },
+        {
+          "kind": "function",
+          "name": "mix",
+          "id": "mix",
+          "signature": "mix(a: Colour, b: Colour, amount: float = 0.5) -> Colour",
+          "declaration": "branch mix(a: Colour, b: Colour, amount: float = 0.5) -> Colour",
+          "line": 563,
+          "summary": "`a` and `b` mixed: `amount` is how much of `b`, from 0 (all `a`) to 1 (all `b`); 0.5, the default, is halfway.",
+          "doc": "`a` and `b` mixed: `amount` is how much of `b`, from 0 (all `a`) to 1\n(all `b`); 0.5, the default, is halfway. Each channel and alpha are\nmixed in a straight line in sRGB, as Sass's `mix` does for opaque\ncolours."
+        },
+        {
+          "kind": "function",
+          "name": "distance",
+          "id": "distance",
+          "signature": "distance(a: Colour, b: Colour) -> float",
+          "declaration": "branch distance(a: Colour, b: Colour) -> float",
+          "line": 593,
+          "summary": "How different two colours look: the CIE76 colour difference (Delta E, the straight-line distance in CIELAB).",
+          "doc": "How different two colours look: the CIE76 colour difference (Delta E,\nthe straight-line distance in CIELAB). 0 is the same; about 2.3 is just\nnoticeable; black to white is 100. Alpha is ignored."
+        }
+      ]
+    },
+    {
+      "name": "colour.css_names",
+      "file": "css_names.plum",
+      "summary": null,
+      "doc": null,
+      "items": [
+        {
+          "kind": "function",
+          "name": "table",
+          "id": "table",
+          "signature": "table() -> str",
+          "declaration": "branch table() -> str",
+          "line": 4,
+          "summary": "The table: one \"name rrggbb\" a line.",
+          "doc": "The table: one \"name rrggbb\" a line."
+        }
+      ]
+    }
+  ]
+}

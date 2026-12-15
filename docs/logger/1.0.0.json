@@ -1,0 +1,568 @@
+{
+  "format": 1,
+  "package": {
+    "name": "logger",
+    "version": "1.0.0",
+    "description": "Structured logging: levels, fields, child loggers, text (logfmt) or JSON lines, to standard error, standard output, a file, memory or a sink of your own",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/plumlang/packages"
+  },
+  "modules": [
+    {
+      "name": "logger",
+      "file": "logger.plum",
+      "summary": "logger: structured logging.",
+      "doc": "logger: structured logging. Each record has a time, a level, a message\nand fields (key-value data), written as a line of text (logfmt style)\nor of JSON, to standard error, standard output, a file, or memory.\n\n```plum\nseed logger\nplant log = logger.Logger(level: logger.Level.Debug)\nlog.info(\"server started\", {\"port\": 8080})\n# 2026-12-13T10:00:00.000Z INFO  server started port=8080\n```",
+      "items": [
+        {
+          "kind": "kind",
+          "name": "Level",
+          "id": "Level",
+          "signature": "Level",
+          "declaration": "kind Level",
+          "line": 19,
+          "summary": "How important a record is, from least to most.",
+          "doc": "How important a record is, from least to most.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Trace",
+              "id": "Level.Trace",
+              "signature": "Trace",
+              "declaration": "Trace",
+              "line": 20,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Debug",
+              "id": "Level.Debug",
+              "signature": "Debug",
+              "declaration": "Debug",
+              "line": 21,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Info",
+              "id": "Level.Info",
+              "signature": "Info",
+              "declaration": "Info",
+              "line": 22,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Warn",
+              "id": "Level.Warn",
+              "signature": "Warn",
+              "declaration": "Warn",
+              "line": 23,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Error",
+              "id": "Level.Error",
+              "signature": "Error",
+              "declaration": "Error",
+              "line": 24,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "case",
+              "name": "Off",
+              "id": "Level.Off",
+              "signature": "Off",
+              "declaration": "Off",
+              "line": 26,
+              "summary": "Above every level: a logger at `Off` writes nothing.",
+              "doc": "Above every level: a logger at `Off` writes nothing."
+            }
+          ]
+        },
+        {
+          "kind": "kind",
+          "name": "Format",
+          "id": "Format",
+          "signature": "Format",
+          "declaration": "kind Format",
+          "line": 30,
+          "summary": "How records are written.",
+          "doc": "How records are written.",
+          "members": [
+            {
+              "kind": "case",
+              "name": "Text",
+              "id": "Format.Text",
+              "signature": "Text",
+              "declaration": "Text",
+              "line": 32,
+              "summary": "`TIME LEVEL [name] message key=value ...` (logfmt-style fields).",
+              "doc": "`TIME LEVEL [name] message key=value ...` (logfmt-style fields)."
+            },
+            {
+              "kind": "case",
+              "name": "Json",
+              "id": "Format.Json",
+              "signature": "Json",
+              "declaration": "Json",
+              "line": 34,
+              "summary": "One JSON object per line: time, level, logger, msg, then the fields.",
+              "doc": "One JSON object per line: time, level, logger, msg, then the fields."
+            }
+          ]
+        },
+        {
+          "kind": "trait",
+          "name": "Sink",
+          "id": "Sink",
+          "signature": "Sink",
+          "declaration": "trait Sink",
+          "line": 38,
+          "summary": "Where a logger's lines go.",
+          "doc": "Where a logger's lines go. Implement `write` to send them anywhere.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "Sink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 40,
+              "summary": "Write one line (without its line break).",
+              "doc": "Write one line (without its line break)."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "StderrSink",
+          "id": "StderrSink",
+          "signature": "StderrSink : Sink",
+          "declaration": "tree StderrSink : Sink",
+          "line": 44,
+          "summary": "Writes each line to standard error.",
+          "doc": "Writes each line to standard error.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "StderrSink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 45,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "StdoutSink",
+          "id": "StdoutSink",
+          "signature": "StdoutSink : Sink",
+          "declaration": "tree StdoutSink : Sink",
+          "line": 51,
+          "summary": "Writes each line to standard output.",
+          "doc": "Writes each line to standard output.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "StdoutSink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 52,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "FileSink",
+          "id": "FileSink",
+          "signature": "FileSink : Sink",
+          "declaration": "tree FileSink : Sink",
+          "line": 58,
+          "summary": "Appends each line to a file, which is made if it doesn't exist.",
+          "doc": "Appends each line to a file, which is made if it doesn't exist.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "path",
+              "id": "FileSink.path",
+              "signature": "path: str",
+              "declaration": "path: str",
+              "line": 60,
+              "summary": "The file's path.",
+              "doc": "The file's path."
+            },
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "FileSink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 62,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "MemorySink",
+          "id": "MemorySink",
+          "signature": "MemorySink : Sink",
+          "declaration": "tree MemorySink : Sink",
+          "line": 68,
+          "summary": "Keeps the lines in memory: for tests, or to show recent records.",
+          "doc": "Keeps the lines in memory: for tests, or to show recent records.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "lines",
+              "id": "MemorySink.lines",
+              "signature": "lines: list[str] = []",
+              "declaration": "lines: list[str] = []",
+              "line": 70,
+              "summary": "The lines written, oldest first.",
+              "doc": "The lines written, oldest first."
+            },
+            {
+              "kind": "field",
+              "name": "limit",
+              "id": "MemorySink.limit",
+              "signature": "limit: int = 0",
+              "declaration": "limit: int = 0",
+              "line": 72,
+              "summary": "The most lines kept (the oldest go first); 0 for no limit.",
+              "doc": "The most lines kept (the oldest go first); 0 for no limit."
+            },
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "MemorySink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 74,
+              "summary": null,
+              "doc": null
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "id": "MemorySink.clear",
+              "signature": "clear()",
+              "declaration": "branch clear()",
+              "line": 82,
+              "summary": "Forget every line.",
+              "doc": "Forget every line."
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "MultiSink",
+          "id": "MultiSink",
+          "signature": "MultiSink : Sink",
+          "declaration": "tree MultiSink : Sink",
+          "line": 88,
+          "summary": "Writes each line to every one of `sinks`.",
+          "doc": "Writes each line to every one of `sinks`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "sinks",
+              "id": "MultiSink.sinks",
+              "signature": "sinks: list[Sink]",
+              "declaration": "sinks: list[Sink]",
+              "line": 90,
+              "summary": "The sinks, in order.",
+              "doc": "The sinks, in order."
+            },
+            {
+              "kind": "method",
+              "name": "write",
+              "id": "MultiSink.write",
+              "signature": "write(line: str)",
+              "declaration": "branch write(line: str)",
+              "line": 92,
+              "summary": null,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "kind": "tree",
+          "name": "Logger",
+          "id": "Logger",
+          "signature": "Logger",
+          "declaration": "tree Logger",
+          "line": 106,
+          "summary": "A logger.",
+          "doc": "A logger. Records below `level` are skipped (cheaply: nothing is\nformatted). `with` and `named` make child loggers that share the sink\nand add fields or a name.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "level",
+              "id": "Logger.level",
+              "signature": "level: Level = Level.Info",
+              "declaration": "level: Level = Level.Info",
+              "line": 108,
+              "summary": "The least important level written.",
+              "doc": "The least important level written."
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "id": "Logger.format",
+              "signature": "format: Format = Format.Text",
+              "declaration": "format: Format = Format.Text",
+              "line": 110,
+              "summary": "Text or JSON lines.",
+              "doc": "Text or JSON lines."
+            },
+            {
+              "kind": "field",
+              "name": "sink",
+              "id": "Logger.sink",
+              "signature": "sink: Sink = _stderr()",
+              "declaration": "sink: Sink = _stderr()",
+              "line": 112,
+              "summary": "Where the lines go.",
+              "doc": "Where the lines go."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "id": "Logger.name",
+              "signature": "name: str = \"\"",
+              "declaration": "name: str = \"\"",
+              "line": 114,
+              "summary": "A name written with each record (\"\" for none); see `named`.",
+              "doc": "A name written with each record (\"\" for none); see `named`."
+            },
+            {
+              "kind": "field",
+              "name": "timestamps",
+              "id": "Logger.timestamps",
+              "signature": "timestamps: bool = good",
+              "declaration": "timestamps: bool = good",
+              "line": 116,
+              "summary": "Write the time with each record?",
+              "doc": "Write the time with each record?"
+            },
+            {
+              "kind": "field",
+              "name": "utc",
+              "id": "Logger.utc",
+              "signature": "utc: bool = good",
+              "declaration": "utc: bool = good",
+              "line": 118,
+              "summary": "Times in UTC (with a Z), or local time without an offset.",
+              "doc": "Times in UTC (with a Z), or local time without an offset."
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "id": "Logger.color",
+              "signature": "color: bool = bad",
+              "declaration": "color: bool = bad",
+              "line": 120,
+              "summary": "Colour the level in text lines (ANSI escapes), for terminals.",
+              "doc": "Colour the level in text lines (ANSI escapes), for terminals."
+            },
+            {
+              "kind": "field",
+              "name": "clock",
+              "id": "Logger.clock",
+              "signature": "clock: () -> float = _now",
+              "declaration": "clock: () -> float = _now",
+              "line": 122,
+              "summary": "The clock: `time.now` unless a test replaces it.",
+              "doc": "The clock: `time.now` unless a test replaces it."
+            },
+            {
+              "kind": "method",
+              "name": "enabled",
+              "id": "Logger.enabled",
+              "signature": "enabled(level: Level) -> bool",
+              "declaration": "branch enabled(level: Level) -> bool",
+              "line": 126,
+              "summary": "Would a record at `level` be written?",
+              "doc": "Would a record at `level` be written?"
+            },
+            {
+              "kind": "method",
+              "name": "log",
+              "id": "Logger.log",
+              "signature": "log(level: Level, message: str, fields: Json = none)",
+              "declaration": "branch log(level: Level, message: str, fields: Json = none)",
+              "line": 130,
+              "summary": "Write a record at `level` with `message` and `fields`, a map of plain data (`{\"user\": \"ada\", \"ms\": 12}`); `none` for no fields.",
+              "doc": "Write a record at `level` with `message` and `fields`, a map of\nplain data (`{\"user\": \"ada\", \"ms\": 12}`); `none` for no fields."
+            },
+            {
+              "kind": "method",
+              "name": "trace",
+              "id": "Logger.trace",
+              "signature": "trace(message: str, fields: Json = none)",
+              "declaration": "branch trace(message: str, fields: Json = none)",
+              "line": 150,
+              "summary": "A record at `Trace`.",
+              "doc": "A record at `Trace`."
+            },
+            {
+              "kind": "method",
+              "name": "debug",
+              "id": "Logger.debug",
+              "signature": "debug(message: str, fields: Json = none)",
+              "declaration": "branch debug(message: str, fields: Json = none)",
+              "line": 155,
+              "summary": "A record at `Debug`.",
+              "doc": "A record at `Debug`."
+            },
+            {
+              "kind": "method",
+              "name": "info",
+              "id": "Logger.info",
+              "signature": "info(message: str, fields: Json = none)",
+              "declaration": "branch info(message: str, fields: Json = none)",
+              "line": 160,
+              "summary": "A record at `Info`.",
+              "doc": "A record at `Info`."
+            },
+            {
+              "kind": "method",
+              "name": "warn",
+              "id": "Logger.warn",
+              "signature": "warn(message: str, fields: Json = none)",
+              "declaration": "branch warn(message: str, fields: Json = none)",
+              "line": 165,
+              "summary": "A record at `Warn`.",
+              "doc": "A record at `Warn`."
+            },
+            {
+              "kind": "method",
+              "name": "error",
+              "id": "Logger.error",
+              "signature": "error(message: str, fields: Json = none)",
+              "declaration": "branch error(message: str, fields: Json = none)",
+              "line": 170,
+              "summary": "A record at `Error`.",
+              "doc": "A record at `Error`."
+            },
+            {
+              "kind": "method",
+              "name": "exception",
+              "id": "Logger.exception",
+              "signature": "exception(message: str, e: Error, fields: Json = none)",
+              "declaration": "branch exception(message: str, e: Error, fields: Json = none)",
+              "line": 176,
+              "summary": "A record at `Error` for a caught error: its message, with its tree (`error_type`) and message (`error`) as fields.",
+              "doc": "A record at `Error` for a caught error: its message, with its tree\n(`error_type`) and message (`error`) as fields."
+            },
+            {
+              "kind": "method",
+              "name": "with",
+              "id": "Logger.with",
+              "signature": "with(fields: Json) -> Logger",
+              "declaration": "branch with(fields: Json) -> Logger",
+              "line": 189,
+              "summary": "A child logger with `fields` added to every record (it shares the sink, level and format as they are now).",
+              "doc": "A child logger with `fields` added to every record (it shares the\nsink, level and format as they are now). Fields given to a call\nwin over these."
+            },
+            {
+              "kind": "method",
+              "name": "named",
+              "id": "Logger.named",
+              "signature": "named(name: str) -> Logger",
+              "declaration": "branch named(name: str) -> Logger",
+              "line": 203,
+              "summary": "A child logger with a name: `name` alone, or `parent.name` when this logger has one.",
+              "doc": "A child logger with a name: `name` alone, or `parent.name` when\nthis logger has one."
+            },
+            {
+              "kind": "method",
+              "name": "fields",
+              "id": "Logger.fields",
+              "signature": "fields() -> map[str, Json]",
+              "declaration": "branch fields() -> map[str, Json]",
+              "line": 210,
+              "summary": "The fields every record of this logger carries.",
+              "doc": "The fields every record of this logger carries."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "level_name",
+          "id": "level_name",
+          "signature": "level_name(level: Level) -> str",
+          "declaration": "branch level_name(level: Level) -> str",
+          "line": 258,
+          "summary": "The level's name in small letters: \"trace\", \"debug\", \"info\", \"warn\", \"error\" or \"off\".",
+          "doc": "The level's name in small letters: \"trace\", \"debug\", \"info\", \"warn\",\n\"error\" or \"off\"."
+        },
+        {
+          "kind": "function",
+          "name": "level_rank",
+          "id": "level_rank",
+          "signature": "level_rank(level: Level) -> int",
+          "declaration": "branch level_rank(level: Level) -> int",
+          "line": 268,
+          "summary": "The level's place in the order: 0 for Trace up to 5 for Off.",
+          "doc": "The level's place in the order: 0 for Trace up to 5 for Off."
+        },
+        {
+          "kind": "function",
+          "name": "parse_level",
+          "id": "parse_level",
+          "signature": "parse_level(text: str) -> Level",
+          "declaration": "branch parse_level(text: str) -> Level",
+          "line": 280,
+          "summary": "The level named `text` (any case; \"warning\" is Warn, \"err\" Error), for reading a level from configuration or `LOG_LEVEL`.",
+          "doc": "The level named `text` (any case; \"warning\" is Warn, \"err\" Error), for\nreading a level from configuration or `LOG_LEVEL`. Throws a\n`ValueError` for any other text."
+        },
+        {
+          "kind": "function",
+          "name": "format_time",
+          "id": "format_time",
+          "signature": "format_time(t: float, utc: bool = good) -> str",
+          "declaration": "branch format_time(t: float, utc: bool = good) -> str",
+          "line": 305,
+          "summary": "A time as `logger` writes it: ISO 8601 with milliseconds, `2026-12-13T10:00:00.123Z` in UTC, or local time without the Z.",
+          "doc": "A time as `logger` writes it: ISO 8601 with milliseconds,\n`2026-12-13T10:00:00.123Z` in UTC, or local time without the Z."
+        },
+        {
+          "kind": "function",
+          "name": "to_stderr",
+          "id": "to_stderr",
+          "signature": "to_stderr(level: Level = Level.Info) -> Logger",
+          "declaration": "branch to_stderr(level: Level = Level.Info) -> Logger",
+          "line": 317,
+          "summary": "A logger writing text lines to standard error, at `level`.",
+          "doc": "A logger writing text lines to standard error, at `level`."
+        },
+        {
+          "kind": "function",
+          "name": "to_file",
+          "id": "to_file",
+          "signature": "to_file(path: str, level: Level = Level.Info, format: Format = Format.Json) -> Logger",
+          "declaration": "branch to_file(path: str, level: Level = Level.Info, format: Format = Format.Json) -> Logger",
+          "line": 320,
+          "summary": "A logger appending lines to the file `path`, at `level`, in `format`.",
+          "doc": "A logger appending lines to the file `path`, at `level`, in `format`."
+        }
+      ]
+    }
+  ]
+}
